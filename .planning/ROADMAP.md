@@ -36,7 +36,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans**: 7 plans
 
 Plans:
-- [ ] 01-01-PLAN.md — LF line endings, three-layer folder skeleton + README vault map, package.json, check-foundation.mjs (Wave 1)
+- [x] 01-01-PLAN.md — LF line endings, three-layer folder skeleton + README vault map, package.json, check-foundation.mjs (Wave 1)
 - [ ] 01-02-PLAN.md — Field registry, 11 note-type schema docs, filename convention, schemas.mjs loader (Wave 2)
 - [ ] 01-03-PLAN.md — pfs-core.md router/principles, path-scoped rules, Dev Editor output style, settings.json (Wave 2)
 - [ ] 01-04-PLAN.md — /pfs: plugin with 8 commands (status + stubs), GSD CLAUDE.md reconciliation (Wave 2)

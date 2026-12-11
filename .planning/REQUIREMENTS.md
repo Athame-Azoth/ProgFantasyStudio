@@ -7,13 +7,13 @@
 
 ### Foundation (FND)
 
-- [ ] **FND-01**: The vault has a documented folder layout that separates the harness (`CLAUDE.md`, `.claude/`, `_studio/`, `scripts/`), author-private material (`_author/`), and content (`series/<slug>/`)
+- [x] **FND-01**: The vault has a documented folder layout that separates the harness (`CLAUDE.md`, `.claude/`, `_studio/`, `scripts/`), author-private material (`_author/`), and content (`series/<slug>/`)
 - [ ] **FND-02**: The curated `.obsidian/` config is committed to git, with workspace/cache files gitignored, and Templater is configured so Claude-written files cannot execute template code
 - [ ] **FND-03**: An always-loaded `.claude/rules/pfs-core.md` (under 200 lines; the root `CLAUDE.md` remains GSD's) states the nine design principles and routes plain-language requests (brainstorm, worldbuild, interview, etc.) to the right skill or procedure
 - [ ] **FND-04**: Every note type (world, faction, system, realm/tier, technique, character, snapshot, heroine, decision, session, outline) has a canonical schema doc in `_studio/schemas/`, with flat, typed frontmatter, `type`, `status`, and `schema_version`
 - [ ] **FND-05**: Realm/level ordering and in-world time are stored as integer fields (e.g. `realm_tier`, `t_sort`) alongside human-readable labels, so queries sort and filter correctly
 - [ ] **FND-06**: A frontmatter lint hook flags malformed or off-schema frontmatter in any note Claude writes
-- [ ] **FND-07**: Files use LF line endings and ASCII-safe filenames (`.gitattributes` and naming rules), so they work on Windows and in git
+- [x] **FND-07**: Files use LF line endings and ASCII-safe filenames (`.gitattributes` and naming rules), so they work on Windows and in git
 - [ ] **FND-08**: A custom developmental-editor output style is available: Claude asks 1–3 questions per turn, names risks against canon, and gives no unexplained praise
 - [ ] **FND-09**: All user-invoked workflow commands use the `/pfs:` namespace (e.g. `/pfs:protagonist`, `/pfs:outline`) so they never collide with generic or other-tool commands. There are exactly 8 commands: `/pfs:status`, `/pfs:new-series`, `/pfs:promote`, `/pfs:worldbuild`, `/pfs:snapshot`, `/pfs:interview`, `/pfs:protagonist`, `/pfs:outline`. Other workflows are modes or router procedures, not commands. The mechanism (plugin namespace, or commands in a subfolder) is decided in Phase 1 research
 
@@ -135,13 +135,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FND-01 | Phase 1 | Pending |
+| FND-01 | Phase 1 | Complete |
 | FND-02 | Phase 1 | Pending |
 | FND-03 | Phase 1 | Pending |
 | FND-04 | Phase 1 | Pending |
 | FND-05 | Phase 1 | Pending |
 | FND-06 | Phase 1 | Pending |
-| FND-07 | Phase 1 | Pending |
+| FND-07 | Phase 1 | Complete |
 | FND-08 | Phase 1 | Pending |
 | FND-09 | Phase 1 | Pending |
 | CAN-01 | Phase 2 | Pending |
