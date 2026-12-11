@@ -1,0 +1,100 @@
+---
+type: schema
+status: canon
+schema_version: 1
+schema_for: snapshot
+---
+
+# Snapshot schema
+
+## Purpose
+
+A snapshot records one character's full state at one point. Snapshots are separate notes, one per point, so "everyone at tier 3 in Year 3" is a single filter. Interviews and roleplay are grounded in a snapshot, so the character only knows what they knew then.
+
+## Three axes
+
+Each snapshot sits on three axes:
+
+1. **In-world time:** `t_year`, `t_day`, `t_sort`, `t_label`.
+2. **Story position:** `book`, `chapter`, `story_sort`, with `precision` saying how exact the placement is.
+3. **Track:** `baseline` (the state before the story starts), `planned` (what the outline intends), `actual` (what the drafted text shows).
+
+## Write rules
+
+- `baseline` and `actual` snapshots are **write-once**. A correction is a new `_rN` file whose `supersedes` links to the note it corrects.
+- `planned` snapshots are revised only as numbered revisions (`revision: 2`, file suffix `_r2`, `supersedes` the previous one).
+- An `actual` snapshot may link the `planned` snapshot it realizes with `realizes`.
+
+## Filename
+
+`<char-slug>_y<YYYY>d<DDD>_b<BB>c<CCC>_<track>[_r<N>].md`, for example `elder-mo_y0003d120_b02c014_planned_r2.md`. See [[filenames]] for the full rule, including negative years.
+
+## Fields
+
+| Field | Required | Meaning |
+|-------|----------|---------|
+| `type` | required | Always `snapshot` |
+| `status` | required | Canon ladder |
+| `schema_version` | required | 1 |
+| `series` | required | Series slug |
+| `character` | required | Head sheet of the character (quoted wikilink) |
+| `track` | required | baseline, planned or actual |
+| `t_year`, `t_day`, `t_sort`, `t_label` | required | In-world time |
+| `book`, `chapter`, `story_sort` | required | Story position |
+| `precision` | required | chapter, arc, book or year |
+| `realm`, `realm_tier` | required | Power at this point |
+| `display_name`, `aliases`, `tags`, `cssclasses`, `sources` | optional | Names and Obsidian defaults |
+| `role`, `sheet_detail`, `species`, `faction`, `organization`, `progression_model` | optional | Identity at this point |
+| `realm_stage`, `realm_stage_label`, `path`, `level` | optional | Detail of power |
+| `physique`, `bloodline`, `comprehension` | optional | Qualitative talents |
+| `affiliations`, `allies`, `rivals`, `enemies`, `mentors`, `family`, `bonds` | optional | Relationships at this point |
+| `revision`, `supersedes`, `realizes` | optional | Revision chain |
+| `system_version` | optional | System version |
+| `power_rating` | optional | AUTHOR-ONLY meta number; never in-world |
+| `stat_*` | pattern | Series-declared numeric stats only (D-07) |
+
+## Ordering fields
+
+- `t_sort = t_year * 1000 + t_day`
+- `story_sort = book * 1000 + chapter` (chapter 0 = start of book, with `precision: book`)
+- `realm_tier`, `realm_stage`, and `revision` within one point.
+
+## Body sections
+
+- `## Stat block`
+- `## Techniques / Skills`
+- `## Equipment / Treasures`
+- `## Relationships`
+- `## Condition and goals (as of this point)`
+- `## Change notes`
+
+```yaml pfs-schema
+type: snapshot
+version: 1
+required: [type, status, schema_version, series, character, track, t_year, t_day, t_sort, t_label, book, chapter, story_sort, precision, realm, realm_tier]
+optional: [display_name, aliases, tags, cssclasses, sources, role, sheet_detail, species, faction, organization, progression_model, realm_stage, realm_stage_label, path, level, physique, bloodline, comprehension, affiliations, allies, rivals, enemies, mentors, family, bonds, revision, supersedes, realizes, system_version, power_rating]
+patterns: ["stat_[a-z][a-z0-9_]*"]
+```
+
+```yaml pfs-example
+type: snapshot
+status: proposed
+schema_version: 1
+series: demo
+character: "[[Elder Mo]]"
+track: planned
+t_year: 3
+t_day: 120
+t_sort: 3120
+t_label: "Year 3, Frost Moon 12"
+book: 2
+chapter: 14
+story_sort: 2014
+precision: chapter
+realm: "Core Formation"
+realm_tier: 3
+revision: 2
+supersedes: "[[elder-mo_y0003d120_b02c014_planned]]"
+level: 41
+stat_str: 18
+```
