@@ -1,0 +1,285 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { extractBlock, loadRegistry } from '../lib/schemas.mjs';
+import { splitFrontmatter, inScope, checkFilename, lintNote, EXCLUDED_BASENAMES } from '../lib/frontmatter.mjs';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const registry = loadRegistry(repoRoot);
+const REL = 'series/demo/cast/Mo Chen/Mo Chen.md';
+const TPL = '<' + '%';
+
+// A valid character stat line. Inline fixture, never a vault file.
+const LINE_FIELDS = [
+  'type: character',
+  'status: draft',
+  'schema_version: 1',
+  'series: demo',
+  'role: minor',
+  'sheet_detail: line',
+  'realm: "Qi Condensation"',
+  'realm_tier: 1',
+  't_year: 3',
+  't_day: 120',
+  't_sort: 3120',
+];
+
+function note(lines, body = '# Mo Chen\n\nA minor disciple.\n') {
+  return '---\n' + lines.join('\n') + '\n---\n' + body;
+}
+
+function withField(key, value) {
+  const lines = LINE_FIELDS.filter((l) => !l.startsWith(key + ':'));
+  lines.push(`${key}: ${value}`);
+  return note(lines);
+}
+
+function has(findings, ...needles) {
+  return findings.some((f) => needles.every((n) => f.includes(n)));
+}
+
+describe('splitFrontmatter', () => {
+  it('splits yaml and body', () => {
+    const r = splitFrontmatter('---\na: 1\n---\n# Body\n');
+    assert.equal(r.yaml.trim(), 'a: 1');
+    assert.equal(r.body, '# Body\n');
+  });
+  it('reports a missing fence', () => {
+    assert.ok(splitFrontmatter('# no fm\n').error);
+  });
+  it('reports an unclosed fence', () => {
+    assert.match(splitFrontmatter('---\na: 1\n# Body\n').error, /unclosed/);
+  });
+  it('does not treat ---- inside yaml as the closing fence', () => {
+    const r = splitFrontmatter('---\na: 1\n---\n');
+    assert.equal(r.body, '');
+  });
+});
+
+describe('inScope', () => {
+  const cases = {
+    'series/demo/cast/Mo/Mo.md': true,
+    '_studio/schemas/character.md': true,
+    '_author/profile.md': true,
+    '_studio/templates/character.md': false,
+    'series/demo/CLAUDE.md': false,
+    'series/demo/STATE.md': false,
+    'series/demo/DASHBOARD.md': false,
+    'series/SERIES-INDEX.md': false,
+    'scripts/x.md': false,
+    '.planning/STATE.md': false,
+    'series/demo/map.canvas': false,
+  };
+  for (const [rel, want] of Object.entries(cases)) {
+    it(`${rel} -> ${want}`, () => assert.equal(inScope(rel), want));
+  }
+  it('excludes the fixed basenames', () => {
+    for (const b of ['CLAUDE.md', 'README.md', 'STUDIO.md', 'AUTHOR.md', 'SERIES-INDEX.md', 'STATE.md', 'DASHBOARD.md']) {
+      assert.ok(EXCLUDED_BASENAMES.has(b));
+    }
+  });
+});
+
+describe('checkFilename', () => {
+  it('accepts a romanized name with spaces', () => {
+    assert.deepEqual(checkFilename('series/demo/cast/Fang Yuan/Fang Yuan.md'), []);
+  });
+  it('accepts _fields.md', () => {
+    assert.deepEqual(checkFilename('_studio/schemas/_fields.md'), []);
+  });
+  it('flags non-ASCII names and points at display_name', () => {
+    const f = checkFilename('series/demo/cast/方源.md');
+    assert.ok(f.length >= 1);
+    assert.ok(has(f, 'display_name'));
+  });
+  it('flags Windows reserved names', () => {
+    assert.ok(has(checkFilename('series/demo/con.md'), 'reserved'));
+  });
+  it('flags trailing dots and spaces', () => {
+    assert.ok(checkFilename('series/demo/Mo./x.md').length >= 1);
+    assert.ok(checkFilename('series/demo/Mo /x.md').length >= 1);
+  });
+  it('flags very long paths', () => {
+    assert.ok(has(checkFilename('series/' + 'a'.repeat(200) + '.md'), '200'));
+  });
+});
+
+describe('lintNote', () => {
+  it('registry loads cleanly', () => assert.deepEqual(registry.errors, []));
+
+  it('accepts a valid character line sheet', () => {
+    assert.deepEqual(lintNote(note(LINE_FIELDS), REL, registry), []);
+  });
+
+  it('flags a string tier', () => {
+    const f = lintNote(withField('realm_tier', '"3"'), REL, registry);
+    assert.ok(has(f, 'realm_tier', 'integer'), f.join('\n'));
+  });
+
+  it('flags a wrong t_sort', () => {
+    const f = lintNote(withField('t_sort', '3100'), REL, registry);
+    assert.ok(has(f, 't_sort', '3120'), f.join('\n'));
+  });
+
+  it('flags t_day out of range', () => {
+    const lines = LINE_FIELDS.filter((l) => !/^t_(day|sort):/.test(l));
+    lines.push('t_day: 1200', 't_sort: 4200');
+    const f = lintNote(note(lines), REL, registry);
+    assert.ok(has(f, 't_day'), f.join('\n'));
+  });
+
+  it('flags a wrong story_sort on an outline-like key set', () => {
+    // story_sort is checked wherever book/chapter/story_sort are all integers.
+    const lines = ['type: snapshot', 'status: draft', 'schema_version: 1', 'book: 2', 'chapter: 14', 'story_sort: 2010'];
+    const f = lintNote(note(lines), 'series/demo/cast/Mo/snapshots/Mo at b2c14.md', registry);
+    assert.ok(has(f, 'story_sort', '2014'), f.join('\n'));
+  });
+
+  it('flags an unquoted wikilink', () => {
+    const f = lintNote(withField('faction', '[[Azure Sect]]'), REL, registry);
+    assert.ok(has(f, 'faction', 'unquoted wikilink'), f.join('\n'));
+  });
+
+  it('flags an unknown key', () => {
+    const f = lintNote(withField('qi_density', '5'), REL, registry);
+    assert.ok(has(f, 'qi_density', 'not part of the character schema'), f.join('\n'));
+  });
+
+  it('notes when an unknown key is a registered field of another type', () => {
+    const f = lintNote(withField('decision_id', '"D-0001"'), REL, registry);
+    assert.ok(has(f, 'decision_id', 'registered field'), f.join('\n'));
+  });
+
+  it('flags a status outside the canon ladder', () => {
+    const f = lintNote(withField('status', 'final'), REL, registry);
+    assert.ok(has(f, '`status: final` is not one of', 'canon'), f.join('\n'));
+  });
+
+  it('flags a role enum violation', () => {
+    const f = lintNote(withField('role', 'hero'), REL, registry);
+    assert.ok(has(f, '`role: hero` is not one of'), f.join('\n'));
+  });
+
+  it('flags an unknown type', () => {
+    const f = lintNote(withField('type', 'foo'), REL, registry);
+    assert.ok(has(f, '`type: foo` is not a known note type'), f.join('\n'));
+  });
+
+  it('flags a schema_version mismatch', () => {
+    const f = lintNote(withField('schema_version', '7'), REL, registry);
+    assert.ok(has(f, 'schema_version', 'version 1'), f.join('\n'));
+  });
+
+  it('flags missing universal keys', () => {
+    const f = lintNote(note(LINE_FIELDS.filter((l) => !l.startsWith('status:'))), REL, registry);
+    assert.ok(has(f, 'missing required key `status`'), f.join('\n'));
+  });
+
+  it('flags an empty required key', () => {
+    const f = lintNote(withField('realm', '""'), REL, registry);
+    assert.ok(has(f, 'required key `realm` is empty'), f.join('\n'));
+  });
+
+  it('flags CRLF line endings', () => {
+    const f = lintNote(note(LINE_FIELDS).replace(/\n/g, '\r\n'), REL, registry);
+    assert.ok(has(f, 'CRLF'), f.join('\n'));
+  });
+
+  it('flags a BOM', () => {
+    const f = lintNote('﻿' + note(LINE_FIELDS), REL, registry);
+    assert.ok(has(f, 'byte-order mark'), f.join('\n'));
+  });
+
+  it('flags duplicate keys', () => {
+    const f = lintNote(note([...LINE_FIELDS, 'realm_tier: 2']), REL, registry);
+    assert.ok(has(f, 'DUPLICATE_KEY'), f.join('\n'));
+  });
+
+  it('flags an unquoted colon value', () => {
+    const f = lintNote(note([...LINE_FIELDS, 't_label: Year 3: Frost']), REL, registry);
+    assert.ok(has(f, 'YAML error'), f.join('\n'));
+  });
+
+  it('flags a missing fence', () => {
+    const f = lintNote('# Mo Chen\n', REL, registry);
+    assert.ok(has(f, 'no frontmatter'), f.join('\n'));
+  });
+
+  it('flags an unclosed fence', () => {
+    const f = lintNote('---\ntype: character\n# Mo\n', REL, registry);
+    assert.ok(has(f, 'unclosed frontmatter fence'), f.join('\n'));
+  });
+
+  it('flags frontmatter that is not a mapping', () => {
+    const f = lintNote('---\n- a\n- b\n---\n# x\n', REL, registry);
+    assert.ok(has(f, 'not a key/value mapping'), f.join('\n'));
+  });
+
+  it('flags non-snake_case keys and singular Obsidian keys', () => {
+    const f = lintNote(note([...LINE_FIELDS, 'RealmName: x', 'tag: a']), REL, registry);
+    assert.ok(has(f, '`RealmName` is not lowercase snake_case'), f.join('\n'));
+    assert.ok(has(f, '`tag` is the old singular form', '`tags`'), f.join('\n'));
+  });
+
+  it('flags an empty body', () => {
+    const f = lintNote(note(LINE_FIELDS, '\n  \n'), REL, registry);
+    assert.ok(has(f, 'body is empty'), f.join('\n'));
+  });
+
+  it('flags Templater syntax outside _studio/templates', () => {
+    const f = lintNote(note(LINE_FIELDS, `# Mo\n\n${TPL} tp.file.title %>\n`), REL, registry);
+    assert.ok(has(f, 'Templater'), f.join('\n'));
+  });
+
+  it('requires required_full keys on a full sheet', () => {
+    const lines = LINE_FIELDS.filter((l) => !l.startsWith('sheet_detail:'));
+    lines.push('sheet_detail: full', 'display_name: "Mo Chen"', 'faction: "[[Azure Sect]]"', 'progression_model: cultivation-realms');
+    const f = lintNote(note(lines), REL, registry);
+    assert.ok(has(f, 'missing required key `species`'), f.join('\n'));
+  });
+
+  it('accepts an integer stat_* key and flags a string one', () => {
+    assert.deepEqual(lintNote(withField('stat_str', '12'), REL, registry), []);
+    const f = lintNote(withField('stat_str', '"12"'), REL, registry);
+    assert.ok(has(f, 'stat_str', 'integer'), f.join('\n'));
+  });
+
+  it('accepts a cultivation character with no stat_* keys', () => {
+    const lines = [...LINE_FIELDS, 'realm_stage: 3', 'realm_stage_label: "Late"', 'physique: "Frost Marrow Body"'];
+    assert.deepEqual(lintNote(note(lines), REL, registry), []);
+  });
+
+  it('flags a non-integer t_year', () => {
+    const f = lintNote(withField('t_year', '"3"'), REL, registry);
+    assert.ok(has(f, 't_year', 'integer'), f.join('\n'));
+  });
+
+  it('appends filename findings', () => {
+    const f = lintNote(note(LINE_FIELDS), 'series/demo/cast/方源.md', registry);
+    assert.ok(has(f, 'display_name'), f.join('\n'));
+  });
+
+  it('every pfs-example block in _studio/schemas lints clean', () => {
+    const dir = path.join(repoRoot, '_studio', 'schemas');
+    let count = 0;
+    for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.md')).sort()) {
+      const block = extractBlock(fs.readFileSync(path.join(dir, f), 'utf8'), 'pfs-example');
+      if (block === null) continue;
+      count++;
+      const findings = lintNote('---\n' + block + '\n---\n# Example\n', 'series/demo/example/Example.md', registry);
+      assert.deepEqual(findings, [], `${f}:\n${findings.join('\n')}`);
+    }
+    assert.ok(count >= 12, `expected at least 12 pfs-example blocks, found ${count}`);
+  });
+
+  it('every schema doc itself lints clean', () => {
+    const dir = path.join(repoRoot, '_studio', 'schemas');
+    for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.md')).sort()) {
+      const rel = `_studio/schemas/${f}`;
+      const findings = lintNote(fs.readFileSync(path.join(dir, f), 'utf8'), rel, registry);
+      assert.deepEqual(findings, [], `${rel}:\n${findings.join('\n')}`);
+    }
+  });
+});
