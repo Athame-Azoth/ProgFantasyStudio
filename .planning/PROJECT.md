@@ -38,14 +38,15 @@ The author can build a complete, progression-first world and system with Claude 
 - [ ] "Reader-playability" checks: the system offers archetypes and paths a reader could choose for themselves, not only the protagonist's
 - [ ] Character sheets as statted RPG entities, using Templater templates
 - [ ] Character snapshot archive, versioned by in-world timeline, by book/chapter, and by planned vs. actual
-- [ ] Dataview queries over characters, snapshots, realms/levels, and factions (e.g. "everyone at realm X in Year 3")
+- [ ] Queries over characters, snapshots, realms/levels, and factions (e.g. "everyone at realm X in Year 3"), using Bases for dashboards and DataviewJS for timeline/as-of reports
 - [ ] Character interview / roleplay mode, grounded in the current snapshot
 - [ ] Heroine workflow: introduce heroine concepts and structure the plot around meeting and bonding with the MMC
 - [ ] Protagonist, conflict, and stakes derived from the finished world
 - [ ] Book/arc outline planning that follows from the world, cast, and progression milestones
 - [ ] Tone profiles (Chuunibyou and Cinematic to start) that can be applied to a series and that shape planning and brainstorming
 - [ ] Helper scripts where useful (e.g. snapshot diffing, timeline/progression-pacing reports, vault validation)
-- [ ] Canvas/Excalidraw support for visual maps (factions, relationships, realm ladders)
+- [ ] Canvas visual maps (factions, relationships, realm ladders)
+- [ ] Per-series heat level and heroine-pacing settings that shape planning
 
 ### Out of Scope (v1)
 
@@ -53,14 +54,15 @@ The author can build a complete, progression-first world and system with Claude 
 - Voice profiling and adaptive anti-slop rules: these need real drafts and samples to analyze (principle 8), so they arrive with drafting. The vault can still hold the author's existing prose and reference-author excerpts in v1.
 - Mechanical simulation or validation of stat math: the author chose design-doc rigor. Consistency is checked by Claude reading, not by a maths engine.
 - A playable ruleset: same reason.
+- Generating Excalidraw drawings: the file format is fragile. Deferred, and the author may still draw in Excalidraw by hand.
 - Importing an existing series: the author is starting fresh.
 - Multi-user / collaboration features: built for one author first. Shareability is a structural goal, not a v1 feature.
 - One-shot "write the whole book" generation: this contradicts principle 5.
 
 ## Context
 
-- **Environment:** Windows 11. The vault is at `C:\Users\rebel\.vault\ProgFantasyStudio` and is a git repo. Claude Code is the agent runtime, and the GSD workflow is installed.
-- **Obsidian plugins available:** Dataview, Templater, Canvas, Excalidraw. Notes should use YAML frontmatter so Dataview can query them.
+- **Environment:** Windows 11. `C:\Users\rebel\.vault\ProgFantasyStudio` is its own Obsidian vault (vault root = git root) and a git repo. Node 24 is installed. Claude Code is the agent runtime, and the GSD workflow is installed.
+- **Obsidian plugins:** Dataview and Templater are installed, and the core Bases and Canvas plugins are enabled. Excalidraw is deferred. Notes use flat, typed YAML frontmatter.
 - **Voice inputs (for later):** the author's existing prose, plus passages from reference authors they admire (excerpts only).
 - **Genres in scope:** Progression Fantasy, LitRPG, Xianxia/cultivation (including non-Chinese cultivation such as Lord of the Mysteries), similar-aesthetic sci-fi, HaremLit/Men's Adventure, and LN/VN/JRPG/gacha-inspired fiction.
 - **Status:** greenfield. The repo holds only an initial commit.
@@ -68,7 +70,7 @@ The author can build a complete, progression-first world and system with Claude 
 ## Constraints
 
 - **Format**: Plain Markdown with YAML frontmatter and wikilinks, readable both in Obsidian and by Claude Code. The vault is the source of truth.
-- **Plugins**: Only Dataview, Templater, Canvas, and Excalidraw. The vault must still read sensibly without them.
+- **Plugins**: Only core plugins (Bases, Canvas), Dataview, and Templater. The vault must still read sensibly without them. Claude writes files directly and never relies on Templater.
 - **Interaction model**: Every workflow is dialogic and checkpointed. Claude proposes and the author decides (principle 5).
 - **Ordering**: Planning workflows must refuse or warn when the world/system foundation is incomplete (principle 3).
 - **Portability**: Keep the harness generic (no author-specific content in its core) so it can later become a template for others.
@@ -84,7 +86,12 @@ The author can build a complete, progression-first world and system with Claude 
 | Snapshots versioned by timeline, book/chapter, and planned vs. actual | Supports planning growth years ahead while tracking what is actually on the page | — Pending |
 | Design-doc rigor, no maths engine | The game-developer goal is about recognizability and appeal, not simulation | — Pending |
 | v1 = through to planning; drafting and voice deferred | Principle 8 needs real drafts before anti-slop rules make sense | — Pending |
-| Genre knowledge structure left to research | Author deferred the choice: modular vs. unified framework | — Pending |
+| Unified progression core + composable genre facets (progression / interface / relationship / skin) | Research: lets a series combine genres; LotM maps onto the cultivation core | — Pending |
+| ProgFantasyStudio is its own Obsidian vault | Settings are versioned in git, no field-type clashes with AMV-Director, portable | — Pending |
+| Bases for dashboards, DataviewJS for as-of/timeline reports | Bases is actively maintained and built in; Dataview hasn't had a release in ~20 months | — Pending |
+| Chuunibyou: Reverend Insanity wins conflicts; Code Geass instead of EiS irony | Author preference: sincere, played straight | — Pending |
+| Per-series heat level and heroine pacing settings | Planning-only in v1; author adjusts the proposed bond stages | — Pending |
+| Defer Excalidraw generation | Fragile file format | — Pending |
 
 ## Evolution
 
