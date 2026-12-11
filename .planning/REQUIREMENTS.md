@@ -15,7 +15,7 @@
 - [ ] **FND-06**: A frontmatter lint hook flags malformed or off-schema frontmatter in any note Claude writes
 - [ ] **FND-07**: Files use LF line endings and ASCII-safe filenames (`.gitattributes` and naming rules), so they work on Windows and in git
 - [ ] **FND-08**: A custom developmental-editor output style is available: Claude asks 1–3 questions per turn, names risks against canon, and gives no unexplained praise
-- [ ] **FND-09**: All user-invoked workflow commands use the `/pfs:` namespace (e.g. `/pfs:protagonist`, `/pfs:outline`) so they never collide with generic or other-tool commands. The mechanism (plugin namespace, or commands in a subfolder) is decided in Phase 1 research
+- [ ] **FND-09**: All user-invoked workflow commands use the `/pfs:` namespace (e.g. `/pfs:protagonist`, `/pfs:outline`) so they never collide with generic or other-tool commands. There are exactly 8 commands: `/pfs:status`, `/pfs:new-series`, `/pfs:promote`, `/pfs:worldbuild`, `/pfs:snapshot`, `/pfs:interview`, `/pfs:protagonist`, `/pfs:outline`. Other workflows are modes or router procedures, not commands. The mechanism (plugin namespace, or commands in a subfolder) is decided in Phase 1 research
 
 ### Canon & Dialogue (CAN)
 
@@ -45,10 +45,10 @@
 ### World & System (WLD)
 
 - [ ] **WLD-01**: With `/pfs:worldbuild`, the author can build the world (core fantasy, geography, history, factions, economy, calendar) through staged dialogue, with a checkpoint after each stage
-- [ ] **WLD-02**: With `/pfs:system-pass`, the author can design the progression system to design-doc rigor (ladder, ceiling first, costs, paths, resources, rules for fights across tiers)
+- [ ] **WLD-02**: With the system stages of `/pfs:worldbuild` (`/pfs:worldbuild system`), the author can design the progression system to design-doc rigor (ladder, ceiling first, costs, paths, resources, rules for fights across tiers)
 - [ ] **WLD-03**: The world has an in-world calendar convention that converts dates to integer sort keys
 - [ ] **WLD-04**: Factions, locations, techniques/skills, items, and glossary terms each have their own note types and can be linked
-- [ ] **WLD-05**: Readiness gates G1 (World), G2 (System), and G3 (Reader-playability) have checklists with stable item IDs, and a `/pfs:readiness` report shows what's covered and what's missing
+- [ ] **WLD-05**: Readiness gates G1 (World), G2 (System), and G3 (Reader-playability) have checklists with stable item IDs, and the `/pfs:status` report shows what's covered and what's missing
 - [ ] **WLD-06**: In playtest / build-an-OC mode, Claude helps a hypothetical reader roll up their own character in the system to test that it's fun to play
 - [ ] **WLD-07**: A read-only playability reviewer agent audits the world for reader-pickable paths (4–5+), a non-MC apex, and signs of a protagonist-only design
 - [ ] **WLD-08**: In devil's-advocate mode, Claude stress-tests a proposal against canon and the genre pitfalls
@@ -70,7 +70,7 @@
 ### Protagonist & Heroines (HER)
 
 - [ ] **HER-01**: `/pfs:protagonist` derives proposals for the MC, the central conflict, and the stakes from the world's fault lines and system exploits. It warns, but does not refuse, when G1–G4 are incomplete
-- [ ] **HER-02**: With `/pfs:heroine`, the author can capture heroine concepts at any phase
+- [ ] **HER-02**: The author can capture heroine concepts at any phase through a plain-language request that the router sends to the parking lot (no dedicated command); auditions run through `/pfs:interview`
 - [ ] **HER-03**: A heroine can be developed through audition/interview into a statted sheet with her own snapshots and progression path
 - [ ] **HER-04**: Each heroine has her own want, wound, and goal, plus a faction tie, independent of the MC
 - [ ] **HER-05**: The author can place heroine introductions and bond stages within the planned story structure

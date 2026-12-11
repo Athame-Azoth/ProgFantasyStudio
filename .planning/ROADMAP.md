@@ -15,9 +15,9 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [ ] **Phase 1: Vault Foundation and Conventions** - Folder layout, git/Obsidian config, root CLAUDE.md router, canonical schemas, integer tier/time fields, lint hook, editor output style, `/pfs:` namespace
 - [ ] **Phase 2: Dialogue Protocol and Canon Pipeline** - `/pfs:new-series`, series context loading, session logs, `/pfs:promote` to decision notes, canon status ladder, impact pass, parking lot
 - [ ] **Phase 3: Genre Facets and Tone Profiles** - Core progression module, composable progression/interface/relationship/skin facets, Chuunibyou and Cinematic tones, facet composition in new-series
-- [ ] **Phase 4: World and System Workflows with Readiness Gates** - `/pfs:worldbuild`, `/pfs:system-pass`, calendar, world note types, G1-G3 gates with `/pfs:readiness` and `readiness.mjs`, playtest, playability reviewer, devil's advocate, naming conventions
+- [ ] **Phase 4: World and System Workflows with Readiness Gates** - `/pfs:worldbuild` (world and system stages), calendar, world note types, G1-G3 gates in the `/pfs:status` report and `readiness.mjs`, playtest, playability reviewer, devil's advocate, naming conventions
 - [ ] **Phase 5: Characters, Snapshot Archive, and Interviews** - Statted sheets, immutable snapshots, relationships, Bases dashboard, DataviewJS as-of queries, snapshot-grounded `/pfs:interview`, templates, G4
-- [ ] **Phase 6: Protagonist Derivation and Heroine Workflow** - `/pfs:protagonist` from world fault lines, `/pfs:heroine` from concept to statted sheet, roster checks, heat/pacing settings, G5 and gate-warning behavior
+- [ ] **Phase 6: Protagonist Derivation and Heroine Workflow** - `/pfs:protagonist` from world fault lines, heroine capture (router) and audition (`/pfs:interview`) from concept to statted sheet, roster checks, heat/pacing settings, G5 and gate-warning behavior
 - [ ] **Phase 7: Progression Planning and Outline Workshop** - Power-curve planner, `/pfs:outline`, planned snapshots from milestones, conflict-mix check, continuity auditor, G6, `pacing.mjs`
 - [ ] **Phase 8: Vault Integrity Tooling** - Full `validate.mjs` and `snapshot-diff.mjs` built against the settled schemas
 
@@ -34,7 +34,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   4. A plain-language request such as "let's brainstorm a sect" or "interview this character" is routed by the always-loaded `.claude/rules/pfs-core.md` (under 200 lines; the root `CLAUDE.md` stays GSD's) to the right procedure, and workflow commands appear under the `/pfs:` namespace.
   5. With the developmental-editor output style on, Claude asks 1-3 questions per turn, names risks, and gives no unexplained praise.
 **Plans**: TBD
-**Research**: Likely needed (Templater behavior on externally written files, `/pfs:` namespace mechanism, `@` imports in lazily loaded CLAUDE.md, SessionStart hook on Windows, final skill budget of about 8)
+**Research**: Likely needed (Templater behavior on externally written files, `/pfs:` namespace mechanism, `@` imports in lazily loaded CLAUDE.md, SessionStart hook on Windows, final skill budget of about 8 — decided 2026-12-11: 8 commands)
 
 ### Phase 2: Dialogue Protocol and Canon Pipeline
 **Goal**: The author can hold dialogue sessions with Claude in which nothing becomes canon until the author promotes it, and settled decisions survive `/compact` and session ends
@@ -65,8 +65,8 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Depends on**: Phase 3
 **Requirements**: WLD-01, WLD-02, WLD-03, WLD-04, WLD-05, WLD-06, WLD-07, WLD-08, WLD-09, TLS-04
 **Success Criteria** (what must be TRUE):
-  1. With `/pfs:worldbuild` and `/pfs:system-pass`, the author works stage by stage (world: core fantasy, geography, history, factions, economy, calendar; system: ceiling first, ladder, costs, paths, resources, cross-tier fight rules), with a checkpoint after each stage. The results are linked faction, location, technique, item, and glossary notes, plus a calendar that converts dates to integer sort keys.
-  2. `/pfs:readiness` (backed by `readiness.mjs`) shows, by stable item ID, what G1 World, G2 System, and G3 Reader-playability cover and what is missing.
+  1. With `/pfs:worldbuild` (world stages, then system stages via `/pfs:worldbuild system`), the author works stage by stage (world: core fantasy, geography, history, factions, economy, calendar; system: ceiling first, ladder, costs, paths, resources, cross-tier fight rules), with a checkpoint after each stage. The results are linked faction, location, technique, item, and glossary notes, plus a calendar that converts dates to integer sort keys.
+  2. `/pfs:status` (backed by `readiness.mjs`) shows, by stable item ID, what G1 World, G2 System, and G3 Reader-playability cover and what is missing.
   3. In playtest mode, the author can roll up a hypothetical reader's OC in the system. The read-only playability reviewer reports whether there are 4-5+ pickable paths, an apex who is not the MC, and any signs of a protagonist-only design.
   4. In devil's-advocate mode, Claude stress-tests a proposal against existing canon and known genre pitfalls.
   5. Generated names follow per-culture naming-convention notes and avoid entries on the banned-name list, which grows as real occurrences are added.
@@ -81,7 +81,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. `/pfs:snapshot` freezes a character as a snapshot keyed by in-world time, book/chapter, and track. Baseline and actual snapshots cannot be rewritten, and planned snapshots get numbered revisions.
   3. The series dashboard (Bases) shows the cast by realm/tier, latest snapshots, open questions, and gate status. An as-of query (DataviewJS) correctly answers "everyone at realm X as of Year N".
   4. Through `/pfs:interview`, the author can talk to a character as of a named snapshot. The character only knows what that snapshot allows, the author can step out of character at any time, and the transcript is non-canon by default.
-  5. The G4 Cast checklist shows in `/pfs:readiness`, including whether a cast exists independently of the MC. Character-to-character and character-to-faction relationships can be queried.
+  5. The G4 Cast checklist shows in `/pfs:status`, including whether a cast exists independently of the MC. Character-to-character and character-to-faction relationships can be queried.
 **Plans**: TBD
 **Research**: Likely needed (DataviewJS groupBy/sort/first for latest-snapshot-per-character on the installed version; Bases formulas and `.base` syntax)
 **UI hint**: yes (note: the "UI" here is an Obsidian Bases dashboard, not a web frontend; `/gsd:ui-phase` may be skipped if it doesn't apply)
@@ -92,7 +92,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Requirements**: HER-01, HER-02, HER-03, HER-04, HER-05, HER-06, HER-07, HER-08
 **Success Criteria** (what must be TRUE):
   1. `/pfs:protagonist` proposes MC, central conflict, and stakes options tied to named world fault lines and system exploits. When G1-G4 are incomplete it warns, but still proceeds.
-  2. The author can capture a heroine concept with `/pfs:heroine` at any point. Through audition and interview, she becomes a statted sheet with her own snapshots, progression path, want, wound, goal, and faction tie.
+  2. The author can capture a heroine concept at any point by saying so in plain language (the router logs it to the parking lot). Through audition and interview, she becomes a statted sheet with her own snapshots, progression path, want, wound, goal, and faction tie.
   3. The author can place each heroine's introduction and bond stages in the planned story structure. The pacing follows the series' heat level and heroine-pacing settings in `STATE.md`.
   4. The roster check flags heroines who overlap in role, personality, or arc, and heroines who lose agency after bonding.
   5. When G5 is incomplete, planning skills offer three choices: fill the gap, continue as draft, or record an override.
@@ -107,7 +107,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   1. The author can fill a power-curve plan: a tier-by-book grid under a declared ceiling, with sideways growth axes, a threat ladder that scales with the MC, and planned reset points.
   2. With `/pfs:outline`, the author can workshop a series arc and book outlines built from the world, cast, progression milestones, and heroine beats. Outline milestones produce planned snapshots for the MC and heroines.
   3. The conflict-mix check flags an outline where every conflict can be solved by getting stronger. `pacing.mjs` reports breakthrough density and tier pacing from the planned snapshots.
-  4. The read-only continuity auditor reports where outlines or planned snapshots contradict canon, and G6 Outline coverage shows in `/pfs:readiness`.
+  4. The read-only continuity auditor reports where outlines or planned snapshots contradict canon, and G6 Outline coverage shows in `/pfs:status`.
 **Plans**: TBD
 
 ### Phase 8: Vault Integrity Tooling

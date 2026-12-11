@@ -72,7 +72,7 @@ None yet.
 ### Blockers/Concerns
 
 - Phase 1: Untested whether Templater fires on files written from outside Obsidian. Test this by hand before any skill writes into template folders.
-- Phase 1: The `/pfs:` namespace mechanism (plugin namespace vs commands subfolder) and the final set of about 8 skills are still to be decided.
+- Phase 1: `/pfs:` namespace mechanism verified in research (in-repo plugin at `.claude/skills/pfs/`). Command set decided 2026-12-11: 8 commands (`status`, `new-series`, `promote`, `worldbuild`, `snapshot`, `interview`, `protagonist`, `outline`). `system-pass` folded into `worldbuild`, `readiness` + `help` merged into `status`, `heroine` dropped in favour of router capture + `interview` auditions.
 - Phase 5: DataviewJS latest-snapshot-per-character query needs checking against the installed Dataview version.
 - Phase 6: Heroine bonding beat structure sources were thin (LOW-MEDIUM). The author should check them.
 
