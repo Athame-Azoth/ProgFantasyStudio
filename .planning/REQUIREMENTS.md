@@ -9,7 +9,7 @@
 
 - [ ] **FND-01**: The vault has a documented folder layout that separates the harness (`CLAUDE.md`, `.claude/`, `_studio/`, `scripts/`), author-private material (`_author/`), and content (`series/<slug>/`)
 - [ ] **FND-02**: The curated `.obsidian/` config is committed to git, with workspace/cache files gitignored, and Templater is configured so Claude-written files cannot execute template code
-- [ ] **FND-03**: The root `CLAUDE.md` (under 200 lines) states the nine design principles and routes plain-language requests (brainstorm, worldbuild, interview, etc.) to the right skill or procedure
+- [ ] **FND-03**: An always-loaded `.claude/rules/pfs-core.md` (under 200 lines; the root `CLAUDE.md` remains GSD's) states the nine design principles and routes plain-language requests (brainstorm, worldbuild, interview, etc.) to the right skill or procedure
 - [ ] **FND-04**: Every note type (world, faction, system, realm/tier, technique, character, snapshot, heroine, decision, session, outline) has a canonical schema doc in `_studio/schemas/`, with flat, typed frontmatter, `type`, `status`, and `schema_version`
 - [ ] **FND-05**: Realm/level ordering and in-world time are stored as integer fields (e.g. `realm_tier`, `t_sort`) alongside human-readable labels, so queries sort and filter correctly
 - [ ] **FND-06**: A frontmatter lint hook flags malformed or off-schema frontmatter in any note Claude writes

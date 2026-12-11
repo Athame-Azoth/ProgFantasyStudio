@@ -31,7 +31,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   1. The author can open the vault in Obsidian and see a documented layout separating harness (`CLAUDE.md`, `.claude/`, `_studio/`, `scripts/`), author-private (`_author/`), and content (`series/`). A fresh `git clone` restores the curated `.obsidian/` config without workspace/cache noise.
   2. A file Claude writes into the vault keeps its literal content when Obsidian opens it (no Templater execution, no `<% %>` leakage), uses LF line endings, and has an ASCII-safe filename.
   3. Every note type listed in FND-04 has a schema doc in `_studio/schemas/` with `type`, `status`, `schema_version`, and integer ordering fields (`realm_tier`, `t_sort`). When Claude writes a note with off-schema frontmatter, the lint hook flags it.
-  4. A plain-language request such as "let's brainstorm a sect" or "interview this character" is routed by the root `CLAUDE.md` (under 200 lines) to the right procedure, and workflow commands appear under the `/pfs:` namespace.
+  4. A plain-language request such as "let's brainstorm a sect" or "interview this character" is routed by the always-loaded `.claude/rules/pfs-core.md` (under 200 lines; the root `CLAUDE.md` stays GSD's) to the right procedure, and workflow commands appear under the `/pfs:` namespace.
   5. With the developmental-editor output style on, Claude asks 1-3 questions per turn, names risks, and gives no unexplained praise.
 **Plans**: TBD
 **Research**: Likely needed (Templater behavior on externally written files, `/pfs:` namespace mechanism, `@` imports in lazily loaded CLAUDE.md, SessionStart hook on Windows, final skill budget of about 8)
