@@ -1,0 +1,10 @@
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/workspaces.json
+.obsidian/cache
+.trash/
+node_modules/
+.claude/settings.local.json
+CLAUDE.local.md
+Thumbs.db
+.DS_Store
