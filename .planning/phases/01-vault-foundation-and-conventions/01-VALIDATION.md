@@ -18,16 +18,16 @@ created: 2026-12-11
 | Property | Value |
 |----------|-------|
 | **Framework** | `node:test` (built into Node 24.6.0) |
-| **Config file** | none — Wave 0 adds `package.json` script `"test": "node --test scripts/test/"` |
-| **Quick run command** | `node --test scripts/test/` |
-| **Full suite command** | `node --test scripts/test/ && node scripts/check-foundation.mjs` |
+| **Config file** | none — Wave 0 adds `package.json` script `"test": "node --test \"scripts/test/*.test.mjs\""` |
+| **Quick run command** | `node --test "scripts/test/*.test.mjs"` |
+| **Full suite command** | `node --test "scripts/test/*.test.mjs" && node scripts/check-foundation.mjs` |
 | **Estimated runtime** | ~5 seconds |
 
 ---
 
 ## Sampling Rate
 
-- **After every task commit:** Run `node --test scripts/test/`
+- **After every task commit:** Run `node --test "scripts/test/*.test.mjs"`
 - **After every plan wave:** Run full suite + `claude plugin validate .claude/skills/pfs`
 - **Before `/gsd:verify-work`:** Full suite must be green; manual Templater probe passes; author does one brainstorm turn under the Dev Editor style
 - **Max feedback latency:** 10 seconds
@@ -54,7 +54,7 @@ created: 2026-12-11
 
 ## Wave 0 Requirements
 
-- [ ] `package.json` (`"type": "module"`, `"engines": {"node": ">=22"}`, `"scripts": {"test": "node --test scripts/test/"}`) + `npm install yaml@2.9.1`
+- [ ] `package.json` (`"type": "module"`, `"engines": {"node": ">=22"}`, `"scripts": {"test": "node --test \"scripts/test/*.test.mjs\""}`) + `npm install yaml@2.9.1`
 - [ ] `scripts/test/frontmatter.test.mjs` — inline-string fixtures (never `.md` files in the vault)
 - [ ] `scripts/test/schemas.test.mjs` — loads `_studio/schemas/*.md`, asserts registry consistency
 - [ ] `scripts/test/hook.test.mjs` — spawns lint script with stdin JSON against a temp dir outside the vault
