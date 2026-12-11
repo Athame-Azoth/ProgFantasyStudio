@@ -1,5 +1,7 @@
 # Phase 1: Vault Foundation and Conventions - Research
 
+> **Superseded (command set):** after this research, the author fixed the command set at exactly 8 `/pfs:` commands (commit 3f0f40f): `status`, `new-series`, `promote`, `worldbuild` (incl. `/pfs:worldbuild system`), `snapshot`, `interview`, `protagonist`, `outline`. There is no `help`, `system-pass`, `readiness` or `heroine` command. Where this file names those, follow the plans and REQUIREMENTS.md instead.
+
 **Researched:** 2026-12-11
 **Domain:** Claude Code harness configuration (plugin namespace, rules, hooks, output styles) + Obsidian vault conventions (Properties schema, Templater lockdown, git hygiene on Windows)
 **Confidence:** HIGH for mechanics (several verified empirically on the installed Claude Code 2.1.346 and the installed Templater 2.27.0 source); MEDIUM for schema field design (a design choice, not a fact)

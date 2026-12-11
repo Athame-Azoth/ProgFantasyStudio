@@ -46,7 +46,7 @@ created: 2026-12-11
 | FND-06 | Hook emits `additionalContext` for bad note, nothing for good/out-of-scope | integration | `node --test scripts/test/hook.test.mjs` | ❌ W0 | ⬜ pending |
 | FND-07 | `.gitattributes` eol=lf; all text files `w/lf`; lint flags CRLF + unsafe filenames | smoke + unit | `git ls-files --eol \| grep -v "w/lf" \| grep -v "w/-text"` (expect empty) + frontmatter tests | ❌ W0 | ⬜ pending |
 | FND-08 | Output style `name` matches settings `outputStyle` | smoke | `node scripts/check-foundation.mjs` | ❌ W0 | ⬜ pending |
-| FND-09 | `pfs` plugin validates and loads; `/pfs:help` exists | smoke | `claude plugin validate .claude/skills/pfs` | ❌ W0 | ⬜ pending |
+| FND-09 | `pfs` plugin validates and loads; exactly 8 commands present; `/pfs:status` exists; `claude plugin list` shows `pfs@skills-dir` | smoke | `claude plugin validate .claude/skills/pfs` | ❌ W0 | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
