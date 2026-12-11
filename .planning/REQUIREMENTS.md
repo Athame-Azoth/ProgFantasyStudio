@@ -135,12 +135,77 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
+| FND-01 | Phase 1 | Pending |
+| FND-02 | Phase 1 | Pending |
+| FND-03 | Phase 1 | Pending |
+| FND-04 | Phase 1 | Pending |
+| FND-05 | Phase 1 | Pending |
+| FND-06 | Phase 1 | Pending |
+| FND-07 | Phase 1 | Pending |
+| FND-08 | Phase 1 | Pending |
+| FND-09 | Phase 1 | Pending |
+| CAN-01 | Phase 2 | Pending |
+| CAN-02 | Phase 2 | Pending |
+| CAN-03 | Phase 2 | Pending |
+| CAN-04 | Phase 2 | Pending |
+| CAN-05 | Phase 2 | Pending |
+| CAN-06 | Phase 2 | Pending |
+| CAN-07 | Phase 2 | Pending |
+| CAN-08 | Phase 2 | Pending |
+| GEN-01 | Phase 3 | Pending |
+| GEN-02 | Phase 3 | Pending |
+| GEN-03 | Phase 3 | Pending |
+| GEN-04 | Phase 3 | Pending |
+| GEN-05 | Phase 3 | Pending |
+| GEN-06 | Phase 3 | Pending |
+| GEN-07 | Phase 3 | Pending |
+| GEN-08 | Phase 3 | Pending |
+| GEN-09 | Phase 3 | Pending |
+| GEN-10 | Phase 3 | Pending |
+| GEN-11 | Phase 3 | Pending |
+| WLD-01 | Phase 4 | Pending |
+| WLD-02 | Phase 4 | Pending |
+| WLD-03 | Phase 4 | Pending |
+| WLD-04 | Phase 4 | Pending |
+| WLD-05 | Phase 4 | Pending |
+| WLD-06 | Phase 4 | Pending |
+| WLD-07 | Phase 4 | Pending |
+| WLD-08 | Phase 4 | Pending |
+| WLD-09 | Phase 4 | Pending |
+| CHR-01 | Phase 5 | Pending |
+| CHR-02 | Phase 5 | Pending |
+| CHR-03 | Phase 5 | Pending |
+| CHR-04 | Phase 5 | Pending |
+| CHR-05 | Phase 5 | Pending |
+| CHR-06 | Phase 5 | Pending |
+| CHR-07 | Phase 5 | Pending |
+| CHR-08 | Phase 5 | Pending |
+| CHR-09 | Phase 5 | Pending |
+| CHR-10 | Phase 5 | Pending |
+| HER-01 | Phase 6 | Pending |
+| HER-02 | Phase 6 | Pending |
+| HER-03 | Phase 6 | Pending |
+| HER-04 | Phase 6 | Pending |
+| HER-05 | Phase 6 | Pending |
+| HER-06 | Phase 6 | Pending |
+| HER-07 | Phase 6 | Pending |
+| HER-08 | Phase 6 | Pending |
+| PLN-01 | Phase 7 | Pending |
+| PLN-02 | Phase 7 | Pending |
+| PLN-03 | Phase 7 | Pending |
+| PLN-04 | Phase 7 | Pending |
+| PLN-05 | Phase 7 | Pending |
+| PLN-06 | Phase 7 | Pending |
+| TLS-01 | Phase 8 | Pending |
+| TLS-02 | Phase 8 | Pending |
+| TLS-03 | Phase 7 | Pending |
+| TLS-04 | Phase 4 | Pending |
 
 **Coverage:**
 - v1 requirements: 65 total
-- Mapped to phases: 0 (pending roadmap)
-- Unmapped: 65 ⚠️
+- Mapped to phases: 65
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-11*
-*Last updated: 2026-12-11 after initial definition*
+*Last updated: 2026-12-11 after roadmap creation*
