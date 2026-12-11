@@ -33,7 +33,16 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. Every note type listed in FND-04 has a schema doc in `_studio/schemas/` with `type`, `status`, `schema_version`, and integer ordering fields (`realm_tier`, `t_sort`). When Claude writes a note with off-schema frontmatter, the lint hook flags it.
   4. A plain-language request such as "let's brainstorm a sect" or "interview this character" is routed by the always-loaded `.claude/rules/pfs-core.md` (under 200 lines; the root `CLAUDE.md` stays GSD's) to the right procedure, and workflow commands appear under the `/pfs:` namespace.
   5. With the developmental-editor output style on, Claude asks 1-3 questions per turn, names risks, and gives no unexplained praise.
-**Plans**: TBD
+**Plans**: 7 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — LF line endings, three-layer folder skeleton + README vault map, package.json, check-foundation.mjs (Wave 1)
+- [ ] 01-02-PLAN.md — Field registry, 11 note-type schema docs, filename convention, schemas.mjs loader (Wave 2)
+- [ ] 01-03-PLAN.md — pfs-core.md router/principles, path-scoped rules, Dev Editor output style, settings.json (Wave 2)
+- [ ] 01-04-PLAN.md — /pfs: plugin with 8 commands (status + stubs), GSD CLAUDE.md reconciliation (Wave 2)
+- [ ] 01-05-PLAN.md — Frontmatter lint library + PostToolUse hook (TDD) (Wave 3)
+- [ ] 01-06-PLAN.md — Curated .obsidian/ config, Templater lockdown, types.json from registry (Wave 3, checkpoint)
+- [ ] 01-07-PLAN.md — Live verification: Templater probe, plugin load, routing, Dev Editor judgement (Wave 4, checkpoints)
 **Research**: Likely needed (Templater behavior on externally written files, `/pfs:` namespace mechanism, `@` imports in lazily loaded CLAUDE.md, SessionStart hook on Windows, final skill budget of about 8 — decided 2026-12-11: 8 commands)
 
 ### Phase 2: Dialogue Protocol and Canon Pipeline
@@ -128,7 +137,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Vault Foundation and Conventions | 0/TBD | Not started | - |
+| 1. Vault Foundation and Conventions | 0/7 | Not started | - |
 | 2. Dialogue Protocol and Canon Pipeline | 0/TBD | Not started | - |
 | 3. Genre Facets and Tone Profiles | 0/TBD | Not started | - |
 | 4. World and System Workflows with Readiness Gates | 0/TBD | Not started | - |
