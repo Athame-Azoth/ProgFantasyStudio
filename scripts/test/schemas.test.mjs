@@ -1,0 +1,177 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parse } from 'yaml';
+import { extractBlock, loadRegistry, KINDS, OBSIDIAN_TYPE } from '../lib/schemas.mjs';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const schemaDir = path.join(repoRoot, '_studio', 'schemas');
+const FENCE = '```';
+
+function frontmatter(text) {
+  const src = text.replace(/\r\n/g, '\n');
+  if (!src.startsWith('---\n')) return null;
+  const end = src.indexOf('\n---', 4);
+  if (end < 0) return null;
+  return parse(src.slice(4, end)) ?? {};
+}
+
+function countBlocks(text, tag) {
+  const re = new RegExp('^' + FENCE + 'yaml[ \\t]+' + tag + '[ \\t]*$', 'gm');
+  return (text.replace(/\r\n/g, '\n').match(re) || []).length;
+}
+
+function tmpVault(files) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pfs-'));
+  for (const [rel, content] of Object.entries(files)) {
+    const p = path.join(dir, rel);
+    fs.mkdirSync(path.dirname(p), { recursive: true });
+    fs.writeFileSync(p, content);
+  }
+  return dir;
+}
+
+describe('extractBlock', () => {
+  it('returns the inner text of a matching block', () => {
+    assert.equal(extractBlock('a\n' + FENCE + 'yaml pfs-schema\ntype: x\n' + FENCE + '\n', 'pfs-schema'), 'type: x');
+  });
+  it('normalizes CRLF input to LF', () => {
+    const text = 'a\r\n' + FENCE + 'yaml pfs-schema\r\ntype: x\r\nversion: 1\r\n' + FENCE + '\r\n';
+    assert.equal(extractBlock(text, 'pfs-schema'), 'type: x\nversion: 1');
+  });
+  it('returns null when only a different tag exists', () => {
+    const text = 'a\n' + FENCE + 'yaml pfs-example\ntype: x\n' + FENCE + '\n';
+    assert.equal(extractBlock(text, 'pfs-schema'), null);
+  });
+  it('returns the first matching block', () => {
+    const text = FENCE + 'yaml t\none: 1\n' + FENCE + '\n\n' + FENCE + 'yaml t\ntwo: 2\n' + FENCE + '\n';
+    assert.equal(extractBlock(text, 't'), 'one: 1');
+  });
+});
+
+describe('loadRegistry fixtures', () => {
+  it('exports KINDS and OBSIDIAN_TYPE covering every kind', () => {
+    for (const k of KINDS) assert.ok(OBSIDIAN_TYPE[k], `no Obsidian type for ${k}`);
+  });
+  it('throws when the registry is missing', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pfs-'));
+    assert.throws(() => loadRegistry(dir), (e) => e instanceof Error && e.message.startsWith('schema registry not found'));
+  });
+  const fieldsDoc = [
+    '# Fields', '',
+    FENCE + 'yaml pfs-fields',
+    'version: 1',
+    'fields:',
+    '  type: { kind: text, enum: [demo], desc: "t" }',
+    '  status: { kind: text, enum: [draft], desc: "s" }',
+    '  schema_version: { kind: int, desc: "v" }',
+    'patterns:',
+    '  "stat_[a-z][a-z0-9_]*": { kind: int, desc: "stat" }',
+    FENCE, '',
+  ].join('\n');
+  it('loads a healthy fixture with no errors and compiles patterns', () => {
+    const dir = tmpVault({
+      '_studio/schemas/_fields.md': fieldsDoc,
+      '_studio/schemas/demo.md': [
+        '# Demo', FENCE + 'yaml pfs-schema', 'type: demo', 'version: 1',
+        'required: [type, status, schema_version]', 'patterns: ["stat_[a-z][a-z0-9_]*"]', FENCE, '',
+      ].join('\n'),
+    });
+    const r = loadRegistry(dir);
+    assert.deepEqual(r.errors, []);
+    assert.equal(r.fields.schema_version.kind, 'int');
+    assert.ok(r.patterns[0].regex.test('stat_str'));
+    assert.ok(!r.patterns[0].regex.test('xstat_str'));
+    assert.equal(r.types.demo.file, '_studio/schemas/demo.md');
+    assert.deepEqual(r.types.demo.required_full, []);
+    assert.deepEqual(r.types.demo.optional, []);
+    assert.ok(r.types.demo.patterns[0].test('stat_agi'));
+  });
+  it('reports a type that lists an unregistered field', () => {
+    const dir = tmpVault({
+      '_studio/schemas/_fields.md': fieldsDoc,
+      '_studio/schemas/demo.md': [
+        FENCE + 'yaml pfs-schema', 'type: demo', 'version: 1',
+        'required: [type, status, schema_version, qi_density]', FENCE, '',
+      ].join('\n'),
+    });
+    const r = loadRegistry(dir);
+    assert.ok(r.errors.length >= 1);
+    assert.ok(r.errors.some((e) => e.includes('qi_density')));
+  });
+  it('reports duplicate types, bad kinds and missing universal keys', () => {
+    const badFields = fieldsDoc.replace('schema_version: { kind: int', 'schema_version: { kind: number');
+    const block = [FENCE + 'yaml pfs-schema', 'type: demo', 'version: 1', 'required: [type, status]', FENCE, ''].join('\n');
+    const dir = tmpVault({
+      '_studio/schemas/_fields.md': badFields,
+      '_studio/schemas/a.md': block,
+      '_studio/schemas/b.md': block,
+    });
+    const r = loadRegistry(dir);
+    assert.ok(r.errors.some((e) => e.includes('schema_version') && e.includes('kind')));
+    assert.ok(r.errors.some((e) => e.includes('already declared')));
+    assert.ok(r.errors.some((e) => e.includes('required lacks schema_version')));
+  });
+});
+
+describe('real registry per-doc', () => {
+  it('loads with no errors', () => {
+    assert.deepEqual(loadRegistry(repoRoot).errors, []);
+  });
+  it('every loaded type is well-formed and has a valid example', () => {
+    const r = loadRegistry(repoRoot);
+    assert.ok(Object.keys(r.types).length >= 1, 'no type docs loaded');
+    for (const [name, t] of Object.entries(r.types)) {
+      for (const u of ['type', 'status', 'schema_version']) assert.ok(t.required.includes(u), `${name} lacks ${u}`);
+      for (const k of [...t.required, ...t.required_full]) assert.ok(!k.startsWith('stat_'), `${name} requires ${k}`);
+      const text = fs.readFileSync(path.join(repoRoot, t.file), 'utf8');
+      assert.equal(countBlocks(text, 'pfs-example'), 1, `${t.file} must have exactly one pfs-example block`);
+      const ex = parse(extractBlock(text, 'pfs-example'));
+      assert.equal(ex.type, name, `${t.file} example type`);
+      const fm = frontmatter(text);
+      assert.ok(fm, `${t.file} has no frontmatter`);
+      assert.equal(fm.schema_for, name, `${t.file} schema_for`);
+      assert.equal(fm.type, 'schema');
+    }
+  });
+});
+
+describe('real registry complete', () => {
+  const ALL = ['world', 'faction', 'system', 'realm', 'technique', 'character', 'snapshot',
+    'heroine', 'decision', 'session', 'outline', 'schema'];
+  it('loads all 12 types', () => {
+    const r = loadRegistry(repoRoot);
+    assert.deepEqual(Object.keys(r.types).sort(), [...ALL].sort());
+  });
+  it('type enum equals the loaded type set', () => {
+    const r = loadRegistry(repoRoot);
+    assert.deepEqual([...r.fields.type.enum].sort(), Object.keys(r.types).sort());
+  });
+  it('status enum is the canon ladder', () => {
+    const r = loadRegistry(repoRoot);
+    assert.deepEqual(r.fields.status.enum, ['idea', 'draft', 'proposed', 'canon', 'rejected', 'superseded']);
+  });
+  it('ordering and numeric fields are int', () => {
+    const r = loadRegistry(repoRoot);
+    for (const f of ['realm_tier', 'realm_stage', 'grade_tier', 't_year', 't_day', 't_sort', 'book', 'chapter',
+      'story_sort', 'schema_version', 'system_version', 'level', 'power_rating']) {
+      assert.equal(r.fields[f]?.kind, 'int', `${f} must be int`);
+    }
+  });
+  it('character and snapshot require their ordering keys', () => {
+    const r = loadRegistry(repoRoot);
+    for (const k of ['realm_tier', 't_sort']) assert.ok(r.types.character.required.includes(k), `character lacks ${k}`);
+    for (const k of ['track', 't_sort', 'story_sort']) assert.ok(r.types.snapshot.required.includes(k), `snapshot lacks ${k}`);
+  });
+  it('every schema doc except _fields and filenames has one example block', () => {
+    const docs = fs.readdirSync(schemaDir).filter((f) => f.endsWith('.md') && f !== '_fields.md' && f !== 'filenames.md');
+    assert.equal(docs.length, 12);
+    for (const f of docs) {
+      const text = fs.readFileSync(path.join(schemaDir, f), 'utf8');
+      assert.equal(countBlocks(text, 'pfs-example'), 1, f);
+    }
+  });
+});

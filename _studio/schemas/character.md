@@ -1,0 +1,110 @@
+---
+type: schema
+status: canon
+schema_version: 1
+schema_for: character
+---
+
+# Character schema
+
+## Purpose
+
+A character note is the **head sheet** for one member of the cast: who they are now, where they stand on the power ladder, and how they relate to everyone else. The head sheet reflects one point in in-world time (`t_sort`); the history of how they got there lives in snapshot notes. Characters are derived from the world and system, so their realm, faction and techniques point at notes that already exist.
+
+## Sheet detail scales by role (D-09)
+
+- `sheet_detail: full` for the MC, heroines and major rivals. The keys in `required_full` are required as well as `required`.
+- `sheet_detail: line` for minor cast: a lighter "stat line" with the **same keys, fewer of them required**. It is not a separate type, so a minor character can be promoted to a full sheet by filling in the extra keys.
+
+## Numbers only when the fiction shows them (D-07)
+
+- `stat_*` keys (for example `stat_str`, `stat_agi`) exist **only when the series declares them**, meaning the series system shows numbers on the page (LitRPG, gamelike systems). The series system note lists which `stat_*` keys it uses.
+- Cultivation characters use realm + stage (`realm`, `realm_tier`, `realm_stage`, `realm_stage_label`), `physique` and `bloodline`, technique and treasure grades, and `comprehension` (qualitative text). These are ordered by integer tiers (`realm_tier`, `grade_tier`), never by invented stats.
+- Never invent numbers like "qi density" or "spiritual power 4,200" for a cultivation character whose story never shows them.
+
+## Author-only power rating (D-08)
+
+`power_rating` is an optional integer for the author's planning, to compare characters across genres and systems. It is meta: it is never shown in-world, and no character, narrator or system message ever refers to it.
+
+## Fields
+
+| Field | Required | Meaning |
+|-------|----------|---------|
+| `type` | required | Always `character` |
+| `status` | required | Canon ladder |
+| `schema_version` | required | 1 |
+| `series` | required | Series slug |
+| `role` | required | mc, heroine, rival, mentor, villain, supporting, minor |
+| `sheet_detail` | required | `full` or `line` |
+| `realm` | required | Current realm or level band (text) |
+| `realm_tier` | required | Current tier (integer) |
+| `t_sort` | required | In-world time the head sheet currently reflects |
+| `display_name` | required_full | True display name |
+| `species` | required_full | Species or race |
+| `faction` | required_full | Primary faction (quoted wikilink) |
+| `progression_model` | required_full | The progression model this character follows |
+| `native_name`, `aliases` | optional | True names |
+| `tags`, `cssclasses` | optional | Obsidian defaults |
+| `sources` | optional | Decisions this sheet rests on |
+| `organization` | optional | Sect / guild / academy membership when distinct from faction |
+| `realm_stage`, `realm_stage_label` | optional | Sub-stage (integer) and its label |
+| `path`, `level` | optional | Class or pathway; level only if the system shows levels |
+| `physique`, `bloodline`, `comprehension` | optional | Qualitative talents |
+| `affiliations`, `allies`, `rivals`, `enemies`, `mentors`, `family`, `bonds` | optional | Relationship lists |
+| `as_of` | optional | The snapshot this head sheet currently matches |
+| `t_year`, `t_day`, `t_label` | optional | Parts of the in-world time |
+| `system_version` | optional | System version the sheet was written against |
+| `power_rating` | optional | AUTHOR-ONLY meta number; never in-world |
+| `stat_*` | pattern | Series-declared numeric stats only (D-07) |
+
+Relationship fields (D-05) are flat lists of quoted wikilinks: `allies: ["[[Lin Wei]]", "[[Mo Chen]]"]`. The nuance of each relationship goes in the body.
+
+## Ordering fields
+
+- `realm_tier` and `realm_stage` order power.
+- `t_sort = t_year * 1000 + t_day` is the in-world time the head sheet currently reflects.
+
+## Body sections
+
+The full stat block lives in the body as Markdown tables (D-06), not in frontmatter and not in blue-box code blocks:
+
+- `## Attributes and qualities` (table: quality, value or description, notes)
+- `## Skills and techniques` (table: technique, grade, mastery, notes)
+- `## Equipment, treasures and resources` (table: item, grade, notes)
+- `## Relationships`
+- `## Wants, wounds and goals`
+
+A game-style status window may appear in prose as a quoted illustration of what the reader sees, but the data itself is in the tables.
+
+```yaml pfs-schema
+type: character
+version: 1
+required: [type, status, schema_version, series, role, sheet_detail, realm, realm_tier, t_sort]
+required_full: [display_name, species, faction, progression_model]
+optional: [native_name, aliases, tags, cssclasses, sources, organization, realm_stage, realm_stage_label, path, level, physique, bloodline, comprehension, affiliations, allies, rivals, enemies, mentors, family, bonds, as_of, t_year, t_day, t_label, system_version, power_rating]
+patterns: ["stat_[a-z][a-z0-9_]*"]
+```
+
+```yaml pfs-example
+type: character
+status: canon
+schema_version: 1
+series: demo
+role: rival
+sheet_detail: full
+display_name: "Mo Chen"
+species: human
+faction: "[[Azure Cloud Sect]]"
+progression_model: cultivation-realms
+realm: "Foundation Establishment"
+realm_tier: 2
+realm_stage: 3
+realm_stage_label: "Late"
+physique: "Frost Marrow Body"
+comprehension: "Quick with sword intent, slow with formations"
+allies: ["[[Lin Wei]]"]
+t_year: 3
+t_day: 120
+t_sort: 3120
+t_label: "Year 3, Frost Moon 12"
+```
