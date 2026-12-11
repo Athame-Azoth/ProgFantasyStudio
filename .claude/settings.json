@@ -3,5 +3,31 @@
   "outputStyle": "Dev Editor",
   "enabledPlugins": {
     "pfs@skills-dir": true
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/scripts/lint-frontmatter.mjs", "--mode", "write"],
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/scripts/lint-frontmatter.mjs", "--mode", "read"],
+            "timeout": 15
+          }
+        ]
+      }
+    ]
   }
 }
