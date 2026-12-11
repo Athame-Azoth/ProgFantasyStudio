@@ -31,7 +31,7 @@ The author can build a complete, progression-first world and system with Claude 
 ### Active
 
 - [ ] Obsidian vault structure: one studio at the root, holding many series. Each series has its own folder for world, system, cast, plans, and drafts.
-- [ ] Root CLAUDE.md encodes the design principles and routes plain-language requests to the right procedure (brainstorm, worldbuild, interview, and so on)
+- [ ] An always-loaded `.claude/rules/pfs-core.md` encodes the design principles and routes plain-language requests to the right procedure (brainstorm, worldbuild, interview, and so on); the root CLAUDE.md stays GSD's
 - [ ] A small set of slash commands/skills for structured workflows (e.g. starting a series, worldbuilding pass, character interview, snapshotting a character sheet). Everything else stays conversational.
 - [ ] Genre knowledge (LitRPG stat/class systems, cultivation realms, HaremLit heroine arcs, sci-fi analogues) structured so a series can combine genres (structure decided after research)
 - [ ] Worldbuilding workflow: build the world and progression system through dialogue, to design-doc rigor, before any plotting
