@@ -81,6 +81,7 @@ The author can build a complete, progression-first world and system with Claude 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | Obsidian vault + CLAUDE.md + templates + scripts | The author wants to browse and edit in Obsidian, with Claude working on the same files | — Pending |
+| Slash commands namespaced as `/pfs:<name>` | Avoids collisions with generic or other-tool commands | — Pending |
 | Mix of slash commands and natural language | Commands for structured workflows, conversation for everything else | — Pending |
 | One studio, many series | Shared harness, with a folder per series/world | — Pending |
 | Snapshots versioned by timeline, book/chapter, and planned vs. actual | Supports planning growth years ahead while tracking what is actually on the page | — Pending |
