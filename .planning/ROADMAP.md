@@ -79,8 +79,8 @@ Plans:
 **Plans**: 13 plans
 
 Plans:
-- [ ] 03-01-PLAN.md — Registry: facet, facet-part and tone types, prefix table, composition rules, tone format, fixed facet names, GEN-12..15, types.json (Wave 1, checkpoint)
-- [ ] 03-02-PLAN.md — lib/facets.mjs composition check, canon-query composition, Composition: unset nudge, facets.test structure tests (Wave 1)
+- [x] 03-01-PLAN.md — Registry: facet, facet-part and tone types, prefix table, composition rules, tone format, fixed facet names, GEN-12..15, types.json (Wave 1, checkpoint)
+- [x] 03-02-PLAN.md — lib/facets.mjs composition check, canon-query composition, Composition: unset nudge, facets.test structure tests (Wave 1)
 - [ ] 03-03-PLAN.md — _core-progression and progression.cultivation-realms facets (Wave 2)
 - [ ] 03-04-PLAN.md — progression.custom-cultivation and progression.levels-classes facets (Wave 2)
 - [ ] 03-05-PLAN.md — progression.dungeon-core, tower-climb and crafting facets (Wave 2)
