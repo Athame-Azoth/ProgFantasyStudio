@@ -27,10 +27,11 @@ The author can build a complete, progression-first world and system with Claude 
 ### Validated
 
 - [x] An always-loaded `.claude/rules/pfs-core.md` encodes the design principles and routes plain-language requests to the right procedure (brainstorm, worldbuild, interview, and so on); the root CLAUDE.md stays GSD's. Validated in Phase 1: Vault Foundation and Conventions (live routing smoke passed).
+- [x] Dialogue protocol and canon pipeline: sessions log numbered proposals that stay non-canon until `/pfs:promote` (batch rulings, decisions before canon, one confirmation, `sources` backlinks, parking lot, impact review flags); a SessionStart hook restores the active series after `/compact` and new sessions. Validated in Phase 2: Dialogue Protocol and Canon Pipeline (live UAT approved 2026-12-12, first series `apecore`).
 
 ### Active
 
-- [ ] Obsidian vault structure: one studio at the root, holding many series. Each series has its own folder for world, system, cast, plans, and drafts. (Phase 1 laid the studio layer and `series/` root; per-series folders arrive with `/pfs:new-series`.)
+- [ ] Obsidian vault structure: one studio at the root, holding many series. Each series has its own folder for world, system, cast, plans, and drafts. (Phase 1 laid the studio layer and `series/` root; Phase 2's `/pfs:new-series` creates per-series sessions, decisions, world, system, cast and parking folders; plans and drafts folders come with later phases.)
 - [ ] A small set of slash commands/skills for structured workflows (e.g. starting a series, worldbuilding pass, character interview, snapshotting a character sheet). Everything else stays conversational.
 - [ ] Genre knowledge (LitRPG stat/class systems, cultivation realms, HaremLit heroine arcs, sci-fi analogues) structured so a series can combine genres (structure decided after research)
 - [ ] Worldbuilding workflow: build the world and progression system through dialogue, to design-doc rigor, before any plotting
@@ -112,4 +113,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-12 after Phase 1 (Vault Foundation and Conventions) complete*
+*Last updated: 2026-12-12 after Phase 2 (Dialogue Protocol and Canon Pipeline) complete*
