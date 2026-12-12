@@ -111,7 +111,7 @@ describe('decisionTitle / listOpenQuestions / readNote', () => {
   it('returns empty with no H1', () => assert.equal(decisionTitle('no heading'), ''));
   it('lists unchecked open questions only', () => assert.deepEqual(listOpenQuestions(STATE_BODY), ['OQ-01 How fast?', 'OQ-03 Who?']));
   it('readNote strips BOM and CRLF', () => {
-    const r = readNote('﻿---\r\ntype: x\r\n---\r\n# H\r\n');
+    const r = readNote('\uFEFF---\r\ntype: x\r\n---\r\n# H\r\n');
     assert.deepEqual(r.fm, { type: 'x' });
     assert.equal(r.body, '# H\n');
   });
