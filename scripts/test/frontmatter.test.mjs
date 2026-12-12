@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractBlock, loadRegistry } from '../lib/schemas.mjs';
-import { splitFrontmatter, inScope, checkFilename, lintNote, EXCLUDED_BASENAMES } from '../lib/frontmatter.mjs';
+import { splitFrontmatter, inScope, checkFilename, lintNote, EXCLUDED_BASENAMES, DECISION_OUTCOME_STATUS } from '../lib/frontmatter.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const registry = loadRegistry(repoRoot);
@@ -65,7 +65,10 @@ describe('inScope', () => {
     '_author/profile.md': true,
     '_studio/templates/character.md': false,
     'series/demo/CLAUDE.md': false,
-    'series/demo/STATE.md': false,
+    'series/demo/STATE.md': true,
+    'series/ACTIVE.md': false,
+    'series/demo/parking/PARKING.md': false,
+    'series/demo/parking/tournament-arc.md': true,
     'series/demo/DASHBOARD.md': false,
     'series/SERIES-INDEX.md': false,
     'scripts/x.md': false,
@@ -76,9 +79,10 @@ describe('inScope', () => {
     it(`${rel} -> ${want}`, () => assert.equal(inScope(rel), want));
   }
   it('excludes the fixed basenames', () => {
-    for (const b of ['CLAUDE.md', 'README.md', 'STUDIO.md', 'AUTHOR.md', 'SERIES-INDEX.md', 'STATE.md', 'DASHBOARD.md']) {
+    for (const b of ['CLAUDE.md', 'README.md', 'STUDIO.md', 'AUTHOR.md', 'SERIES-INDEX.md', 'DASHBOARD.md', 'ACTIVE.md', 'PARKING.md']) {
       assert.ok(EXCLUDED_BASENAMES.has(b));
     }
+    assert.ok(!EXCLUDED_BASENAMES.has('STATE.md'));
   });
 });
 
@@ -282,4 +286,43 @@ describe('lintNote', () => {
       assert.deepEqual(findings, [], `${rel}:\n${findings.join('\n')}`);
     }
   });
+});
+
+describe('per-type statuses and decision pairing', () => {
+  const SESSION_REL = 'series/demo/sessions/2026-01-15-brainstorm-demo-topic.md';
+  const DECISION_REL = 'series/demo/decisions/demo-D-0001-demo.md';
+  const reg2 = { ...registry, types: { ...registry.types, session: { ...registry.types.session, statuses: ['draft'] } } };
+  const session = (status) => note([
+    'type: session', `status: ${status}`, 'schema_version: 1', 'series: demo',
+    'mode: brainstorm', 'session_date: 2026-01-15',
+  ], '# Brainstorm\n');
+  const decision = (outcome, status) => note([
+    'type: decision', `status: ${status}`, 'schema_version: 1', 'series: demo',
+    'decision_id: D-0001', `outcome: ${outcome}`, 'session_date: 2026-01-15',
+  ], '# D-0001: Demo\n');
+
+  it('exports the outcome -> status table', () => {
+    assert.deepEqual({ ...DECISION_OUTCOME_STATUS }, { accepted: 'canon', rejected: 'rejected', parked: 'idea', revised: 'superseded' });
+  });
+  it('flags a status outside the type statuses list', () => {
+    const f = lintNote(session('canon'), SESSION_REL, reg2);
+    assert.ok(has(f, 'status: canon', 'session', 'draft'), f.join('\n'));
+  });
+  it('accepts a status inside the type statuses list', () => {
+    const f = lintNote(session('draft'), SESSION_REL, reg2);
+    assert.ok(!f.some((x) => x.includes('status')), f.join('\n'));
+  });
+  it('reports a ladder violation once, not twice', () => {
+    const f = lintNote(session('final'), SESSION_REL, reg2);
+    assert.equal(f.filter((x) => x.includes('status: final')).length, 1, f.join('\n'));
+  });
+  it('flags accepted + rejected', () => {
+    const f = lintNote(decision('accepted', 'rejected'), DECISION_REL, registry);
+    assert.ok(has(f, 'outcome: accepted', 'status: canon'), f.join('\n'));
+  });
+  for (const [outcome, status] of [['parked', 'idea'], ['revised', 'superseded'], ['rejected', 'rejected'], ['accepted', 'canon']]) {
+    it(`accepts ${outcome} + ${status}`, () => {
+      assert.deepEqual(lintNote(decision(outcome, status), DECISION_REL, registry), []);
+    });
+  }
 });
