@@ -64,7 +64,7 @@ Plans:
 - [x] 02-04-PLAN.md — SessionStart hook with series context + narrow canon-query permission (Wave 2)
 - [x] 02-05-PLAN.md — SKELETON.md, series/ACTIVE.md, real /pfs:new-series (Wave 3)
 - [x] 02-06-PLAN.md — Real /pfs:promote with direct.md and impact.md (Wave 3)
-- [ ] 02-07-PLAN.md — pfs-core router procedures, /pfs:status line, CAN-07/SC4 rewording, check-foundation canon group (Wave 4)
+- [x] 02-07-PLAN.md — pfs-core router procedures, /pfs:status line, CAN-07/SC4 rewording, check-foundation canon group (Wave 4)
 - [ ] 02-08-PLAN.md — Full suite + manual UAT of the dialogue protocol (Wave 5, checkpoint)
 
 ### Phase 3: Genre Facets and Tone Profiles
