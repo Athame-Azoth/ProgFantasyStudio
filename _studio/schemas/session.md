@@ -13,6 +13,17 @@ A session note is the log of one working conversation: a brainstorm, interview, 
 
 For interviews and roleplay, `snapshot` names the snapshot the conversation is grounded in, so the character speaks from what they knew at that point.
 
+## When a session note opens
+
+- A session note opens the moment Claude makes its first numbered proposal in any routed dialogue (brainstorm, devil's advocate, worldbuild talk, interview, roleplay). Plain Q&A that proposes nothing never creates one (D-01).
+- One note per topic. When the topic changes, Claude closes the note, opens a new one, and tells the author (D-02).
+- The log is a summary of the exchanges plus the author's own statements quoted verbatim. It is not a transcript (D-03).
+- Proposals are appended in the same turn they are made, so `/compact` or a crash loses nothing (D-04).
+
+## Filename
+
+`series/<slug>/sessions/YYYY-MM-DD-<mode>-<topic>.md`, where `<topic>` is 2-5 lowercase ASCII words joined by hyphens (e.g. `2026-01-15-brainstorm-mana-economy.md`). On a same-day collision append `-2`, `-3`. Check with `node scripts/canon-query.mjs check-name --name <basename>`.
+
 ## Fields
 
 | Field | Required | Meaning |
@@ -37,8 +48,31 @@ None; ordered by `decision_id` / `session_date`. `t_sort` and `story_sort` may b
 
 - `## Goal`
 - `## Log`
-- `## Proposals` (numbered P1, P2...)
+- `## Proposals` (grammar below)
 - `## Outcomes`
+
+## Proposal grammar
+
+```markdown
+## Proposals
+
+### P1: Qi is finite per star system
+Ruling: open
+Depletion scales with sect size; gives sects an expansion motive. (Genre default: infinite ambient qi.)
+
+### P3: Sects seal mortal-born talent
+Ruling: revised -> P3a
+
+### P3a: Sects tax mortal-born talent instead of sealing it
+Ruling: accepted -> [[demo-D-0012-sects-tax-talent]]
+```
+
+- Each proposal is an H3 `### P<n>: <title>` followed directly by one `Ruling:` line. The line uses a single colon, so it is not a Dataview inline field.
+- `P<n>` numbers run within the session note.
+- A revision appends a letter (`P3a`, `P3b`). The original keeps its text with `Ruling: revised -> P3a` (D-07).
+- Ruling values: `open`, `accepted -> [[<decision>]]`, `rejected -> [[<decision>]]`, `parked -> [[<decision>]]`, `revised -> P<n><letter>`.
+- "Unpromoted" means `Ruling: open`.
+- `/pfs:promote` updates the Ruling line, appends each new decision to `decisions:` and fills `## Outcomes`. The note stays `status: draft` (the lint allows only draft).
 
 ```yaml pfs-schema
 type: session
@@ -57,7 +91,7 @@ mode: interview
 session_date: 2026-01-15
 character: "[[Elder Mo]]"
 snapshot: "[[elder-mo_y0003d120_b02c014_planned_r2]]"
-decisions: ["[[D-0001-realm-ladder]]"]
+decisions: ["[[demo-D-0001-realm-ladder]]"]
 t_sort: 3120
 story_sort: 2014
 ```

@@ -16,13 +16,13 @@ Every path in the vault must work in Obsidian, in Git on Windows, macOS and Linu
 - **No trailing space or dot** on any segment.
 - **Relative path under 200 characters**, measured from the vault root.
 - **LF line endings** in every text file (enforced by `.gitattributes`).
-- **Basenames are unique across the vault**, so a wikilink never depends on which folder it is resolved from. Phase 8 validates this.
+- **Basenames are unique across the vault**, so a wikilink never depends on which folder it is resolved from. Phase 8 validates this. Decision basenames carry the series slug (`<slug>-D-####-<topic>.md`, D-23) so IDs that restart at D-0001 in each series never collide. Before naming a parking or session note, check with `node scripts/canon-query.mjs check-name --name <basename>`.
 
 Non-ASCII characters are allowed inside frontmatter values and body text, only not in paths.
 
 ## True names in frontmatter
 
-The file name is the ASCII form. The real name, with tone marks or native script, goes in frontmatter, and `aliases` makes wikilinks in any form resolve.
+The file name is the ASCII form. The real name, with tone marks or native script, goes in frontmatter, and `aliases` helps search and link suggestions. Obsidian does not resolve a link written as `[[Alias]]`; write `[[Fang Yuan|Fāng Yuán]]` instead.
 
 Example: the file is `Fang Yuan.md`, and its frontmatter holds
 
@@ -38,7 +38,9 @@ The default romanization is **pinyin without tone marks** ("Fang Yuan"), the com
 
 ## Fixed per-series names
 
-Each series folder has fixed files: `STATE.md`, `CLAUDE.md` and `DASHBOARD.md`. Their basenames repeat across series, so link to them by path with a display alias, for example `[[series/<slug>/STATE|STATE]]`.
+Each series folder has fixed files: `STATE.md`, `CLAUDE.md`, `DASHBOARD.md` and `parking/PARKING.md`. Their basenames repeat across series, so link to them by path with a display alias, for example `[[series/<slug>/STATE|STATE]]`.
+
+The vault-level pointer `series/ACTIVE.md` (frontmatter `active: "<slug>"`) records the active series. `ACTIVE.md`, `PARKING.md`, `DASHBOARD.md` and every `CLAUDE.md` carry no schema type and are not linted; `STATE.md` is a typed note (`type: state`).
 
 ## Name patterns
 
@@ -46,8 +48,11 @@ Each series folder has fixed files: `STATE.md`, `CLAUDE.md` and `DASHBOARD.md`. 
 |------|---------|---------|
 | Character head sheet | `series/<slug>/cast/<Name>/<Name>.md` | `series/demo/cast/Lin Wei/Lin Wei.md` |
 | Snapshot | `<char-slug>_y<YYYY>d<DDD>_b<BB>c<CCC>_<track>[_r<N>].md` | `elder-mo_y0003d120_b02c014_planned_r2.md` |
-| Decision | `D-0007-short-slug.md` | `D-0007-sect-entry-exam.md` |
+| Decision | `series/<slug>/decisions/<slug>-D-####-<topic>.md` | `demo-D-0007-sect-entry-exam.md` |
 | Session | `YYYY-MM-DD-<mode>-<slug>.md` | `2026-01-15-interview-elder-mo.md` |
+| Parking note | `series/<slug>/parking/<idea-slug>.md` | `tournament-arc.md` |
+
+Session topics are 2-5 lowercase ASCII words joined by hyphens; a same-day collision gets `-2`.
 
 Snapshot name details:
 
