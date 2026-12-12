@@ -1,0 +1,150 @@
+#!/usr/bin/env node
+// canon-query.mjs - read-only queries for the canon pipeline. Never writes files.
+//   node scripts/canon-query.mjs next-id    --series <slug>
+//   node scripts/canon-query.mjs open       --series <slug> [--json]
+//   node scripts/canon-query.mjs impact     --series <slug> --note <vault-rel path> [--decision <decision basename>] [--json]
+//   node scripts/canon-query.mjs check-name --name <basename>
+//   node scripts/canon-query.mjs summary    [--series <slug>]
+// Global: --root <dir> (default: the repo root containing this script). Exit 0 on success, 2 on usage errors.
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import {
+  SLUG_RE, readNote, nextDecisionId, parseRuling, readActive, loadSeries,
+  seriesSummary, formatStatusLine, findImpact, findNameCollisions, walkMarkdown,
+} from './lib/canon.mjs';
+
+const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const COMMANDS = ['next-id', 'open', 'impact', 'check-name', 'summary'];
+
+function fail(msg) {
+  process.stderr.write(`canon-query: ${msg}\n`);
+  process.exit(2);
+}
+
+let args;
+try {
+  args = parseArgs({
+    allowPositionals: true,
+    options: {
+      series: { type: 'string' },
+      note: { type: 'string' },
+      decision: { type: 'string' },
+      name: { type: 'string' },
+      root: { type: 'string' },
+      json: { type: 'boolean', default: false },
+    },
+  });
+} catch (err) {
+  fail(err.message);
+}
+
+const { values, positionals } = args;
+const cmd = positionals[0];
+const root = values.root ? path.resolve(values.root) : DEFAULT_ROOT;
+const absOf = (rel) => path.join(root, ...rel.split('/'));
+
+if (!COMMANDS.includes(cmd)) fail(`unknown subcommand: ${cmd ?? '(none)'}. Use one of: ${COMMANDS.join(', ')}`);
+
+function requireSeries() {
+  const slug = values.series;
+  if (!slug) fail(`${cmd} needs --series <slug>`);
+  if (!SLUG_RE.test(slug)) fail(`bad series slug: ${slug}`);
+  let ok = false;
+  try { ok = fs.statSync(absOf(`series/${slug}`)).isDirectory(); } catch { ok = false; }
+  if (!ok) fail(`series folder not found: series/${slug}`);
+  return slug;
+}
+
+const toList = (v) => (v === null || v === undefined ? [] : Array.isArray(v) ? v : [v]);
+
+switch (cmd) {
+  case 'next-id': {
+    const slug = requireSeries();
+    const names = walkMarkdown(root, `series/${slug}/decisions`).map((rel) => rel.split('/').pop());
+    try {
+      console.log(nextDecisionId(names));
+    } catch (err) {
+      fail(err.message);
+    }
+    break;
+  }
+
+  case 'open': {
+    const slug = requireSeries();
+    const series = loadSeries(root, slug);
+    const rows = [];
+    const sessions = new Set();
+    for (const s of series.sessions) {
+      for (const p of s.proposals) {
+        if (parseRuling(p.ruling).verdict !== 'open') continue;
+        rows.push({ index: rows.length + 1, session: s.basename, rel: s.rel, id: p.id, title: p.title });
+        sessions.add(s.basename);
+      }
+    }
+    if (values.json) {
+      console.log(JSON.stringify(rows, null, 2));
+    } else if (rows.length === 0) {
+      console.log('0 open proposals');
+    } else {
+      for (const r of rows) console.log(`[${r.index}] ${r.session} ${r.id}: ${r.title}`);
+      console.log(`${rows.length} open proposal(s) in ${sessions.size} session(s)`);
+    }
+    break;
+  }
+
+  case 'impact': {
+    const slug = requireSeries();
+    const seriesDir = `series/${slug}`;
+    if (!values.note) fail('impact needs --note <vault-rel path>');
+    const targetRel = values.note.replace(/\\/g, '/').replace(/^\.\//, '');
+    const targetAbs = absOf(targetRel);
+    if (!fs.existsSync(targetAbs)) fail(`note not found: ${targetRel}`);
+    const { fm } = readNote(fs.readFileSync(targetAbs, 'utf8'));
+    const aliases = [...toList(fm.aliases), ...toList(fm.display_name)];
+    let affects = [];
+    if (values.decision) {
+      const want = values.decision.replace(/\.md$/, '');
+      const d = loadSeries(root, slug).decisions.find((x) => x.basename === want);
+      if (!d) fail(`decision not found in ${seriesDir}/decisions: ${values.decision}`);
+      affects = d.affects;
+    }
+    const files = walkMarkdown(root, seriesDir).map((rel) => ({ rel, text: fs.readFileSync(absOf(rel), 'utf8') }));
+    const hits = findImpact({ files, seriesDir, targetRel, aliases, affects });
+    if (values.json) {
+      console.log(JSON.stringify(hits, null, 2));
+    } else {
+      for (const h of hits) {
+        const tail = h.flaggable ? 'flag' : `list-only (${h.why})`;
+        console.log(`${h.path} | ${h.reasons.join(', ')} | status=${h.status ?? 'none'} | ${tail}`);
+      }
+      console.log(`${hits.length} downstream note(s); ${hits.filter((h) => h.flaggable).length} flaggable`);
+    }
+    break;
+  }
+
+  case 'check-name': {
+    if (!values.name) fail('check-name needs --name <basename>');
+    const name = values.name.replace(/\.md$/i, '');
+    const hits = findNameCollisions(walkMarkdown(root, 'series'), name);
+    console.log(hits.length ? `taken: ${name} -> ${hits.join(', ')}` : `free: ${name}`);
+    break;
+  }
+
+  case 'summary': {
+    let slug;
+    if (values.series) {
+      slug = requireSeries();
+    } else {
+      slug = readActive(root).slug;
+      if (!slug) {
+        console.log('No active series.');
+        break;
+      }
+    }
+    console.log(formatStatusLine(seriesSummary(loadSeries(root, slug))));
+    break;
+  }
+}
