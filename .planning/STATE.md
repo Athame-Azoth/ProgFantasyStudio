@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-11)
 Phase: 4
 Plan: Not started
 Status: Ready to discuss Phase 4
-Last activity: 2026-12-12
+Last activity: 2026-12-12 - Completed quick task 261212-lya: gacha-roster combines with every relationship facet
 
 Progress: [██████████] 100%
 
@@ -90,6 +90,7 @@ Recent decisions affecting current work:
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
 | 261211-rnt | Phase 1 follow-ups: refuse-or-warn wording, codeword removal, dev-editor scope | 2026-12-12 | a517881 | [261211-rnt-phase-1-follow-ups-refuse-or-warn-wordin](./quick/261211-rnt-phase-1-follow-ups-refuse-or-warn-wordin/) |
+| 261212-lya | gacha-roster combines with every relationship facet (none conflict removed, pairing note, GR-09, Rance touchstone) | 2026-12-12 | 9f789c3 | [261212-lya-gacha-roster-combines-with-all-relations](./quick/261212-lya-gacha-roster-combines-with-all-relations/) |
 
 ## Session Continuity
 
