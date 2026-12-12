@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-11)
 Phase: 2
 Plan: Not started
 Status: Phase complete — ready for verification
-Last activity: 2026-12-12
+Last activity: 2026-12-12 - Completed quick task 261211-rnt: Phase 1 follow-ups (refuse-or-warn wording, codeword removal, dev-editor scope)
 
 Progress: [██████████] 100%
 
@@ -69,14 +69,12 @@ Recent decisions affecting current work:
 - [Phase 01]: check-foundation.mjs is the shared structural verifier; later plans run their own group via --only
 - [Phase 01]: Obsidian trailing-newline normalization of .obsidian config accepted and committed
 - [Phase 01]: Dot-folder paths globs in .claude/rules load (proven by codeword); no fallback needed
-- [Phase 01]: Refuse vs. warn resolved by the author: "refuse or warn" (root CLAUDE.md:15 / PROJECT.md) stands; pfs-core.md:28 ("warn; author may override") must be aligned
+- [Phase 01]: Refuse vs. warn resolved by the author: "refuse or warn" (root CLAUDE.md:15 / PROJECT.md) stands; pfs-core.md:28 aligned in quick task 261211-rnt
+- [Quick 261211-rnt]: A refusal from the foundation gate can be overridden by the author, like a warning; the override is recorded
 
 ### Pending Todos
 
-- /gsd:quick: align the pfs-core.md Canon discipline line (`.claude/rules/pfs-core.md:28`) with refuse-or-warn
-- /gsd:quick: clear stale GSD placeholders in root CLAUDE.md (Conventions, Architecture, Developer Profile)
-- /gsd:quick: remove the ANVIL-HEARTH-42 codeword from pfs-harness-dev.md and its check-foundation assertions
-- /gsd:quick: add "root config files" to the dev-editor.md:49 harness scope list
+- Root CLAUDE.md placeholder sections (Conventions, Architecture, Developer Profile) are GSD-managed; fill via `/gsd:map-codebase` and `/gsd:profile-user` rather than hand edits
 
 ### Blockers/Concerns
 
@@ -84,6 +82,12 @@ Recent decisions affecting current work:
 - Phase 1: `/pfs:` namespace mechanism verified in research (in-repo plugin at `.claude/skills/pfs/`). Command set decided 2026-12-11: 8 commands (`status`, `new-series`, `promote`, `worldbuild`, `snapshot`, `interview`, `protagonist`, `outline`). `system-pass` folded into `worldbuild`, `readiness` + `help` merged into `status`, `heroine` dropped in favour of router capture + `interview` auditions.
 - Phase 5: DataviewJS latest-snapshot-per-character query needs checking against the installed Dataview version.
 - Phase 6: Heroine bonding beat structure sources were thin (LOW-MEDIUM). The author should check them.
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 261211-rnt | Phase 1 follow-ups: refuse-or-warn wording, codeword removal, dev-editor scope | 2026-12-12 | a517881 | [261211-rnt-phase-1-follow-ups-refuse-or-warn-wordin](./quick/261211-rnt-phase-1-follow-ups-refuse-or-warn-wordin/) |
 
 ## Session Continuity
 
