@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-stopped_at: Completed 01-01-PLAN.md
-last_updated: "2026-12-11T23:17:05.513Z"
-last_activity: 2026-12-11
+status: verifying
+stopped_at: Completed 01-07-PLAN.md
+last_updated: "2026-12-12T02:51:31.084Z"
+last_activity: 2026-12-12
 progress:
   total_phases: 8
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 7
-  completed_plans: 6
-  percent: 0
+  completed_plans: 7
+  percent: 100
 ---
 
 # Project State
@@ -27,10 +27,10 @@ See: .planning/PROJECT.md (updated 2026-12-11)
 
 Phase: 01 (vault-foundation-and-conventions) — EXECUTING
 Plan: 7 of 7
-Status: Ready to execute
-Last activity: 2026-12-11
+Status: Phase complete — ready for verification
+Last activity: 2026-12-12
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -53,6 +53,7 @@ Progress: [░░░░░░░░░░] 0%
 
 *Updated after each plan completion*
 | Phase 01 P01 | 3min | 3 tasks | 11 files |
+| Phase 01 P07 | multi-session | 5 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -66,20 +67,26 @@ Recent decisions affecting current work:
 - [Roadmap]: `readiness.mjs` ships with the G1-G3 gates (Phase 4), and `pacing.mjs` ships with planning (Phase 7).
 - [Roadmap]: Canvas generation, Excalidraw, template export, and the `author_locked` hook are v2. They are not in this roadmap.
 - [Phase 01]: check-foundation.mjs is the shared structural verifier; later plans run their own group via --only
+- [Phase 01]: Obsidian trailing-newline normalization of .obsidian config accepted and committed
+- [Phase 01]: Dot-folder paths globs in .claude/rules load (proven by codeword); no fallback needed
+- [Phase 01]: Refuse vs. warn resolved by the author: "refuse or warn" (root CLAUDE.md:15 / PROJECT.md) stands; pfs-core.md:28 ("warn; author may override") must be aligned
 
 ### Pending Todos
 
-None yet.
+- /gsd:quick: align the pfs-core.md Canon discipline line (`.claude/rules/pfs-core.md:28`) with refuse-or-warn
+- /gsd:quick: clear stale GSD placeholders in root CLAUDE.md (Conventions, Architecture, Developer Profile)
+- /gsd:quick: remove the ANVIL-HEARTH-42 codeword from pfs-harness-dev.md and its check-foundation assertions
+- /gsd:quick: add "root config files" to the dev-editor.md:49 harness scope list
 
 ### Blockers/Concerns
 
-- Phase 1: Untested whether Templater fires on files written from outside Obsidian. Test this by hand before any skill writes into template folders.
+- Phase 1 (RESOLVED in 01-07): Templater does not fire on files Claude writes from outside Obsidian; `scripts/probe-templater.mjs` printed UNCHANGED x2 with Obsidian open.
 - Phase 1: `/pfs:` namespace mechanism verified in research (in-repo plugin at `.claude/skills/pfs/`). Command set decided 2026-12-11: 8 commands (`status`, `new-series`, `promote`, `worldbuild`, `snapshot`, `interview`, `protagonist`, `outline`). `system-pass` folded into `worldbuild`, `readiness` + `help` merged into `status`, `heroine` dropped in favour of router capture + `interview` auditions.
 - Phase 5: DataviewJS latest-snapshot-per-character query needs checking against the installed Dataview version.
 - Phase 6: Heroine bonding beat structure sources were thin (LOW-MEDIUM). The author should check them.
 
 ## Session Continuity
 
-Last session: 2026-12-11T23:06:49.353Z
-Stopped at: Completed 01-01-PLAN.md
+Last session: 2026-12-12T02:51:26.296Z
+Stopped at: Completed 01-07-PLAN.md
 Resume file: None
