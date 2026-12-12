@@ -55,7 +55,17 @@ Plans:
   3. Through `/pfs:promote` the author can accept, reject, park, or revise each proposal. Accepted proposals become `D-####` notes before any canon note changes, and every canon edit links back to its decision.
   4. When the author later raises a rejected or parked idea again, Claude points to the earlier decision instead of re-proposing it as new. After an upstream canon change, Claude lists the downstream notes that need review without editing them.
   5. The author can drop an early plot idea into a parking lot, and it stays out of canon and out of world-first ordering.
-**Plans**: TBD
+**Plans**: 8 plans
+
+Plans:
+- [ ] 02-01-PLAN.md — Lint engine: per-type statuses, decision outcome/status pairing, STATE linted, ACTIVE/PARKING excluded (Wave 1)
+- [ ] 02-02-PLAN.md — canon.mjs + canon-query CLI: next-id, open proposals, impact scan, check-name, summary (Wave 1)
+- [ ] 02-03-PLAN.md — Registry: parking + state types, needs_review/review_reason, statuses, session grammar, D-23 filenames, types.json (Wave 2)
+- [ ] 02-04-PLAN.md — SessionStart hook with series context + narrow canon-query permission (Wave 2)
+- [ ] 02-05-PLAN.md — SKELETON.md, series/ACTIVE.md, real /pfs:new-series (Wave 3)
+- [ ] 02-06-PLAN.md — Real /pfs:promote with direct.md and impact.md (Wave 3)
+- [ ] 02-07-PLAN.md — pfs-core router procedures, /pfs:status line, CAN-07/SC4 rewording, check-foundation canon group (Wave 4)
+- [ ] 02-08-PLAN.md — Full suite + manual UAT of the dialogue protocol (Wave 5, checkpoint)
 
 ### Phase 3: Genre Facets and Tone Profiles
 **Goal**: Claude has recognizable, composable genre knowledge and tone profiles to draw on, so worldbuilding questions and suggestions feel like the genres readers know
@@ -138,7 +148,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Vault Foundation and Conventions | 0/7 | Not started | - |
-| 2. Dialogue Protocol and Canon Pipeline | 0/TBD | Not started | - |
+| 2. Dialogue Protocol and Canon Pipeline | 0/8 | Planned | - |
 | 3. Genre Facets and Tone Profiles | 0/TBD | Not started | - |
 | 4. World and System Workflows with Readiness Gates | 0/TBD | Not started | - |
 | 5. Characters, Snapshot Archive, and Interviews | 0/TBD | Not started | - |
