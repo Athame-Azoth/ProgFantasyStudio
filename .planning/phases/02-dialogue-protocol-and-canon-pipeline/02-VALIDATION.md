@@ -1,9 +1,9 @@
 ---
 phase: 2
 slug: dialogue-protocol-and-canon-pipeline
-status: draft
+status: approved-pending-uat
 nyquist_compliant: true
-wave_0_complete: false
+wave_0_complete: true
 created: 2026-12-11
 ---
 
@@ -40,23 +40,23 @@ Task IDs filled in by the planner (2026-12-11). The quick run command needs Plan
 
 | Task ID | Requirement | Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|-------------|----------|-----------|-------------------|-------------|--------|
-| 02-01-T1 | CAN-06 | loadRegistry parses per-type `statuses`; bad status in list is an error | unit | `node --test scripts/test/schemas.test.mjs` | ✅ extend | ⬜ pending |
-| 02-01-T2 | CAN-06, CAN-04, CAN-01 | Per-type status lint; decision outcome↔status pairing; STATE.md in scope; ACTIVE/PARKING excluded | unit | `npm test` | ✅ extend | ⬜ pending |
-| 02-02-T1 | CAN-03, CAN-04, CAN-05, CAN-07 | `nextDecisionId` (D-23 names), `parseProposals`, `findImpact` link forms, snapshot/superseded not flaggable, collisions, status line | unit | `node --test scripts/test/canon.test.mjs` | ❌ W0 (created in task) | ⬜ pending |
-| 02-02-T2 | CAN-04, CAN-07 | canon-query next-id / open / impact / check-name / summary; usage errors exit 2 | integration (spawn) | `node --test scripts/test/canon.test.mjs` | ❌ W0 (created in task) | ⬜ pending |
-| 02-03-T1 | CAN-08, CAN-01, CAN-07 | parking + state types load; new fields; types.json in sync | unit | `node --test scripts/test/schemas.test.mjs scripts/test/frontmatter.test.mjs && node scripts/sync-types.mjs --check` | ✅ extend | ⬜ pending |
-| 02-03-T2 | CAN-06, CAN-07 | All content types allow needs_review/review_reason; session [draft], decision statuses | unit | `npm test` | ✅ extend | ⬜ pending |
-| 02-03-T3 | CAN-03, CAN-04 | Session grammar, D-23 filenames documented; examples lint clean | unit + structural | `npm test && node scripts/check-foundation.mjs` | ✅ | ⬜ pending |
-| 02-04-T1 | CAN-02, CAN-05 | Hook output: Status line, counts, recent rejected/parked, < 8,000 chars, exit 0; missing ACTIVE; bad slug; malformed stdin; `source: compact`/`fork` | integration (spawn) | `node --test scripts/test/session-start.test.mjs` | ❌ W0 (created in task) | ⬜ pending |
-| 02-04-T2 | CAN-02 | settings.json SessionStart exec form, matcher `startup\|resume\|clear\|compact\|fork` (D-26); only `Bash(node scripts/canon-query.mjs *)` allowed (D-27) | structural | node one-liner + `check-foundation --only hooks,style` | ✅ | ⬜ pending |
-| 02-05-T1 | CAN-01, CAN-08 | SKELETON.md bodies lint clean after substitution; CLAUDE template < 60 lines; PARKING base block filters `type == "parking"`; no CLAUDE.md under _studio | unit | `node --test scripts/test/skeleton.test.mjs` | ❌ W0 (created in task) | ⬜ pending |
-| 02-05-T2 | CAN-01 | ACTIVE.md shape; new-series SKILL.md not a stub | unit + structural | `node --test scripts/test/skeleton.test.mjs && check-foundation --only plugin,layout` | ✅ | ⬜ pending |
-| 02-06-T1 | CAN-04, CAN-05, CAN-08 | promote SKILL.md has `$ARGUMENTS`, `--direct`, linked support files, < 150 lines | structural | node one-liner + `check-foundation --only plugin` | ✅ | ⬜ pending |
-| 02-06-T2 | CAN-07, CAN-04 | direct.md / impact.md contain the flag, append and never-flag rules | structural | node one-liner + `check-foundation --only plugin` | ✅ | ⬜ pending |
-| 02-07-T1 | CAN-02, CAN-03, CAN-05, CAN-08 | pfs-core router procedures; Phase 1 needles kept; < 200 lines | structural | `check-foundation --only rules,plugin` | ✅ | ⬜ pending |
-| 02-07-T2 | CAN-07 | REQUIREMENTS CAN-07 and ROADMAP SC4 reworded for metadata-only flag | structural | `grep -n metadata-only` | ✅ | ⬜ pending |
-| 02-07-T3 | all | `canon` group verifies every Phase 2 artifact + harness purity | structural | `node scripts/check-foundation.mjs --only canon` | ❌ W0 (created in task) | ⬜ pending |
-| 02-08-T1 | all | Full suite green | full | `npm test && node scripts/check-foundation.mjs && node scripts/sync-types.mjs --check` | ✅ | ⬜ pending |
+| 02-01-T1 | CAN-06 | loadRegistry parses per-type `statuses`; bad status in list is an error | unit | `node --test scripts/test/schemas.test.mjs` | ✅ | ✅ green |
+| 02-01-T2 | CAN-06, CAN-04, CAN-01 | Per-type status lint; decision outcome↔status pairing; STATE.md in scope; ACTIVE/PARKING excluded | unit | `npm test` | ✅ | ✅ green |
+| 02-02-T1 | CAN-03, CAN-04, CAN-05, CAN-07 | `nextDecisionId` (D-23 names), `parseProposals`, `findImpact` link forms, snapshot/superseded not flaggable, collisions, status line | unit | `node --test scripts/test/canon.test.mjs` | ✅ | ✅ green |
+| 02-02-T2 | CAN-04, CAN-07 | canon-query next-id / open / impact / check-name / summary; usage errors exit 2 | integration (spawn) | `node --test scripts/test/canon.test.mjs` | ✅ | ✅ green |
+| 02-03-T1 | CAN-08, CAN-01, CAN-07 | parking + state types load; new fields; types.json in sync | unit | `node --test scripts/test/schemas.test.mjs scripts/test/frontmatter.test.mjs && node scripts/sync-types.mjs --check` | ✅ | ✅ green |
+| 02-03-T2 | CAN-06, CAN-07 | All content types allow needs_review/review_reason; session [draft], decision statuses | unit | `npm test` | ✅ | ✅ green |
+| 02-03-T3 | CAN-03, CAN-04 | Session grammar, D-23 filenames documented; examples lint clean | unit + structural | `npm test && node scripts/check-foundation.mjs` | ✅ | ✅ green |
+| 02-04-T1 | CAN-02, CAN-05 | Hook output: Status line, counts, recent rejected/parked, < 8,000 chars, exit 0; missing ACTIVE; bad slug; malformed stdin; `source: compact`/`fork` | integration (spawn) | `node --test scripts/test/session-start.test.mjs` | ✅ | ✅ green |
+| 02-04-T2 | CAN-02 | settings.json SessionStart exec form, matcher `startup\|resume\|clear\|compact\|fork` (D-26); only `Bash(node scripts/canon-query.mjs *)` allowed (D-27) | structural | node one-liner + `check-foundation --only hooks,style` | ✅ | ✅ green |
+| 02-05-T1 | CAN-01, CAN-08 | SKELETON.md bodies lint clean after substitution; CLAUDE template < 60 lines; PARKING base block filters `type == "parking"`; no CLAUDE.md under _studio | unit | `node --test scripts/test/skeleton.test.mjs` | ✅ | ✅ green |
+| 02-05-T2 | CAN-01 | ACTIVE.md shape; new-series SKILL.md not a stub | unit + structural | `node --test scripts/test/skeleton.test.mjs && check-foundation --only plugin,layout` | ✅ | ✅ green |
+| 02-06-T1 | CAN-04, CAN-05, CAN-08 | promote SKILL.md has `$ARGUMENTS`, `--direct`, linked support files, < 150 lines | structural | node one-liner + `check-foundation --only plugin` | ✅ | ✅ green |
+| 02-06-T2 | CAN-07, CAN-04 | direct.md / impact.md contain the flag, append and never-flag rules | structural | node one-liner + `check-foundation --only plugin` | ✅ | ✅ green |
+| 02-07-T1 | CAN-02, CAN-03, CAN-05, CAN-08 | pfs-core router procedures; Phase 1 needles kept; < 200 lines | structural | `check-foundation --only rules,plugin` | ✅ | ✅ green |
+| 02-07-T2 | CAN-07 | REQUIREMENTS CAN-07 and ROADMAP SC4 reworded for metadata-only flag | structural | `grep -n metadata-only` | ✅ | ✅ green |
+| 02-07-T3 | all | `canon` group verifies every Phase 2 artifact + harness purity | structural | `node scripts/check-foundation.mjs --only canon` | ✅ | ✅ green |
+| 02-08-T1 | all | Full suite green | full | `npm test && node scripts/check-foundation.mjs && node scripts/sync-types.mjs --check` | ✅ | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -64,11 +64,11 @@ Task IDs filled in by the planner (2026-12-11). The quick run command needs Plan
 
 ## Wave 0 Requirements
 
-- [ ] `scripts/test/canon.test.mjs`: nextDecisionId, parseProposals, findImpact, basename collision
-- [ ] `scripts/test/session-start.test.mjs`: hook spawn tests
-- [ ] `scripts/test/skeleton.test.mjs`: SKELETON.md fenced bodies, substituted and linted
-- [ ] Extend `scripts/test/frontmatter.test.mjs` and `scripts/test/schemas.test.mjs`
-- [ ] `check-foundation.mjs` `canon` group
+- [x] `scripts/test/canon.test.mjs`: nextDecisionId, parseProposals, findImpact, basename collision
+- [x] `scripts/test/session-start.test.mjs`: hook spawn tests
+- [x] `scripts/test/skeleton.test.mjs`: SKELETON.md fenced bodies, substituted and linted
+- [x] Extend `scripts/test/frontmatter.test.mjs` and `scripts/test/schemas.test.mjs`
+- [x] `check-foundation.mjs` `canon` group
 
 Fixtures are inline strings in temp dirs (`fs.mkdtempSync(os.tmpdir())`), never `.md` files in the vault.
 
@@ -94,7 +94,7 @@ Fixtures are inline strings in temp dirs (`fs.mkdtempSync(os.tmpdir())`), never 
 - [x] Sampling continuity: no 3 consecutive tasks without automated verify
 - [x] Wave 0 covers all MISSING references (each test file is created by the TDD task that needs it)
 - [x] No watch-mode flags
-- [ ] Feedback latency < 15s
+- [x] Feedback latency < 15s
 - [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** pending (manual UAT)
