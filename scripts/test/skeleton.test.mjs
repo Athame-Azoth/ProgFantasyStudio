@@ -100,3 +100,39 @@ describe('series skeleton', () => {
     assert.deepEqual(hits, []);
   });
 });
+
+describe('series/ACTIVE.md', () => {
+  const activePath = path.join(repoRoot, 'series', 'ACTIVE.md');
+
+  it('exists with a string active slug and an H1', () => {
+    assert.ok(fs.existsSync(activePath));
+    const split = splitFrontmatter(readLf(activePath));
+    assert.ok(!split.error, 'ACTIVE.md needs frontmatter');
+    const yamlText = split.yaml;
+    const data = YAML.parse(yamlText);
+    assert.equal(typeof data.active, 'string');
+    assert.ok(data.active === '' || /^[a-z0-9][a-z0-9-]*$/.test(data.active));
+    const body = split.body;
+    assert.ok(/^# /m.test(body), 'ACTIVE.md body needs an H1');
+  });
+
+  it('is out of lint scope', () => {
+    assert.equal(inScope('series/ACTIVE.md'), false);
+  });
+});
+
+describe('new-series skill', () => {
+  const skillPath = path.join(repoRoot, '.claude', 'skills', 'pfs', 'skills', 'new-series', 'SKILL.md');
+
+  it('has plugin frontmatter and a real workflow body', () => {
+    const split = splitFrontmatter(readLf(skillPath));
+    const data = YAML.parse(split.yaml);
+    assert.equal(data.name, 'new-series');
+    assert.equal(data['disable-model-invocation'], true);
+    const body = split.body;
+    assert.ok(!body.includes('Not built yet'));
+    for (const needle of ['$ARGUMENTS', '_studio/skeleton/SKELETON.md', 'series/ACTIVE.md', 'STATE.md', 'slug', 'logline']) {
+      assert.ok(body.includes(needle), `skill body missing ${needle}`);
+    }
+  });
+});
