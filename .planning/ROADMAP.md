@@ -90,7 +90,7 @@ Plans:
 - [x] 03-09-PLAN.md — skin.modern and skin.eldritch (Wave 2)
 - [x] 03-10-PLAN.md — Chuunibyou and Cinematic tone profiles (Wave 2)
 - [x] 03-11-PLAN.md — Composition step in /pfs:new-series, promote composition.md, skeleton wording (Wave 2)
-- [ ] 03-12-PLAN.md — Tone- and facet-aware pfs-core rules, status note, STUDIO.md index, completeness tests (Wave 3)
+- [x] 03-12-PLAN.md — Tone- and facet-aware pfs-core rules, status note, STUDIO.md index, completeness tests (Wave 3)
 - [ ] 03-13-PLAN.md — UAT: browsing, new-series composition dry run, side-by-side tone test, revisions (Wave 4, checkpoints)
 **Research**: Likely needed (per-facet genre conventions, realm/stat/class naming, LotM pathway/sequence structure; author checks tone profiles against their own reading)
 
