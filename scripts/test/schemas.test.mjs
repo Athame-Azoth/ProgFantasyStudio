@@ -235,3 +235,31 @@ describe('phase 2 registry', () => {
     assert.equal(docs.length, 14);
   });
 });
+
+describe('review fields and statuses', () => {
+  const r = loadRegistry(repoRoot);
+  const CONTENT = ['world', 'faction', 'system', 'realm', 'technique', 'character', 'snapshot', 'heroine', 'outline', 'parking'];
+  it('every content type accepts needs_review and review_reason', () => {
+    for (const t of CONTENT) {
+      assert.ok(r.types[t].optional.includes('needs_review'), `${t} lacks needs_review`);
+      assert.ok(r.types[t].optional.includes('review_reason'), `${t} lacks review_reason`);
+    }
+  });
+  it('session, decision, schema and state do not take needs_review', () => {
+    for (const t of ['session', 'decision', 'schema', 'state']) {
+      assert.ok(!r.types[t].optional.includes('needs_review'), `${t} has needs_review`);
+    }
+  });
+  it('session and decision restrict their statuses', () => {
+    assert.deepEqual(r.types.session.statuses, ['draft']);
+    assert.deepEqual(r.types.decision.statuses, ['canon', 'rejected', 'superseded', 'idea']);
+  });
+  it('every statuses entry is on the canon ladder', () => {
+    for (const [name, t] of Object.entries(r.types)) {
+      for (const s of t.statuses) assert.ok(r.fields.status.enum.includes(s), `${name}: ${s}`);
+    }
+  });
+  it('edited types keep version 1', () => {
+    for (const t of [...CONTENT, 'session', 'decision']) assert.equal(r.types[t].version, 1, t);
+  });
+});
