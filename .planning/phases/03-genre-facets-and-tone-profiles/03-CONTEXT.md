@@ -75,6 +75,11 @@ Out of scope:
 - **D-16:** **The harness nudges when facets are unset.** For any series whose facets or tone are `unset`, the SessionStart injection or status line says so and points to how to set them. This is generic behavior, not special-cased for any series, so existing series such as apecore get prompted the next session.
 - **D-17:** **Heat stays `unset` until Phase 6,** which defines the heat levels and asks for them.
 
+### Post-research decisions (author, 2026-12-12)
+- **D-18:** **The relationship family allows several facets.** A series may declare `relationship.harem` and `relationship.gacha-roster` together, for example a harem MMC who also collects a gacha roster. `relationship.none` conflicts with both of them. The interface family stays at exactly one facet. Progression and skin allow one or more.
+- **D-19:** **`progression.custom-cultivation` plus `skin.xianxia` is a caution in the text only.** The pair is not listed in `conflicts_with`, so it never raises a warning. The custom-cultivation `conventions.md` (and `tropes.md` where it fits) notes the risk of xianxia anchors bleeding into a bespoke ladder, so Claude can raise it in dialogue.
+- **D-20 (research recommendation, accepted as Claude's discretion):** If the author skips the composition step in `/pfs:new-series`, no decision note is written and the values stay `unset`. The skill wording says so explicitly.
+
 ### Claude's Discretion
 - Facet ID spelling (dotted `progression.cultivation-realms` as in research, or another form) and folder naming, kept ASCII per `_studio/schemas/filenames.md`.
 - The checklist ID prefix scheme per facet (e.g. `CR-01`), provided the IDs are stable and unique across facets.
