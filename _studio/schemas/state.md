@@ -13,7 +13,7 @@ schema_for: state
 
 It is `status: canon` (D-25). Facets, tone and heat are binding and change only through `/pfs:promote`. Promote also updates the bookkeeping fields (`last_decision`, `## Established`, `## Open questions`) as part of its single canon confirmation.
 
-`/pfs:new-series` writes it from `_studio/skeleton/SKELETON.md` with `facets: []` and `tone`, `heat` and `primary_axis` set to `unset` (D-15); Phase 3 fills them.
+`/pfs:new-series` writes it from `_studio/skeleton/SKELETON.md` with `facets: []` and `tone`, `heat` and `primary_axis` set to `unset`. Its optional composition step, or later `/pfs:promote --direct set composition`, fills `facets`, `tone` and `primary_axis`, always decision first. `facets` holds plain facet IDs from `_studio/facets/` (never links; `_core-progression` is implicit). Heat stays `unset` until Phase 6.
 
 Link it by path (`[[series/<slug>/STATE|STATE]]`), never by bare basename.
 
@@ -53,7 +53,7 @@ None; there is one STATE.md per series.
 ## Body sections
 
 - `# <Title>: series state` (H1)
-- `## Composition`
+- `## Composition`: facets, tone (path link to the tone file), primary axis, heat, and series tone tweaks (D-12)
 - `## Established`: one line per accepted decision, `- [[<decision basename>]]: <one-line summary>`
 - `## Open questions`: `- [ ] OQ-01 <question> (from [[<decision>]])`; the SessionStart hook counts unchecked items
 - `## Parking lot`: pointer to `[[series/<slug>/parking/PARKING|PARKING]]`

@@ -41,6 +41,10 @@
 - [ ] **GEN-09**: Chuunibyou tone profile: dark, sincere, no snark. Reverend Insanity takes precedence over Eminence in Shadow when the examples conflict, and Code Geass is the reference for the hidden-mastermind mode without dramatic-irony comedy
 - [ ] **GEN-10**: Cinematic tone profile (Dungeon Crawler Carl, He Who Fights With Monsters, Primal Hunter): snarky dialogue, good vs. evil
 - [ ] **GEN-11**: The active tone profile shapes brainstorming and planning suggestions (e.g. no snark under Chuunibyou)
+- [ ] **GEN-12**: A dungeon-core progression facet (core growth ladder, territory/floors, monster roster, traps, delvers as threat and economy) with recognizability anchors and a checklist
+- [ ] **GEN-13**: A tower-climb progression facet (floors as the ladder, floor trials and rewards, climber hierarchy, the top as the declared ceiling) with recognizability anchors and a checklist
+- [ ] **GEN-14**: A crafting progression facet (craft professions, recipe and grade ladders, material economy, crafting as a reader-pickable path) with recognizability anchors and a checklist
+- [ ] **GEN-15**: A relationship-none facet, so a non-harem series fills the relationship slot explicitly
 
 ### World & System (WLD)
 
@@ -163,6 +167,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | GEN-09 | Phase 3 | Pending |
 | GEN-10 | Phase 3 | Pending |
 | GEN-11 | Phase 3 | Pending |
+| GEN-12 | Phase 3 | Pending |
+| GEN-13 | Phase 3 | Pending |
+| GEN-14 | Phase 3 | Pending |
+| GEN-15 | Phase 3 | Pending |
 | WLD-01 | Phase 4 | Pending |
 | WLD-02 | Phase 4 | Pending |
 | WLD-03 | Phase 4 | Pending |
@@ -202,10 +210,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TLS-04 | Phase 4 | Pending |
 
 **Coverage:**
-- v1 requirements: 65 total
-- Mapped to phases: 65
+- v1 requirements: 69 total
+- Mapped to phases: 69
 - Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-11*
-*Last updated: 2026-12-11 after Phase 2 planning (CAN-07 clarified: metadata-only review flag)*
+*Last updated: 2026-12-12 after Phase 3 planning (GEN-12..GEN-15 added for the extra facets, D-04)*

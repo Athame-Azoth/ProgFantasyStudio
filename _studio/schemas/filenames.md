@@ -42,6 +42,12 @@ Each series folder has fixed files: `STATE.md`, `CLAUDE.md`, `DASHBOARD.md` and 
 
 The vault-level pointer `series/ACTIVE.md` (frontmatter `active: "<slug>"`) records the active series. `ACTIVE.md`, `PARKING.md`, `DASHBOARD.md` and every `CLAUDE.md` carry no schema type and are not linted; `STATE.md` is a typed note (`type: state`).
 
+## Fixed per-facet names
+
+Each facet folder `_studio/facets/<facet_id>/` holds exactly `MODULE.md`, `conventions.md`, `checklist.md`, `sheet-fields.md`, `tropes.md` and `prompts.md`. These basenames repeat across facet folders, so they are an exception to the unique-basename rule (Phase 8 exempts them). Link them by path with an alias, for example `[[_studio/facets/skin.eldritch/MODULE|eldritch]]`.
+
+Facet folder names are the dotted facet IDs (`progression.cultivation-realms`), which satisfy the path rules. Tone files (`_studio/tones/<tone_id>.md`) are unique and need no exception.
+
 ## Name patterns
 
 | Note | Pattern | Example |
