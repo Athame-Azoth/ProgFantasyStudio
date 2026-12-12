@@ -38,8 +38,8 @@
 - [x] **GEN-06**: A harem relationship facet: heroine roster conventions, bond stages, and distinctness checks
 - [x] **GEN-07**: Setting skins: xianxia, western fantasy, sci-fi, modern, eldritch, plus a gacha roster relationship variant
 - [x] **GEN-08**: A series declares its facets and tone in `STATE.md`. Facets combine, and `/pfs:new-series` flags incompatible facets and asks the author to declare a primary progression axis when mixing
-- [ ] **GEN-09**: Chuunibyou tone profile: dark, sincere, no snark. Reverend Insanity takes precedence over Eminence in Shadow when the examples conflict, and Code Geass is the reference for the hidden-mastermind mode without dramatic-irony comedy
-- [ ] **GEN-10**: Cinematic tone profile (Dungeon Crawler Carl, He Who Fights With Monsters, Primal Hunter): snarky dialogue, good vs. evil
+- [x] **GEN-09**: Chuunibyou tone profile: dark, sincere, no snark. Reverend Insanity takes precedence over Eminence in Shadow when the examples conflict, and Code Geass is the reference for the hidden-mastermind mode without dramatic-irony comedy
+- [x] **GEN-10**: Cinematic tone profile (Dungeon Crawler Carl, He Who Fights With Monsters, Primal Hunter): snarky dialogue, good vs. evil
 - [x] **GEN-11**: The active tone profile shapes brainstorming and planning suggestions (e.g. no snark under Chuunibyou)
 - [x] **GEN-12**: A dungeon-core progression facet (core growth ladder, territory/floors, monster roster, traps, delvers as threat and economy) with recognizability anchors and a checklist
 - [x] **GEN-13**: A tower-climb progression facet (floors as the ladder, floor trials and rewards, climber hierarchy, the top as the declared ceiling) with recognizability anchors and a checklist
@@ -164,8 +164,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | GEN-06 | Phase 3 | Complete |
 | GEN-07 | Phase 3 | Complete |
 | GEN-08 | Phase 3 | Complete |
-| GEN-09 | Phase 3 | Pending |
-| GEN-10 | Phase 3 | Pending |
+| GEN-09 | Phase 3 | Complete |
+| GEN-10 | Phase 3 | Complete |
 | GEN-11 | Phase 3 | Complete |
 | GEN-12 | Phase 3 | Complete |
 | GEN-13 | Phase 3 | Complete |

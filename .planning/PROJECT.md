@@ -28,12 +28,13 @@ The author can build a complete, progression-first world and system with Claude 
 
 - [x] An always-loaded `.claude/rules/pfs-core.md` encodes the design principles and routes plain-language requests to the right procedure (brainstorm, worldbuild, interview, and so on); the root CLAUDE.md stays GSD's. Validated in Phase 1: Vault Foundation and Conventions (live routing smoke passed).
 - [x] Dialogue protocol and canon pipeline: sessions log numbered proposals that stay non-canon until `/pfs:promote` (batch rulings, decisions before canon, one confirmation, `sources` backlinks, parking lot, impact review flags); a SessionStart hook restores the active series after `/compact` and new sessions. Validated in Phase 2: Dialogue Protocol and Canon Pipeline (live UAT approved 2026-12-12, first series `apecore`).
+- [x] Genre knowledge structured so a series can combine genres: a `_core-progression` module plus 17 composable facets (progression / interface / relationship / skin) under `_studio/facets/`, with a composition check wired into `/pfs:new-series` and `/pfs:promote`. Validated in Phase 3: Genre Facets and Tone Profiles (UAT approved 2026-12-12).
+- [x] Tone profiles (Chuunibyou and Cinematic) applied per series via STATE `tone`, shaping brainstorming and planning through `pfs-core.md`. Validated in Phase 3 (side-by-side tone test approved 2026-12-12).
 
 ### Active
 
 - [ ] Obsidian vault structure: one studio at the root, holding many series. Each series has its own folder for world, system, cast, plans, and drafts. (Phase 1 laid the studio layer and `series/` root; Phase 2's `/pfs:new-series` creates per-series sessions, decisions, world, system, cast and parking folders; plans and drafts folders come with later phases.)
 - [ ] A small set of slash commands/skills for structured workflows (e.g. starting a series, worldbuilding pass, character interview, snapshotting a character sheet). Everything else stays conversational.
-- [ ] Genre knowledge (LitRPG stat/class systems, cultivation realms, HaremLit heroine arcs, sci-fi analogues) structured so a series can combine genres (structure decided after research)
 - [ ] Worldbuilding workflow: build the world and progression system through dialogue, to design-doc rigor, before any plotting
 - [ ] "Reader-playability" checks: the system offers archetypes and paths a reader could choose for themselves, not only the protagonist's
 - [ ] Character sheets as statted RPG entities, using Templater templates
@@ -43,7 +44,6 @@ The author can build a complete, progression-first world and system with Claude 
 - [ ] Heroine workflow: introduce heroine concepts and structure the plot around meeting and bonding with the MMC
 - [ ] Protagonist, conflict, and stakes derived from the finished world
 - [ ] Book/arc outline planning that follows from the world, cast, and progression milestones
-- [ ] Tone profiles (Chuunibyou and Cinematic to start) that can be applied to a series and that shape planning and brainstorming
 - [ ] Helper scripts where useful (e.g. snapshot diffing, timeline/progression-pacing reports, vault validation)
 - [ ] Canvas visual maps (factions, relationships, realm ladders)
 - [ ] Per-series heat level and heroine-pacing settings that shape planning
@@ -88,10 +88,10 @@ The author can build a complete, progression-first world and system with Claude 
 | Snapshots versioned by timeline, book/chapter, and planned vs. actual | Supports planning growth years ahead while tracking what is actually on the page | — Pending |
 | Design-doc rigor, no maths engine | The game-developer goal is about recognizability and appeal, not simulation | — Pending |
 | v1 = through to planning; drafting and voice deferred | Principle 8 needs real drafts before anti-slop rules make sense | — Pending |
-| Unified progression core + composable genre facets (progression / interface / relationship / skin) | Research: lets a series combine genres; LotM maps onto the cultivation core | — Pending |
+| Unified progression core + composable genre facets (progression / interface / relationship / skin) | Research: lets a series combine genres; LotM maps onto the cultivation core | ✓ Good (Phase 3) |
 | ProgFantasyStudio is its own Obsidian vault | Settings are versioned in git, no field-type clashes with AMV-Director, portable | — Pending |
 | Bases for dashboards, DataviewJS for as-of/timeline reports | Bases is actively maintained and built in; Dataview hasn't had a release in ~20 months | — Pending |
-| Chuunibyou: Reverend Insanity wins conflicts; Code Geass instead of EiS irony | Author preference: sincere, played straight | — Pending |
+| Chuunibyou: Reverend Insanity wins conflicts; Code Geass instead of EiS irony | Author preference: sincere, played straight | ✓ Good (Phase 3 UAT) |
 | Per-series heat level and heroine pacing settings | Planning-only in v1; author adjusts the proposed bond stages | — Pending |
 | Defer Excalidraw generation | Fragile file format | — Pending |
 
@@ -113,4 +113,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-12 after Phase 2 (Dialogue Protocol and Canon Pipeline) complete*
+*Last updated: 2026-12-12 after Phase 3 (Genre Facets and Tone Profiles) complete*
