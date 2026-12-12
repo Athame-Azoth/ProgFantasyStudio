@@ -70,9 +70,9 @@ Plans:
 ### Phase 3: Genre Facets and Tone Profiles
 **Goal**: Claude has recognizable, composable genre knowledge and tone profiles to draw on, so worldbuilding questions and suggestions feel like the genres readers know
 **Depends on**: Phase 2
-**Requirements**: GEN-01, GEN-02, GEN-03, GEN-04, GEN-05, GEN-06, GEN-07, GEN-08, GEN-09, GEN-10, GEN-11
+**Requirements**: GEN-01, GEN-02, GEN-03, GEN-04, GEN-05, GEN-06, GEN-07, GEN-08, GEN-09, GEN-10, GEN-11, GEN-12, GEN-13, GEN-14, GEN-15
 **Success Criteria** (what must be TRUE):
-  1. The author can browse `_studio/` and read a core progression module plus facets for cultivation realms, levels/classes, Custom Cultivation (LotM/Cradle-style ladders), system-UI and no-interface, harem, setting skins, and the gacha roster variant. Each has recognizability anchors and a checklist.
+  1. The author can browse `_studio/` and read a core progression module plus facets for cultivation realms, levels/classes, Custom Cultivation (LotM/Cradle-style ladders), system-UI and no-interface, harem, setting skins, and the gacha roster variant, plus dungeon-core, tower-climb, crafting and relationship-none facets. Each has recognizability anchors and a checklist.
   2. When starting a series, the author declares facets and a tone in `STATE.md`. `/pfs:new-series` flags incompatible facet combinations and asks for a primary progression axis when the facets mix.
   3. Under the Chuunibyou profile, Claude's suggestions are dark and sincere with no snark. Where Reverend Insanity and Eminence in Shadow conflict, Reverend Insanity wins, and Code Geass is the model for the hidden-mastermind mode.
   4. Under the Cinematic profile, the same brainstorm prompt produces noticeably different suggestions: snarky dialogue, clear good vs. evil.

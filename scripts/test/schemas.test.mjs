@@ -164,8 +164,8 @@ describe('real registry per-doc', () => {
 
 describe('real registry complete', () => {
   const ALL = ['world', 'faction', 'system', 'realm', 'technique', 'character', 'snapshot',
-    'heroine', 'decision', 'session', 'outline', 'schema', 'parking', 'state'];
-  it('loads all 14 types', () => {
+    'heroine', 'decision', 'session', 'outline', 'schema', 'parking', 'state', 'facet', 'facet-part', 'tone'];
+  it('loads all 17 types', () => {
     const r = loadRegistry(repoRoot);
     assert.deepEqual(Object.keys(r.types).sort(), [...ALL].sort());
   });
@@ -191,19 +191,35 @@ describe('real registry complete', () => {
   });
   it('every schema doc except _fields and filenames has one example block', () => {
     const docs = fs.readdirSync(schemaDir).filter((f) => f.endsWith('.md') && f !== '_fields.md' && f !== 'filenames.md');
-    assert.equal(docs.length, 14);
+    assert.equal(docs.length, 17);
     for (const f of docs) {
       const text = fs.readFileSync(path.join(schemaDir, f), 'utf8');
       assert.equal(countBlocks(text, 'pfs-example'), 1, f);
     }
   });
+  it('phase 3 facet and tone fields', () => {
+    const r = loadRegistry(repoRoot);
+    assert.deepEqual(r.errors, []);
+    assert.equal(Object.keys(r.types).length, 17);
+    for (const t of ['facet', 'facet-part', 'tone']) assert.ok(r.types[t], `no ${t} type`);
+    assert.deepEqual([...r.fields.type.enum].sort(), Object.keys(r.types).sort());
+    assert.equal(r.fields.facet_id?.format, '^(_core-progression|(progression|interface|relationship|skin)\\.[a-z0-9-]+)$');
+    assert.deepEqual(r.fields.facet_family?.enum, ['core', 'progression', 'interface', 'relationship', 'skin']);
+    assert.deepEqual(r.fields.facet_part?.enum, ['conventions', 'checklist', 'sheet-fields', 'tropes', 'prompts']);
+    assert.equal(r.fields.checklist_prefix?.format, '^[A-Z]{2,3}$');
+    for (const f of ['conflicts_with', 'requires', 'touchstones']) assert.equal(r.fields[f]?.kind, 'list', f);
+    assert.equal(r.fields.tone_id?.format, '^[a-z0-9][a-z0-9-]*$');
+    for (const t of ['facet', 'facet-part', 'tone']) assert.deepEqual(r.types[t]?.statuses, ['draft', 'canon'], t);
+    const docs = fs.readdirSync(schemaDir).filter((f) => f.endsWith('.md') && f !== '_fields.md' && f !== 'filenames.md');
+    assert.equal(docs.length, 17);
+  });
 });
 
 describe('phase 2 registry', () => {
   const r = loadRegistry(repoRoot);
-  it('loads 14 types with no errors', () => {
+  it('loads 17 types with no errors', () => {
     assert.deepEqual(r.errors, []);
-    assert.equal(Object.keys(r.types).length, 14);
+    assert.equal(Object.keys(r.types).length, 17);
     assert.ok(r.types.parking && r.types.state);
   });
   it('type enum equals the loaded type set', () => {
@@ -230,9 +246,9 @@ describe('phase 2 registry', () => {
     assert.ok(t, 'no state type');
     for (const k of [...t.required, ...t.optional]) assert.ok(flat.includes(r.fields[k]?.kind), k);
   });
-  it('has 14 schema docs besides _fields and filenames', () => {
+  it('has 17 schema docs besides _fields and filenames', () => {
     const docs = fs.readdirSync(schemaDir).filter((f) => f.endsWith('.md') && f !== '_fields.md' && f !== 'filenames.md');
-    assert.equal(docs.length, 14);
+    assert.equal(docs.length, 17);
   });
 });
 
