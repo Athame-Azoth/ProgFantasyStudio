@@ -21,7 +21,7 @@ facet_part: conventions
 ## Ladder shapes
 
 - **Rarity ladder.** Unit rarity maps to `grade_tier`, with the rarity label in `grade`. Keep it separate from personal progression: rarity says where a unit starts, not how far it can grow.
-- **Bond levels.** Per-unit integers in `bond_stage_rank`, with labels in `bond_stage`. If the series also declares `relationship.harem`, decide whether roster bond levels map onto the harem bond stages.
+- **Bond levels.** Per-unit integers in `bond_stage_rank`, with labels in `bond_stage`. If the series also declares `relationship.harem`, decide whether roster bond levels map onto the harem bond stages. With `relationship.none`, bond levels unlock unit stories without a romance payoff.
 - **Ascension stages.** Per-unit stages that change form, kit or cap. Record them in the unit's body table.
 
 ## Naming conventions
@@ -32,10 +32,11 @@ facet_part: conventions
 
 ## Touchstones
 
-- **Fate/Grand Order** (game): servant classes, Noble Phantasms, bond levels and interlude stories per servant. Take: each unit as a mini-route with its own climax.
+- **Fate/Grand Order** (game): servant classes, Noble Phantasms, bond levels and interlude stories per servant. Take: each unit as a mini-route with its own climax. Companions flirt, but no romance is consummated: pairs with `relationship.none`.
 - **Genshin Impact** (game): elements with reactions, constellations unlocked from duplicates, character story quests. Take: duplicates as qualitative upgrades, not only bigger numbers.
 - **Blue Archive** (game): students grouped by school factions, each with bond stories. Take: factions as roster groupings that carry their own politics.
 - **Arknights** (game): operator classes with clear jobs on a team. Take: role clarity in team building.
+- **Rance** (game series): the roster is a harem. Take: roster-as-harem; pairs with `relationship.harem`.
 
 ## Pitfalls
 

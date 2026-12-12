@@ -62,8 +62,7 @@ IDs never change. A new facet takes a new prefix. No prefix starts with `G` or e
   - `progression.cultivation-realms` x `progression.custom-cultivation`
   - `interface.system-ui` x `interface.none`
   - `relationship.none` x `relationship.harem`
-  - `relationship.none` x `relationship.gacha-roster`
-- `relationship.harem` and `relationship.gacha-roster` may be declared together (D-18).
+- `relationship.gacha-roster` may be declared with every other relationship facet: `relationship.harem` (D-18) and `relationship.none` (author decision 2026-12-12). It should not be declared alone; pair it with one of them so the romance expectation is explicit (prose and checklist GR-09, not a composition warning).
 - **Cautions (prose only, no frontmatter conflict, never a warning).** `progression.custom-cultivation` with `skin.xianxia` risks xianxia anchors bleeding into a bespoke ladder (D-19).
 - The reason for each conflict or caution lives in the MODULE body's `## Combines with` section, which Claude reads when a warning appears.
 
