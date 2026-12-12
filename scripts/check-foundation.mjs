@@ -426,6 +426,9 @@ function groupCanon() {
     'scripts/test/canon.test.mjs',
     'scripts/test/session-start.test.mjs',
     'scripts/test/skeleton.test.mjs',
+    '.claude/skills/pfs/skills/promote/composition.md',
+    'scripts/lib/facets.mjs',
+    'scripts/test/facets.test.mjs',
   ]) {
     check(g, `${f} exists`, () => want(isFile(f), 'missing file'));
   }
@@ -484,7 +487,7 @@ function groupCanon() {
   check(g, `${newSeries} is the real skill`, () => {
     const t = read(newSeries);
     if (t.includes('Not built yet')) return 'still says Not built yet';
-    const missing = ['$ARGUMENTS', '_studio/skeleton/SKELETON.md', 'series/ACTIVE.md', 'logline'].filter((n) => !t.includes(n));
+    const missing = ['$ARGUMENTS', '_studio/skeleton/SKELETON.md', 'series/ACTIVE.md', 'logline', 'canon-query.mjs composition', 'series-composition'].filter((n) => !t.includes(n));
     return want(missing.length === 0, `missing ${missing.join(', ')}`);
   });
 
@@ -492,7 +495,7 @@ function groupCanon() {
   check(g, `${promote} is the real skill under 150 lines`, () => {
     const t = read(promote);
     if (t.includes('Not built yet')) return 'still says Not built yet';
-    const missing = ['$ARGUMENTS', '--direct', '(direct.md)', '(impact.md)', 'canon-query.mjs'].filter((n) => !t.includes(n));
+    const missing = ['$ARGUMENTS', '--direct', '(direct.md)', '(impact.md)', 'canon-query.mjs', '(composition.md)'].filter((n) => !t.includes(n));
     if (missing.length) return `missing ${missing.join(', ')}`;
     const n = lineCount(t);
     return want(n < 150, `${n} lines`);

@@ -53,7 +53,8 @@ This is the only path by which dialogue becomes canon. Claude proposes; the auth
 ## 6. Canon edits: show first, confirm once (D-06)
 
 - List every canon note to create or change for the accepted decisions, one line each: path, create/change, one-line summary of the change, the decision it cites.
-- Include `series/<slug>/STATE.md` bookkeeping (`last_decision`, the `## Established` line, new open questions) and any facet/tone/heat change (D-25: these change only here).
+- Include `series/<slug>/STATE.md` bookkeeping (`last_decision`, the `## Established` line, new open questions) and any facet, tone or primary-axis change (D-25: these change only here; heat waits for Phase 6).
+- If an accepted decision changes facets, tone or primary_axis, follow [composition.md](composition.md) on the resulting values before asking for confirmation, and list its WARN/ASK lines in the confirmation.
 - Ask for ONE confirmation.
 - Only after a yes, Write/Edit each note with `status: canon` where the decision makes it canon, and append `"[[<decision basename>]]"` to its `sources:` list (create the list if absent).
 - Exception: `series/<slug>/STATE.md` gets no `sources:` key (the state schema has none); its decision trail is `last_decision` plus the `## Established` line. Update STATE last.

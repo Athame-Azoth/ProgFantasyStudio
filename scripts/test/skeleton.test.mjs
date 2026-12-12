@@ -68,7 +68,7 @@ describe('series skeleton', () => {
   it('STATE body lints clean and has unset placeholders', () => {
     const state = substitute(seriesFiles(skeletonText())['STATE.md']);
     assert.deepEqual(lintNote(state, 'series/demo/STATE.md', registry), []);
-    for (const needle of ['status: canon', 'facets: []', 'tone: unset', 'heat: unset', 'primary_axis: unset', '[[series/demo/parking/PARKING|PARKING]]']) {
+    for (const needle of ['status: canon', 'facets: []', 'tone: unset', 'heat: unset', 'primary_axis: unset', '[[series/demo/parking/PARKING|PARKING]]', '/pfs:promote --direct set composition']) {
       assert.ok(state.includes(needle), `STATE missing ${needle}`);
     }
   });
@@ -134,5 +134,13 @@ describe('new-series skill', () => {
     for (const needle of ['$ARGUMENTS', '_studio/skeleton/SKELETON.md', 'series/ACTIVE.md', 'STATE.md', 'slug', 'logline']) {
       assert.ok(body.includes(needle), `skill body missing ${needle}`);
     }
+  });
+
+  it('has the optional composition step (D-14, D-15, D-20)', () => {
+    const body = splitFrontmatter(readLf(skillPath)).body;
+    for (const needle of ['canon-query.mjs composition', 'primary_axis', 'series-composition', 'promote/composition.md', 'no decision is written', 'Write heat values']) {
+      assert.ok(body.includes(needle), `skill body missing ${needle}`);
+    }
+    assert.ok(!body.includes('Write facet, tone or heat values.'), 'old Never bullet still present');
   });
 });

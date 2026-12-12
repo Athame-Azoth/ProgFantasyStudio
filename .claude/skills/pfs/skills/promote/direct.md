@@ -16,6 +16,14 @@ No session note is needed, and the decision trail is never skipped.
 7. Run the impact pass in [impact.md](impact.md).
 8. Update STATE (`last_decision`, the `## Established` line) and offer the commit as in SKILL.md step 9.
 
+## Composition changes
+
+`/pfs:promote --direct set composition <facets, tone, primary axis>`, for example `set composition facets=progression.levels-classes,interface.system-ui,relationship.none,skin.sci-fi tone=cinematic`:
+
+- Run [composition.md](composition.md) on the resulting values at step 4 and show its findings with the planned decision.
+- The decision topic is `set-composition` (`<slug>-D-####-set-composition.md`), with `area: composition` and `affects: ["[[series/<slug>/STATE|STATE]]"]`.
+- There is no separate canon note, so step 6 is the STATE edit described in composition.md.
+
 ## Reject or park directly
 
 A direct request to reject or park something is handled the same way with the matching outcome and status (rejected -> rejected, parked -> idea), and no canon note changes.

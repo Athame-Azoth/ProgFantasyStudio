@@ -56,7 +56,7 @@ created: {{date}}
 
 ## Composition
 
-Facets, tone, heat and primary axis: unset. Phase 3 fills these in; until then they are explicit placeholders. They are canon once set and change only through `/pfs:promote`.
+Facets, tone and primary axis: unset. Set them with /pfs:promote --direct set composition (menu in _studio/STUDIO.md); heat stays unset until Phase 6. Once set they are canon and change only through /pfs:promote.
 
 ## Established
 
