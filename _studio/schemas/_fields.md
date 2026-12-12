@@ -35,7 +35,7 @@ This is the single list of every frontmatter property the studio uses. Each note
 
 | Field | Kind | Values | Meaning |
 |-------|------|--------|---------|
-| `type` | text | world, faction, system, realm, technique, character, snapshot, heroine, decision, session, outline, schema, parking, state | Note type; selects the schema doc |
+| `type` | text | world, faction, system, realm, technique, character, snapshot, heroine, decision, session, outline, schema, parking, state, facet, facet-part, tone | Note type; selects the schema doc |
 | `status` | text | idea, draft, proposed, canon, rejected, superseded | Canon ladder |
 | `schema_version` | int | | Version of the type schema the note was written against |
 | `schema_for` | text | | Schema docs only: the type or topic the doc defines |
@@ -112,13 +112,22 @@ This is the single list of every frontmatter property the studio uses. Each note
 | **Series state (STATE.md)** | | | |
 | `logline` | text | | One-line series pitch |
 | `phase` | text | premise, world, system, cast, protagonist, outline, drafting | Where the series is in the world-first order |
-| `facets` | list | | Declared genre facets; filled in Phase 3 (empty = unset) |
+| `facets` | list | | Declared genre facet IDs as plain text (e.g. progression.levels-classes); empty = unset; _core-progression is implicit and never listed |
 | `tone` | text | | Tone profile; literal `unset` until Phase 3 |
 | `heat` | text | | Heat level; literal `unset` until Phase 3/6 |
 | `primary_axis` | text | | Primary progression axis when facets mix; literal `unset` until Phase 3 |
 | `gate_g1`..`gate_g6` | text | not-started, in-progress, passed, overridden | Readiness gates G1 World, G2 System, G3 Reader-playability, G4 Cast, G5 Protagonist/Conflict, G6 Outline |
 | `last_decision` | text | format `D-####` or empty | Most recent decision ID, maintained by promote |
 | `created` | date | | Real-world ISO date the note was created |
+| **Genre facets and tones (Phase 3)** | | | |
+| `facet_id` | text | format `_core-progression` or `<family>.<slug>` | Facet ID; equals the facet folder name under `_studio/facets/` |
+| `facet_family` | text | core, progression, interface, relationship, skin | Facet family |
+| `facet_part` | text | conventions, checklist, sheet-fields, tropes, prompts | Which deeper facet file this is; equals the basename |
+| `checklist_prefix` | text | format `^[A-Z]{2,3}$` | Facet checklist ID prefix, unique across facets (CR, LC...) |
+| `conflicts_with` | list | | Facet IDs this facet conflicts with (plain IDs, not links); symmetric |
+| `requires` | list | | Facet IDs this facet requires (plain IDs, not links) |
+| `tone_id` | text | format `^[a-z0-9][a-z0-9-]*$` | Tone profile ID; equals the tone file basename |
+| `touchstones` | list | | Tone profile: reference works, in precedence order |
 
 Pattern fields:
 
@@ -139,7 +148,7 @@ Pattern fields:
 version: 1
 fields:
   # Core
-  type: { kind: text, enum: [world, faction, system, realm, technique, character, snapshot, heroine, decision, session, outline, schema, parking, state], desc: "Note type; selects the schema doc" }
+  type: { kind: text, enum: [world, faction, system, realm, technique, character, snapshot, heroine, decision, session, outline, schema, parking, state, facet, facet-part, tone], desc: "Note type; selects the schema doc" }
   status: { kind: text, enum: [idea, draft, proposed, canon, rejected, superseded], desc: "Canon ladder only; reserved" }
   schema_version: { kind: int, desc: "Version of the type schema the note was written against" }
   schema_for: { kind: text, desc: "Schema docs only: the type or topic the doc defines" }
@@ -222,7 +231,7 @@ fields:
   # Series state (STATE.md)
   logline: { kind: text, desc: "One-line series pitch" }
   phase: { kind: text, enum: [premise, world, system, cast, protagonist, outline, drafting], desc: "Where the series is in the world-first order" }
-  facets: { kind: list, desc: "Declared genre facets; filled in Phase 3 (empty = unset)" }
+  facets: { kind: list, desc: "Declared genre facet IDs (plain text, not links); empty = unset; _core-progression is implicit" }
   tone: { kind: text, desc: "Tone profile; literal 'unset' until Phase 3" }
   heat: { kind: text, desc: "Heat level; literal 'unset' until Phase 3/6" }
   primary_axis: { kind: text, desc: "Primary progression axis when facets mix; literal 'unset' until Phase 3" }
@@ -234,6 +243,15 @@ fields:
   gate_g6: { kind: text, enum: [not-started, in-progress, passed, overridden], desc: "Readiness gate G6 Outline" }
   last_decision: { kind: text, format: "^(D-\\d{4})?$", desc: "STATE: most recent decision ID, maintained by promote" }
   created: { kind: date, desc: "Real-world ISO date the note was created" }
+  # Genre facets and tones (Phase 3)
+  facet_id: { kind: text, format: "^(_core-progression|(progression|interface|relationship|skin)\\.[a-z0-9-]+)$", desc: "Facet ID; equals the facet folder name under _studio/facets/" }
+  facet_family: { kind: text, enum: [core, progression, interface, relationship, skin], desc: "Facet family" }
+  facet_part: { kind: text, enum: [conventions, checklist, sheet-fields, tropes, prompts], desc: "Which deeper facet file this is; equals the basename" }
+  checklist_prefix: { kind: text, format: "^[A-Z]{2,3}$", desc: "Facet checklist ID prefix, unique across facets (CR, LC...)" }
+  conflicts_with: { kind: list, desc: "Facet IDs this facet conflicts with (plain IDs, not links); symmetric" }
+  requires: { kind: list, desc: "Facet IDs this facet requires (plain IDs, not links)" }
+  tone_id: { kind: text, format: "^[a-z0-9][a-z0-9-]*$", desc: "Tone profile ID; equals the tone file basename" }
+  touchstones: { kind: list, desc: "Tone profile: reference works, in precedence order" }
 patterns:
   "stat_[a-z][a-z0-9_]*": { kind: int, desc: "series-declared numeric stat; exists ONLY when the series system quantifies stats on the page (LitRPG/gamelike). Never invent numbers for cultivation characters (D-07)" }
 ```
