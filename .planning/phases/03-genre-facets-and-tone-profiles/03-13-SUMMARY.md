@@ -65,7 +65,7 @@ Rubric: the author judged both tones "worked as expected" on every rubric line. 
 Notes with no change:
 - Cinematic technique naming: the lever stays "punchy and may be playful". The author judged it as expected, and "may" already allows the output they saw.
 - Urban cultivation (skin.modern): confirmed fine. MEDIUM entries: none flagged.
-- Monogamous / power-couple relationship dynamic: deferred past v1 per the author. Candidate for the backlog (a `relationship.couple` facet, or loosening `relationship.none`).
+- Monogamous / power-couple relationship dynamic: deferred past v1 per the author. Candidate for the backlog as a `relationship.noharem` facet. The author chose the name to match the "no harem" tag used on Royal Road, Qidian and similar platforms, which covers slow burn, fast burn and power-couple romance. It is distinct from `relationship.none`, where any romance stays a subplot: noharem makes one central romance part of the plot structure.
 
 No `(LOW confidence: author to review)` markers remain in `_studio/facets/` or `_studio/tones/`.
 
