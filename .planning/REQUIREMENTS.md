@@ -19,14 +19,14 @@
 
 ### Canon & Dialogue (CAN)
 
-- [ ] **CAN-01**: Author can start a new series with `/pfs:new-series`, which creates the series skeleton, `STATE.md` (facets, tone, heat, gate status, open questions), and a series `CLAUDE.md`, and marks the series active
-- [ ] **CAN-02**: At the start of work, Claude loads the active series context (STATE, recent decisions) before responding
-- [ ] **CAN-03**: Brainstorms, interviews, and roleplay are logged to a session note, with Claude's proposals numbered; none of it is canon by default
-- [ ] **CAN-04**: With `/pfs:promote`, the author can accept, reject, park, or revise each proposal. Accepted ones become `D-####` decision notes before any canon note is edited, and canon edits link back to their decision
-- [ ] **CAN-05**: Rejected and parked decisions are kept, and Claude checks them before re-proposing the same idea
-- [ ] **CAN-06**: Every content note carries a canon status (`idea | draft | proposed | canon | rejected | superseded`), and Claude treats only `canon` as binding
-- [ ] **CAN-07**: When an upstream canon note changes, Claude runs an impact pass that lists downstream notes needing review. It makes no content edits to them; the only change allowed is a metadata-only `needs_review` flag with a link to the triggering decision
-- [ ] **CAN-08**: Author can capture early plot ideas in a parking lot without breaking world-first ordering
+- [x] **CAN-01**: Author can start a new series with `/pfs:new-series`, which creates the series skeleton, `STATE.md` (facets, tone, heat, gate status, open questions), and a series `CLAUDE.md`, and marks the series active
+- [x] **CAN-02**: At the start of work, Claude loads the active series context (STATE, recent decisions) before responding
+- [x] **CAN-03**: Brainstorms, interviews, and roleplay are logged to a session note, with Claude's proposals numbered; none of it is canon by default
+- [x] **CAN-04**: With `/pfs:promote`, the author can accept, reject, park, or revise each proposal. Accepted ones become `D-####` decision notes before any canon note is edited, and canon edits link back to their decision
+- [x] **CAN-05**: Rejected and parked decisions are kept, and Claude checks them before re-proposing the same idea
+- [x] **CAN-06**: Every content note carries a canon status (`idea | draft | proposed | canon | rejected | superseded`), and Claude treats only `canon` as binding
+- [x] **CAN-07**: When an upstream canon note changes, Claude runs an impact pass that lists downstream notes needing review. It makes no content edits to them; the only change allowed is a metadata-only `needs_review` flag with a link to the triggering decision
+- [x] **CAN-08**: Author can capture early plot ideas in a parking lot without breaking world-first ordering
 
 ### Genre Facets & Tone (GEN)
 
@@ -144,14 +144,14 @@ Which phases cover which requirements. Updated during roadmap creation.
 | FND-07 | Phase 1 | Complete |
 | FND-08 | Phase 1 | Complete |
 | FND-09 | Phase 1 | Complete |
-| CAN-01 | Phase 2 | Pending |
-| CAN-02 | Phase 2 | Pending |
-| CAN-03 | Phase 2 | Pending |
-| CAN-04 | Phase 2 | Pending |
-| CAN-05 | Phase 2 | Pending |
-| CAN-06 | Phase 2 | Pending |
-| CAN-07 | Phase 2 | Pending |
-| CAN-08 | Phase 2 | Pending |
+| CAN-01 | Phase 2 | Complete |
+| CAN-02 | Phase 2 | Complete |
+| CAN-03 | Phase 2 | Complete |
+| CAN-04 | Phase 2 | Complete |
+| CAN-05 | Phase 2 | Complete |
+| CAN-06 | Phase 2 | Complete |
+| CAN-07 | Phase 2 | Complete |
+| CAN-08 | Phase 2 | Complete |
 | GEN-01 | Phase 3 | Pending |
 | GEN-02 | Phase 3 | Pending |
 | GEN-03 | Phase 3 | Pending |

@@ -1,7 +1,7 @@
 ---
 phase: 2
 slug: dialogue-protocol-and-canon-pipeline
-status: approved-pending-uat
+status: approved
 nyquist_compliant: true
 wave_0_complete: true
 created: 2026-12-11
@@ -97,4 +97,4 @@ Fixtures are inline strings in temp dirs (`fs.mkdtempSync(os.tmpdir())`), never 
 - [x] Feedback latency < 15s
 - [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending (manual UAT)
+**Approval:** approved 2026-12-12 (author, manual UAT in a live session)
