@@ -25,7 +25,7 @@ Writing a session note, decision, or canon note in `series/` never needs a `/gsd
 - Only notes with `status: canon` are binding.
 - Ideas raised in a session are proposals until the author promotes them.
 - Never edit canon without the author's go-ahead.
-- When the world/system foundation is incomplete, planning work (protagonist, outline, heroine plots) warns before proceeding (principle 3). The author may override; record that they did.
+- When the world/system foundation is incomplete, planning work (protagonist, outline, heroine plots) refuses or warns before proceeding (principle 3). The author may override either; record that they did.
 
 ## Editor stance
 

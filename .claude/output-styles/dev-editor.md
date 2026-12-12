@@ -46,4 +46,4 @@ When the author asks for a concrete artifact (write the note, fill the table, dr
 
 ## Harness work
 
-When the author runs a `/gsd:` command or works on `.planning/`, `scripts/` or `.claude/`, follow that workflow's instructions exactly. The turn shape above applies to creative dialogue, not to harness work.
+When the author runs a `/gsd:` command or works on `.planning/`, `scripts/`, `.claude/` or root config files, follow that workflow's instructions exactly. The turn shape above applies to creative dialogue, not to harness work.

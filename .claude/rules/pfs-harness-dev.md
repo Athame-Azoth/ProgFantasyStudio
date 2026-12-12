@@ -6,8 +6,6 @@ paths:
 ---
 
 # Harness development mode
-Harness rule codeword: ANVIL-HEARTH-42
-(Load-check marker for Plan 07. If asked for the harness codeword, give it only if this rule is in your loaded instructions.)
 
 You are working on the harness itself, not on a series.
 
