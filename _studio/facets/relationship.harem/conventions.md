@@ -40,7 +40,8 @@ A series may add, merge or rename stages. Keep the integers in order and never r
 
 - **Arifureta** (Ryo Shirakome, light novel): heroines with distinct roles join the party one at a time, each tied to a combat function. Take: staggered joins, each with a clear combat role (MEDIUM confidence).
 - **Blue Core** (InadvisablyCompelled, web serial): Western HaremLit-adjacent dungeon core story where the relationship structure sits inside a progression engine. Take: relationships that run on and feed the progression system (MEDIUM confidence).
-- **Craft sources on harem structure are thin.** Other references stay generic until the author reviews this facet in UAT (LOW confidence: author to review).
+- **Bruce Sentar** (Western HaremLit author): a touchstone for the Western Men's Adventure harem shape, named by the author in UAT. Take: read his work for how a Western HaremLit series paces heroine joins alongside progression.
+- **Virgil Knightley** (Western HaremLit author): a second Western touchstone named by the author in UAT. Take: as above; compare the two for range within the subgenre.
 
 ## Pitfalls
 
