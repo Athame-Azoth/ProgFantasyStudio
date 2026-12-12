@@ -90,6 +90,29 @@ describe('loadRegistry fixtures', () => {
     assert.deepEqual(r.types.demo.optional, []);
     assert.ok(r.types.demo.patterns[0].test('stat_agi'));
   });
+  function statusesDoc(line) {
+    return [
+      '# Demo', FENCE + 'yaml pfs-schema', 'type: demo', 'version: 1',
+      'required: [type, status, schema_version]', ...(line ? [line] : []), FENCE, '',
+    ].join('\n');
+  }
+  it('parses a per-type statuses list', () => {
+    const dir = tmpVault({ '_studio/schemas/_fields.md': fieldsDoc, '_studio/schemas/demo.md': statusesDoc('statuses: [draft]') });
+    const r = loadRegistry(dir);
+    assert.deepEqual(r.errors, []);
+    assert.deepEqual(r.types.demo.statuses, ['draft']);
+  });
+  it('defaults statuses to an empty list (full ladder)', () => {
+    const dir = tmpVault({ '_studio/schemas/_fields.md': fieldsDoc, '_studio/schemas/demo.md': statusesDoc(null) });
+    const r = loadRegistry(dir);
+    assert.deepEqual(r.errors, []);
+    assert.deepEqual(r.types.demo.statuses, []);
+  });
+  it('reports statuses entries outside the status enum', () => {
+    const dir = tmpVault({ '_studio/schemas/_fields.md': fieldsDoc, '_studio/schemas/demo.md': statusesDoc('statuses: [draft, final]') });
+    const r = loadRegistry(dir);
+    assert.ok(r.errors.some((e) => e.includes('final') && e.includes('statuses')), JSON.stringify(r.errors));
+  });
   it('reports a type that lists an unregistered field', () => {
     const dir = tmpVault({
       '_studio/schemas/_fields.md': fieldsDoc,
