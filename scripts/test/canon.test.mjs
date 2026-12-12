@@ -312,3 +312,69 @@ describe('canon-query CLI', () => {
     }
   });
 });
+
+// ---------------------------------------------------------------- composition
+const facetModule = (id, conflicts = []) => note(
+  `type: facet\nstatus: canon\nschema_version: 1\nfacet_id: ${id}\nfacet_family: ${id.split('.')[0]}\ndisplay_name: "${id}"\nchecklist_prefix: XX\nconflicts_with: [${conflicts.map((c) => `"${c}"`).join(', ')}]\nrequires: []`,
+  `# ${id}\n\n## Summary\n\n## Combines with\n`);
+
+function facetFixtures() {
+  const files = {};
+  for (const [id, conflicts] of [
+    ['progression.a', []], ['progression.b', []], ['interface.x', []], ['interface.y', ['interface.x']],
+    ['relationship.none', []], ['skin.s', []],
+  ]) files[`_studio/facets/${id}/MODULE.md`] = facetModule(id, conflicts);
+  files['_studio/tones/alpha.md'] = note('type: tone\nstatus: canon\nschema_version: 1\ntone_id: alpha\ntouchstones: ["A"]', '# Alpha\n');
+  return files;
+}
+
+describe('canon-query composition', () => {
+  it('a clean composition prints the implied primary then OK', () => {
+    const r = run(tmpVault(facetFixtures()), 'composition', '--facets', 'progression.a,interface.x,relationship.none,skin.s', '--tone', 'alpha');
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(r.stdout.trim().split('\n'), ['IMPLIED primary_axis=progression.a', 'OK']);
+  });
+
+  it('reports family, conflict and primary-axis findings', () => {
+    const r = run(tmpVault(facetFixtures()), 'composition',
+      '--facets', 'progression.a,progression.b,interface.x,interface.y,relationship.none,skin.s', '--tone', 'alpha');
+    assert.equal(r.status, 0, r.stderr);
+    const lines = r.stdout.trim().split('\n');
+    assert.ok(lines.includes('WARN family interface: want exactly 1, got 2 (interface.x, interface.y)'), r.stdout);
+    assert.ok(lines.includes('WARN conflict interface.x x interface.y'), r.stdout);
+    assert.ok(lines.includes('ASK primary_axis: progression.a | progression.b'), r.stdout);
+    assert.ok(!lines.includes('OK'), r.stdout);
+  });
+
+  it('--primary settles the ask', () => {
+    const r = run(tmpVault(facetFixtures()), 'composition',
+      '--facets', 'progression.a,progression.b,interface.x,relationship.none,skin.s', '--tone', 'alpha', '--primary', 'progression.b');
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stdout.trim(), 'OK');
+  });
+
+  it('--series reads STATE facets, tone and primary_axis', () => {
+    const root = demoVault({
+      ...facetFixtures(),
+      'series/demo/STATE.md': note('type: state\nstatus: canon\nfacets: []\ntone: unset\nheat: unset\nprimary_axis: unset', '# State\n'),
+    });
+    const r = run(root, 'composition', '--series', 'demo');
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(r.stdout.trim().split('\n'), ['UNSET facets', 'UNSET tone']);
+  });
+
+  it('--json prints findings, impliedPrimary and lines', () => {
+    const r = run(tmpVault(facetFixtures()), 'composition', '--facets', 'progression.a,interface.x,relationship.none,skin.s', '--tone', 'alpha', '--json');
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(JSON.parse(r.stdout), { findings: [], impliedPrimary: 'progression.a', lines: ['IMPLIED primary_axis=progression.a', 'OK'] });
+  });
+
+  it('usage errors exit 2', () => {
+    const root = demoVault(facetFixtures());
+    for (const args of [['composition'], ['composition', '--facets', 'skin.s', '--series', 'demo'], ['composition', '--series', 'ghost']]) {
+      const r = run(root, ...args);
+      assert.equal(r.status, 2, args.join(' '));
+      assert.ok(r.stderr.length > 0);
+    }
+  });
+});
