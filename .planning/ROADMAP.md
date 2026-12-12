@@ -53,7 +53,7 @@ Plans:
   1. Running `/pfs:new-series` creates a series skeleton with `STATE.md` and a series `CLAUDE.md` and marks it active. In a new session, Claude's first response reflects that series' STATE and recent decisions.
   2. After a brainstorm, the author can find a session note with Claude's numbered proposals, none marked canon.
   3. Through `/pfs:promote` the author can accept, reject, park, or revise each proposal. Accepted proposals become `D-####` notes before any canon note changes, and every canon edit links back to its decision.
-  4. When the author later raises a rejected or parked idea again, Claude points to the earlier decision instead of re-proposing it as new. After an upstream canon change, Claude lists the downstream notes that need review without editing them.
+  4. When the author later raises a rejected or parked idea again, Claude points to the earlier decision instead of re-proposing it as new. After an upstream canon change, Claude lists the downstream notes that need review and makes no content edits to them (a metadata-only `needs_review` flag is allowed).
   5. The author can drop an early plot idea into a parking lot, and it stays out of canon and out of world-first ordering.
 **Plans**: 8 plans
 

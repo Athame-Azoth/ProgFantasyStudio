@@ -25,7 +25,7 @@
 - [ ] **CAN-04**: With `/pfs:promote`, the author can accept, reject, park, or revise each proposal. Accepted ones become `D-####` decision notes before any canon note is edited, and canon edits link back to their decision
 - [ ] **CAN-05**: Rejected and parked decisions are kept, and Claude checks them before re-proposing the same idea
 - [ ] **CAN-06**: Every content note carries a canon status (`idea | draft | proposed | canon | rejected | superseded`), and Claude treats only `canon` as binding
-- [ ] **CAN-07**: When an upstream canon note changes, Claude runs an impact pass that lists downstream notes needing review, without editing them automatically
+- [ ] **CAN-07**: When an upstream canon note changes, Claude runs an impact pass that lists downstream notes needing review. It makes no content edits to them; the only change allowed is a metadata-only `needs_review` flag with a link to the triggering decision
 - [ ] **CAN-08**: Author can capture early plot ideas in a parking lot without breaking world-first ordering
 
 ### Genre Facets & Tone (GEN)
@@ -208,4 +208,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-12-11*
-*Last updated: 2026-12-11 after roadmap creation*
+*Last updated: 2026-12-11 after Phase 2 planning (CAN-07 clarified: metadata-only review flag)*
