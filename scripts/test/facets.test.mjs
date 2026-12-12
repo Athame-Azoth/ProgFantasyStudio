@@ -61,9 +61,9 @@ const FIXTURE_FACETS = {
   'progression.c': { conflicts: ['progression.b'] },
   'interface.x': {},
   'interface.y': { conflicts: ['interface.x'] },
-  'relationship.none': { conflicts: ['relationship.harem', 'relationship.gacha-roster'] },
+  'relationship.none': { conflicts: ['relationship.harem'] },
   'relationship.harem': { conflicts: ['relationship.none'] },
-  'relationship.gacha-roster': { conflicts: ['relationship.none'] },
+  'relationship.gacha-roster': {},
   'skin.s': {},
   'skin.t': { requires: ['skin.s'] },
 };
@@ -139,6 +139,11 @@ describe('facets lib', () => {
 
   it('relationship.harem + relationship.gacha-roster is fine (D-18)', () => {
     const r = check(['progression.a', 'interface.x', 'relationship.harem', 'relationship.gacha-roster', 'skin.s']);
+    assert.deepEqual(r.findings, []);
+  });
+
+  it('relationship.none + relationship.gacha-roster is fine (author decision 2026-12-12)', () => {
+    const r = check(['progression.a', 'interface.x', 'relationship.none', 'relationship.gacha-roster', 'skin.s']);
     assert.deepEqual(r.findings, []);
   });
 
@@ -465,6 +470,16 @@ describe('phase 3 completeness', () => {
     const conflicts = findings.filter((f) => f.kind === 'conflict');
     assert.equal(conflicts.length, 1);
     assert.deepEqual([conflicts[0].a, conflicts[0].b].sort(), ['relationship.harem', 'relationship.none']);
+  });
+
+  it('relationship.none + relationship.gacha-roster: no warnings (author decision 2026-12-12)', () => {
+    const { findings } = run(['progression.levels-classes', 'interface.system-ui', 'relationship.none', 'relationship.gacha-roster', 'skin.modern']);
+    assert.deepEqual(findings, []);
+  });
+
+  it('gacha-roster conflicts with nothing; relationship.none conflicts only with harem', () => {
+    assert.deepEqual(catalog.get('relationship.gacha-roster').conflicts, []);
+    assert.deepEqual(catalog.get('relationship.none').conflicts, ['relationship.harem']);
   });
 
   it('D-19: custom-cultivation + none + none + xianxia, chuunibyou: clean, implied primary', () => {
