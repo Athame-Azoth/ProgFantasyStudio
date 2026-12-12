@@ -58,8 +58,8 @@ Plans:
 **Plans**: 8 plans
 
 Plans:
-- [ ] 02-01-PLAN.md — Lint engine: per-type statuses, decision outcome/status pairing, STATE linted, ACTIVE/PARKING excluded (Wave 1)
-- [ ] 02-02-PLAN.md — canon.mjs + canon-query CLI: next-id, open proposals, impact scan, check-name, summary (Wave 1)
+- [x] 02-01-PLAN.md — Lint engine: per-type statuses, decision outcome/status pairing, STATE linted, ACTIVE/PARKING excluded (Wave 1)
+- [x] 02-02-PLAN.md — canon.mjs + canon-query CLI: next-id, open proposals, impact scan, check-name, summary (Wave 1)
 - [ ] 02-03-PLAN.md — Registry: parking + state types, needs_review/review_reason, statuses, session grammar, D-23 filenames, types.json (Wave 2)
 - [ ] 02-04-PLAN.md — SessionStart hook with series context + narrow canon-query permission (Wave 2)
 - [ ] 02-05-PLAN.md — SKELETON.md, series/ACTIVE.md, real /pfs:new-series (Wave 3)
