@@ -1,0 +1,27 @@
+# /pfs:promote --direct
+
+Use this for a small canon edit outside any session, for example `/pfs:promote --direct make Elder Mo tier 5` (D-08).
+No session note is needed, and the decision trail is never skipped.
+
+## Steps
+
+1. Read `series/ACTIVE.md` and `series/<slug>/STATE.md`. If no series is active, tell the author to run `/pfs:new-series` and stop.
+2. Identify the target canon note(s) with Glob/Grep. If the target is ambiguous, ask.
+3. Run the re-proposal check: Grep `series/<slug>/decisions/` and `series/<slug>/parking/` for the topic. Cite any rejected or parked match before continuing, for example "You rejected this in D-0007. Revisit?"
+4. Show the planned decision (title, outcome accepted) and the exact canon change in one message, and get ONE confirmation.
+5. Run `node scripts/canon-query.mjs next-id --series <slug>`, then Write `series/<slug>/decisions/<slug>-D-####-<topic>.md`:
+   - frontmatter: `type: decision`, `status: canon`, `schema_version: 1`, `series`, `decision_id`, `outcome: accepted`, `session_date` (today), `affects` listing the target as a quoted link; no `session` field;
+   - body: H1 `# D-####: <title>`, `## Proposal` (the author's request, quoted), `## Decision`, `## Rationale`, `## Consequences`.
+6. Edit the canon note and append `"[[<decision basename>]]"` to its `sources:` list (create the list if absent).
+7. Run the impact pass in [impact.md](impact.md).
+8. Update STATE (`last_decision`, the `## Established` line) and offer the commit as in SKILL.md step 9.
+
+## Reject or park directly
+
+A direct request to reject or park something is handled the same way with the matching outcome and status (rejected -> rejected, parked -> idea), and no canon note changes.
+Parked items also get a parking note (SKILL.md step 5).
+
+## Never
+
+- Edit canon before the decision note exists.
+- Skip the confirmation in step 4.
