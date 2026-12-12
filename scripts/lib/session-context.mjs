@@ -1,5 +1,14 @@
-// Builds the SessionStart injection for the active series. Read-only. Facts only, no instructions.
+// Builds the SessionStart injection for the active series. Read-only. Facts only, plus one pointer line when composition is unset (D-16).
 import { readActive, loadSeries, seriesSummary, formatStatusLine, listOpenQuestions, parseRuling } from './canon.mjs';
+import { loadFacets, missingComposition } from './facets.mjs';
+
+function safeCatalog(root) {
+  try {
+    return loadFacets(root);
+  } catch {
+    return new Map();
+  }
+}
 
 export const NO_ACTIVE_MESSAGE = 'PFS: no active series (series/ACTIVE.md empty or missing).';
 
@@ -32,6 +41,12 @@ export function buildSessionContext(root, { source = 'startup', maxChars = 8000 
   const fm = series.state ? series.state.fm : null;
 
   const head = [`PFS series context (SessionStart: ${source})`, `Status line: ${formatStatusLine(summary)}`];
+  if (fm) {
+    const missing = missingComposition(fm, safeCatalog(root));
+    if (missing.length) {
+      head.push(`Composition: unset (${missing.join(', ')}). Set it with /pfs:promote --direct set composition; facet menu in _studio/STUDIO.md.`);
+    }
+  }
   const activeLine = fm
     ? `Active series: ${slug} ("${cut(val(fm.display_name))}"); logline: ${cut(val(fm.logline), 200)}`
     : `Active series: ${slug}`;
