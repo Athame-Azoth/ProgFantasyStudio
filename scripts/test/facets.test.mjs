@@ -382,3 +382,115 @@ describe('facet and tone content', () => {
     }
   });
 });
+
+const V1_FACETS = [
+  ['_core-progression', 'CP'], ['progression.cultivation-realms', 'CR'], ['progression.custom-cultivation', 'CC'],
+  ['progression.levels-classes', 'LC'], ['progression.dungeon-core', 'DC'], ['progression.tower-climb', 'TC'],
+  ['progression.crafting', 'CF'], ['interface.system-ui', 'SU'], ['interface.none', 'IN'], ['relationship.none', 'RN'],
+  ['relationship.harem', 'HM'], ['relationship.gacha-roster', 'GR'], ['skin.xianxia', 'SX'], ['skin.western-fantasy', 'SW'],
+  ['skin.sci-fi', 'SS'], ['skin.modern', 'SM'], ['skin.eldritch', 'SE'],
+];
+const V1_TONES = ['chuunibyou', 'cinematic'];
+const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Accepts [[target|alias]] and the table-escaped [[target\|alias]].
+const hasLink = (text, target) => new RegExp(`\\[\\[${escRe(target)}\\\\?\\|`).test(text);
+
+describe('phase 3 completeness', () => {
+  const studio = read(path.join(repoRoot, '_studio', 'STUDIO.md'));
+  const facetsSection = sectionLines(studio, '## Facets').join('\n');
+  const tonesSection = sectionLines(studio, '## Tones').join('\n');
+  const catalog = loadFacets(repoRoot);
+  const tones = loadTones(repoRoot);
+  const run = (facets, tone = 'cinematic') => checkComposition({ facets, primaryAxis: 'unset', tone }, catalog, tones);
+
+  it('every v1 facet folder is complete (superset check, D-04/D-11)', () => {
+    const complete = completeFacetDirs(repoRoot);
+    for (const [id] of V1_FACETS) assert.ok(complete.includes(id), id);
+  });
+
+  it('both v1 tones exist (superset check, D-10/D-11)', () => {
+    const toneIds = [...loadTones(repoRoot).keys()];
+    for (const id of ['chuunibyou', 'cinematic']) assert.ok(toneIds.includes(id), id);
+  });
+
+  it('every tone and facet on disk has its STUDIO.md row', () => {
+    for (const id of loadTones(repoRoot).keys()) assert.ok(hasLink(tonesSection, `_studio/tones/${id}`), `Tones row for ${id}`);
+    for (const id of completeFacetDirs(repoRoot)) {
+      assert.ok(hasLink(facetsSection, `_studio/facets/${id}/MODULE`), `Facets MODULE link for ${id}`);
+      assert.ok(hasLink(facetsSection, `_studio/facets/${id}/checklist`), `Facets checklist link for ${id}`);
+    }
+  });
+
+  it('STUDIO.md links every v1 facet module and checklist and both tones', () => {
+    for (const [id] of V1_FACETS) {
+      assert.ok(hasLink(studio, `_studio/facets/${id}/MODULE`), `${id} MODULE`);
+      assert.ok(hasLink(studio, `_studio/facets/${id}/checklist`), `${id} checklist`);
+    }
+    for (const id of V1_TONES) assert.ok(hasLink(studio, `_studio/tones/${id}`), id);
+    assert.ok(studio.includes('/pfs:promote --direct set composition'));
+  });
+
+  it('conflicts_with and requires name existing facets; conflicts are symmetric', () => {
+    for (const f of catalog.values()) {
+      for (const c of f.conflicts) {
+        assert.ok(catalog.has(c), `${f.id} conflicts_with unknown ${c}`);
+        assert.ok(catalog.get(c).conflicts.includes(f.id), `${c} does not list ${f.id} back`);
+      }
+      for (const r of f.requires) assert.ok(catalog.has(r), `${f.id} requires unknown ${r}`);
+    }
+  });
+
+  it('checklist IDs are unique across checklists and prefixes match the facet table', () => {
+    for (const [id, prefix] of V1_FACETS) assert.equal(catalog.get(id).prefix, prefix, id);
+    const seen = new Set();
+    for (const id of completeFacetDirs(repoRoot)) {
+      const { body } = readNote(read(path.join(facetsDir, id, 'checklist.md')));
+      for (const line of body.split('\n')) {
+        const m = CHECKLIST_LINE_RE.exec(line);
+        if (!m) continue;
+        assert.ok(!seen.has(m[1]), `duplicate checklist ID ${m[1]}`);
+        seen.add(m[1]);
+      }
+    }
+  });
+
+  it('D-18: levels-classes + system-ui + harem + gacha-roster + modern, cinematic: no warnings', () => {
+    const { findings, impliedPrimary } = run(['progression.levels-classes', 'interface.system-ui', 'relationship.harem', 'relationship.gacha-roster', 'skin.modern']);
+    assert.deepEqual(findings, []);
+    assert.equal(impliedPrimary, 'progression.levels-classes');
+  });
+
+  it('relationship.none + relationship.harem: exactly one conflict', () => {
+    const { findings } = run(['progression.levels-classes', 'interface.system-ui', 'relationship.none', 'relationship.harem', 'skin.modern']);
+    const conflicts = findings.filter((f) => f.kind === 'conflict');
+    assert.equal(conflicts.length, 1);
+    assert.deepEqual([conflicts[0].a, conflicts[0].b].sort(), ['relationship.harem', 'relationship.none']);
+  });
+
+  it('D-19: custom-cultivation + none + none + xianxia, chuunibyou: clean, implied primary', () => {
+    const { findings, impliedPrimary } = run(['progression.custom-cultivation', 'interface.none', 'relationship.none', 'skin.xianxia'], 'chuunibyou');
+    assert.deepEqual(findings, []);
+    assert.equal(impliedPrimary, 'progression.custom-cultivation');
+  });
+
+  it('two progression facets without primary_axis: ask-primary with both', () => {
+    const { findings } = run(['progression.cultivation-realms', 'progression.levels-classes', 'interface.system-ui', 'relationship.none', 'skin.xianxia']);
+    const ask = findings.find((f) => f.kind === 'ask-primary');
+    assert.ok(ask, 'ask-primary finding');
+    for (const id of ['progression.cultivation-realms', 'progression.levels-classes']) assert.ok(ask.options.includes(id), id);
+  });
+
+  it('cultivation-realms + custom-cultivation conflict', () => {
+    const { findings } = run(['progression.cultivation-realms', 'progression.custom-cultivation', 'interface.none', 'relationship.none', 'skin.xianxia'], 'chuunibyou');
+    assert.ok(findings.some((f) => f.kind === 'conflict'), 'conflict finding');
+  });
+
+  it('tone touchstones and snark placement', () => {
+    const chu = readNote(read(path.join(tonesDir, 'chuunibyou.md'))).body;
+    const cin = readNote(read(path.join(tonesDir, 'cinematic.md'))).body;
+    for (const s of ['Reverend Insanity', 'The Eminence in Shadow', 'Code Geass']) assert.ok(chu.includes(s), s);
+    assert.match(sectionLines(chu, '## Moves to avoid').join('\n'), /snark/i);
+    for (const s of ['Dungeon Crawler Carl', 'He Who Fights With Monsters', 'Primal Hunter']) assert.ok(cin.includes(s), s);
+    assert.match(sectionLines(cin, '## Humor rules').join('\n'), /snark/i);
+  });
+});
