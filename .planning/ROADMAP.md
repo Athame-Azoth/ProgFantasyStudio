@@ -62,8 +62,8 @@ Plans:
 - [x] 02-02-PLAN.md — canon.mjs + canon-query CLI: next-id, open proposals, impact scan, check-name, summary (Wave 1)
 - [x] 02-03-PLAN.md — Registry: parking + state types, needs_review/review_reason, statuses, session grammar, D-23 filenames, types.json (Wave 2)
 - [x] 02-04-PLAN.md — SessionStart hook with series context + narrow canon-query permission (Wave 2)
-- [ ] 02-05-PLAN.md — SKELETON.md, series/ACTIVE.md, real /pfs:new-series (Wave 3)
-- [ ] 02-06-PLAN.md — Real /pfs:promote with direct.md and impact.md (Wave 3)
+- [x] 02-05-PLAN.md — SKELETON.md, series/ACTIVE.md, real /pfs:new-series (Wave 3)
+- [x] 02-06-PLAN.md — Real /pfs:promote with direct.md and impact.md (Wave 3)
 - [ ] 02-07-PLAN.md — pfs-core router procedures, /pfs:status line, CAN-07/SC4 rewording, check-foundation canon group (Wave 4)
 - [ ] 02-08-PLAN.md — Full suite + manual UAT of the dialogue protocol (Wave 5, checkpoint)
 
