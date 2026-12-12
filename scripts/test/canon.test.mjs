@@ -221,3 +221,94 @@ describe('findNameCollisions / walkMarkdown', () => {
     assert.deepEqual(walkMarkdown(root, 'missing'), []);
   });
 });
+
+// ---------------------------------------------------------------- CLI
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const CLI = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'canon-query.mjs');
+const run = (root, ...args) => spawnSync(process.execPath, [CLI, ...args, '--root', root], { encoding: 'utf8' });
+
+describe('canon-query CLI', () => {
+  it('next-id prints max+1', () => {
+    const r = run(demoVault(), 'next-id', '--series', 'demo');
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stdout.trim(), 'D-0003');
+  });
+
+  it('open lists open proposals with a global index', () => {
+    const root = demoVault();
+    const r = run(root, 'open', '--series', 'demo');
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(r.stdout.trim().split('\n'), [
+      '[1] 2026-01-02-brainstorm-qi P1: Qi is finite',
+      '[2] 2026-01-02-brainstorm-qi P2: Qi tides',
+      '2 open proposal(s) in 1 session(s)',
+    ]);
+    const j = JSON.parse(run(root, 'open', '--series', 'demo', '--json').stdout);
+    assert.deepEqual(j[1], { index: 2, session: '2026-01-02-brainstorm-qi', rel: 'series/demo/sessions/2026-01-02-brainstorm-qi.md', id: 'P2', title: 'Qi tides' });
+  });
+
+  it('open with none prints 0 open proposals', () => {
+    const root = tmpVault({ 'series/demo/STATE.md': note('type: state\nstatus: draft', '# State\n') });
+    const r = run(root, 'open', '--series', 'demo');
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stdout.trim(), '0 open proposals');
+  });
+
+  it('impact lists downstream notes including decision affects', () => {
+    const root = demoVault({
+      'series/demo/world/Azure Sect.md': note('type: faction\nstatus: canon', '# Azure Sect\n'),
+      'series/demo/world/Mine.md': note('type: location\nstatus: canon', '# Mine\nRuns on [[Qi|qi]].\n'),
+      'series/demo/cast/Mo/mo_base.md': note('type: snapshot\nstatus: canon\ntrack: baseline', '# Mo\n[[Qi]]\n'),
+    });
+    const r = run(root, 'impact', '--series', 'demo', '--note', 'series/demo/system/Qi.md', '--decision', 'demo-D-0002-qi-finite');
+    assert.equal(r.status, 0, r.stderr);
+    const lines = r.stdout.trim().split('\n');
+    assert.deepEqual(lines, [
+      'series/demo/cast/Mo/mo_base.md | links-to | status=canon | list-only (write-once snapshot (track: baseline))',
+      'series/demo/world/Azure Sect.md | affects | status=canon | flag',
+      'series/demo/world/Mine.md | links-to | status=canon | flag',
+      '3 downstream note(s); 2 flaggable',
+    ]);
+    const j = JSON.parse(run(root, 'impact', '--series', 'demo', '--note', 'series/demo/system/Qi.md', '--json').stdout);
+    assert.equal(j.length, 2);
+  });
+
+  it('impact with an unknown decision exits 2', () => {
+    const r = run(demoVault(), 'impact', '--series', 'demo', '--note', 'series/demo/system/Qi.md', '--decision', 'nope');
+    assert.equal(r.status, 2);
+    assert.ok(r.stderr.length > 0);
+  });
+
+  it('check-name reports free or taken', () => {
+    const root = demoVault();
+    const taken = run(root, 'check-name', '--name', 'tournament-arc');
+    assert.equal(taken.status, 0, taken.stderr);
+    assert.equal(taken.stdout.trim(), 'taken: tournament-arc -> series/demo/parking/tournament-arc.md');
+    const free = run(root, 'check-name', '--name', 'sky-arc');
+    assert.equal(free.status, 0);
+    assert.equal(free.stdout.trim(), 'free: sky-arc');
+  });
+
+  it('summary uses ACTIVE.md', () => {
+    const r = run(demoVault(), 'summary');
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stdout.trim(), formatStatusLine({ slug: 'demo', last: 'D-0002', openQuestions: 1, unpromoted: 2 }));
+  });
+
+  it('summary without an active series', () => {
+    const r = run(tmpVault({ 'series/x.txt': '' }), 'summary');
+    assert.equal(r.status, 0);
+    assert.equal(r.stdout.trim(), 'No active series.');
+  });
+
+  it('usage errors exit 2', () => {
+    const root = demoVault();
+    for (const args of [['bogus'], ['next-id'], ['next-id', '--series', 'ghost'], ['next-id', '--series', 'Bad Slug'], ['check-name']]) {
+      const r = run(root, ...args);
+      assert.equal(r.status, 2, args.join(' '));
+      assert.ok(r.stderr.length > 0);
+    }
+  });
+});
