@@ -35,14 +35,14 @@ This is the single list of every frontmatter property the studio uses. Each note
 
 | Field | Kind | Values | Meaning |
 |-------|------|--------|---------|
-| `type` | text | world, faction, system, realm, technique, character, snapshot, heroine, decision, session, outline, schema | Note type; selects the schema doc |
+| `type` | text | world, faction, system, realm, technique, character, snapshot, heroine, decision, session, outline, schema, parking, state | Note type; selects the schema doc |
 | `status` | text | idea, draft, proposed, canon, rejected, superseded | Canon ladder |
 | `schema_version` | int | | Version of the type schema the note was written against |
 | `schema_for` | text | | Schema docs only: the type or topic the doc defines |
 | `series` | text | | Series slug (not a link) |
 | `display_name` | text | | True display name, may carry tone marks |
 | `native_name` | text | | Name in native script |
-| `aliases` | aliases | | Alternative names so wikilinks resolve |
+| `aliases` | aliases | | Alternative names for search and link suggestions (Obsidian does not resolve [[Alias]] links; write [[Note|Alias]]) |
 | `tags` | tags | | Obsidian tags |
 | `cssclasses` | list | | Obsidian CSS classes |
 | `sources` | links | | Decision notes (D-####) this note rests on |
@@ -104,6 +104,21 @@ This is the single list of every frontmatter property the studio uses. Each note
 | `snapshot` | link | | Snapshot a session is grounded in |
 | `decisions` | links | | Decisions a session produced |
 | `outline_level` | text | series, book, arc, chapter | Outline granularity |
+| **Canon pipeline (Phase 2)** | | | |
+| `needs_review` | bool | | Impact pass: an upstream canon change may affect this note; metadata only (CAN-07) |
+| `review_reason` | links | | Decisions whose canon change flagged this note; appended, never overwritten |
+| `idea_kind` | text | plot, heroine, world, system, character, other | Parking note: kind of parked idea |
+| `active` | text | | `series/ACTIVE.md` only: slug of the active series |
+| **Series state (STATE.md)** | | | |
+| `logline` | text | | One-line series pitch |
+| `phase` | text | premise, world, system, cast, protagonist, outline, drafting | Where the series is in the world-first order |
+| `facets` | list | | Declared genre facets; filled in Phase 3 (empty = unset) |
+| `tone` | text | | Tone profile; literal `unset` until Phase 3 |
+| `heat` | text | | Heat level; literal `unset` until Phase 3/6 |
+| `primary_axis` | text | | Primary progression axis when facets mix; literal `unset` until Phase 3 |
+| `gate_g1`..`gate_g6` | text | not-started, in-progress, passed, overridden | Readiness gates G1 World, G2 System, G3 Reader-playability, G4 Cast, G5 Protagonist/Conflict, G6 Outline |
+| `last_decision` | text | format `D-####` or empty | Most recent decision ID, maintained by promote |
+| `created` | date | | Real-world ISO date the note was created |
 
 Pattern fields:
 
@@ -124,14 +139,14 @@ Pattern fields:
 version: 1
 fields:
   # Core
-  type: { kind: text, enum: [world, faction, system, realm, technique, character, snapshot, heroine, decision, session, outline, schema], desc: "Note type; selects the schema doc" }
+  type: { kind: text, enum: [world, faction, system, realm, technique, character, snapshot, heroine, decision, session, outline, schema, parking, state], desc: "Note type; selects the schema doc" }
   status: { kind: text, enum: [idea, draft, proposed, canon, rejected, superseded], desc: "Canon ladder only; reserved" }
   schema_version: { kind: int, desc: "Version of the type schema the note was written against" }
   schema_for: { kind: text, desc: "Schema docs only: the type or topic the doc defines" }
   series: { kind: text, desc: "Series slug, not a link" }
   display_name: { kind: text, desc: "True display name; may carry tone marks or native script" }
   native_name: { kind: text, desc: "Name in native script" }
-  aliases: { kind: aliases, desc: "Alternative names so wikilinks in any form resolve" }
+  aliases: { kind: aliases, desc: "Alternative names for search and link suggestions; Obsidian does not resolve [[Alias]], so links use [[Note|Alias]]" }
   tags: { kind: tags, desc: "Obsidian tags" }
   cssclasses: { kind: list, desc: "Obsidian CSS classes" }
   sources: { kind: links, desc: "Decision notes (D-####) this note rests on" }
@@ -199,6 +214,26 @@ fields:
   decisions: { kind: links, desc: "Decisions a session produced" }
   # Outline
   outline_level: { kind: text, enum: [series, book, arc, chapter], desc: "Outline granularity" }
+  # Canon pipeline (Phase 2)
+  needs_review: { kind: bool, desc: "Impact pass: an upstream canon change may affect this note; metadata only (CAN-07)" }
+  review_reason: { kind: links, desc: "Decisions whose canon change flagged this note; appended, never overwritten (D-24)" }
+  idea_kind: { kind: text, enum: [plot, heroine, world, system, character, other], desc: "Parking note: kind of parked idea" }
+  active: { kind: text, desc: "series/ACTIVE.md only: slug of the active series (D-12)" }
+  # Series state (STATE.md)
+  logline: { kind: text, desc: "One-line series pitch" }
+  phase: { kind: text, enum: [premise, world, system, cast, protagonist, outline, drafting], desc: "Where the series is in the world-first order" }
+  facets: { kind: list, desc: "Declared genre facets; filled in Phase 3 (empty = unset)" }
+  tone: { kind: text, desc: "Tone profile; literal 'unset' until Phase 3" }
+  heat: { kind: text, desc: "Heat level; literal 'unset' until Phase 3/6" }
+  primary_axis: { kind: text, desc: "Primary progression axis when facets mix; literal 'unset' until Phase 3" }
+  gate_g1: { kind: text, enum: [not-started, in-progress, passed, overridden], desc: "Readiness gate G1 World" }
+  gate_g2: { kind: text, enum: [not-started, in-progress, passed, overridden], desc: "Readiness gate G2 System" }
+  gate_g3: { kind: text, enum: [not-started, in-progress, passed, overridden], desc: "Readiness gate G3 Reader-playability" }
+  gate_g4: { kind: text, enum: [not-started, in-progress, passed, overridden], desc: "Readiness gate G4 Cast" }
+  gate_g5: { kind: text, enum: [not-started, in-progress, passed, overridden], desc: "Readiness gate G5 Protagonist/Conflict" }
+  gate_g6: { kind: text, enum: [not-started, in-progress, passed, overridden], desc: "Readiness gate G6 Outline" }
+  last_decision: { kind: text, format: "^(D-\\d{4})?$", desc: "STATE: most recent decision ID, maintained by promote" }
+  created: { kind: date, desc: "Real-world ISO date the note was created" }
 patterns:
   "stat_[a-z][a-z0-9_]*": { kind: int, desc: "series-declared numeric stat; exists ONLY when the series system quantifies stats on the page (LitRPG/gamelike). Never invent numbers for cultivation characters (D-07)" }
 ```

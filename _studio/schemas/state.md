@@ -1,0 +1,91 @@
+---
+type: schema
+status: canon
+schema_version: 1
+schema_for: state
+---
+
+# Series state schema
+
+## Purpose
+
+`series/<slug>/STATE.md` is the single machine record of a series: identity, composition (facets, tone, heat, primary axis), world-first phase, gate status, the latest decision, and open questions.
+
+It is `status: canon` (D-25). Facets, tone and heat are binding and change only through `/pfs:promote`. Promote also updates the bookkeeping fields (`last_decision`, `## Established`, `## Open questions`) as part of its single canon confirmation.
+
+`/pfs:new-series` writes it from `_studio/skeleton/SKELETON.md` with `facets: []` and `tone`, `heat` and `primary_axis` set to `unset` (D-15); Phase 3 fills them.
+
+Link it by path (`[[series/<slug>/STATE|STATE]]`), never by bare basename.
+
+## Flat, not nested
+
+Gates are six flat fields, `gate_g1` to `gate_g6`. Overrides are recorded in the `## Overrides` body list plus a decision note, never as nested YAML.
+
+## Fields
+
+| Field | Required | Meaning |
+|-------|----------|---------|
+| `type` | required | Always `state` |
+| `status` | required | Always `canon` |
+| `schema_version` | required | 1 |
+| `series` | required | Series slug |
+| `display_name` | required | Series title |
+| `logline` | required | One-line series pitch |
+| `phase` | required | premise, world, system, cast, protagonist, outline, drafting |
+| `tone` | required | Tone profile, or `unset` |
+| `heat` | required | Heat level, or `unset` |
+| `primary_axis` | required | Primary progression axis, or `unset` |
+| `gate_g1` | required | G1 World: not-started, in-progress, passed, overridden |
+| `gate_g2` | required | G2 System |
+| `gate_g3` | required | G3 Reader-playability |
+| `gate_g4` | required | G4 Cast |
+| `gate_g5` | required | G5 Protagonist/Conflict |
+| `gate_g6` | required | G6 Outline |
+| `created` | required | Real-world date the series was created |
+| `aliases`, `tags`, `cssclasses` | optional | Obsidian defaults |
+| `facets` | optional | Declared genre facets; `[]` until Phase 3 |
+| `last_decision` | optional | Most recent decision ID (`D-####`), or empty |
+
+## Ordering fields
+
+None; there is one STATE.md per series.
+
+## Body sections
+
+- `# <Title>: series state` (H1)
+- `## Composition`
+- `## Established`: one line per accepted decision, `- [[<decision basename>]]: <one-line summary>`
+- `## Open questions`: `- [ ] OQ-01 <question> (from [[<decision>]])`; the SessionStart hook counts unchecked items
+- `## Parking lot`: pointer to `[[series/<slug>/parking/PARKING|PARKING]]`
+- `## Overrides`
+- `## Next step`
+
+```yaml pfs-schema
+type: state
+version: 1
+required: [type, status, schema_version, series, display_name, logline, phase, tone, heat, primary_axis, gate_g1, gate_g2, gate_g3, gate_g4, gate_g5, gate_g6, created]
+optional: [aliases, tags, cssclasses, facets, last_decision]
+statuses: [canon]
+```
+
+```yaml pfs-example
+type: state
+status: canon
+schema_version: 1
+series: demo
+display_name: "Demo Series"
+logline: "A one-line pitch for the series."
+phase: premise
+facets: []
+tone: unset
+heat: unset
+primary_axis: unset
+gate_g1: not-started
+gate_g2: not-started
+gate_g3: not-started
+gate_g4: not-started
+gate_g5: not-started
+gate_g6: not-started
+last_decision: ""
+created: 2026-01-15
+```
