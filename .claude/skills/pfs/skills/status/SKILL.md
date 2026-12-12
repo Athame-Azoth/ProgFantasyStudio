@@ -9,6 +9,7 @@ disable-model-invocation: true
 Show the author the command table below and the 'Not commands' list. Then say which commands are available now and offer the next sensible step.
 
 If `series/ACTIVE.md` names a series, first run `node scripts/canon-query.mjs summary` and show its line above the table.
+Then run `node scripts/canon-query.mjs composition --series <slug>`. If it prints UNSET lines, say that composition is unset and point to `/pfs:promote --direct set composition` (facet and tone menu in `_studio/STUDIO.md`). If it prints WARN or ASK lines, list them.
 
 ## Commands
 
@@ -23,7 +24,7 @@ If `series/ACTIVE.md` names a series, first run `node scripts/canon-query.mjs su
 | `/pfs:protagonist` | Derive MC, central conflict and stakes from the world's fault lines | Phase 6 |
 | `/pfs:outline` | Series arc, book outlines, power curve, planned snapshots | Phase 7 |
 
-Not commands (procedures via plain language): brainstorm (logged to a session note), devil's advocate, playtest, parking-lot capture (including heroine ideas), series switch ("switch to <slug>"), recall ("what did we decide about X?"), review-flag clearing.
+Not commands (procedures via plain language): brainstorm (logged to a session note), devil's advocate, playtest, parking-lot capture (including heroine ideas), series switch ("switch to <slug>"), recall ("what did we decide about X?"), review-flag clearing, composition changes (through `/pfs:promote --direct set composition`).
 
 ## Gate report
 

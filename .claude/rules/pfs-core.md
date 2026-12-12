@@ -56,6 +56,8 @@ If the command is not built yet, say which phase delivers it and offer to do the
 | "let's brainstorm a sect", "spitball ideas for X" | Brainstorm procedure (below) | now (logged to a session note) |
 | "accept 2 and 4", "make that canon", "reject that", "park it" | `/pfs:promote` | now |
 | "just make Elder Mo tier 5" (small edit, no session) | `/pfs:promote --direct <change>` | now |
+| "set the facets", "change the tone", "make it a harem series" | `/pfs:promote --direct set composition <change>` | now |
+| "what facets are there?", "list the tones" | Read `_studio/STUDIO.md` (Facets and Tones tables) | now |
 | "save this plot idea for later" (world not finished) | Parking lot capture (below) | now (logged to the parking lot) |
 | "I have a heroine idea", "new heroine concept" | Parking lot capture as a heroine concept (below) | now (logged); development Phase 6 |
 | "what did we decide about X?", "did I reject this?" | Recall (below) | now |
@@ -71,7 +73,11 @@ If the command is not built yet, say which phase delivers it and offer to do the
 | "outline book 1", "series arc", "power curve" | `/pfs:outline` | Phase 7 |
 | "fix the harness", any `/gsd:` command | Harness development (GSD) | now |
 
-**Brainstorm.** Use the editor-stance turn shape. Nothing becomes canon during a brainstorm. Number every proposal so the author can accept or reject by number, and run the re-proposal check first.
+**Brainstorm.** Use the editor-stance turn shape, framed by the active tone (below). Nothing becomes canon during a brainstorm. Number every proposal so the author can accept or reject by number, and run the re-proposal check first.
+
+**Tone and facets.** Before the first proposal of any routed dialogue, read `_studio/tones/<tone>.md`, `_studio/facets/_core-progression/MODULE.md` and the `MODULE.md` of each facet in STATE `facets` (`_studio/facets/<id>/MODULE.md`). Read a facet's `prompts.md` when the topic is its area and its `tropes.md` in devil's-advocate mode; leave `checklist.md` and `sheet-fields.md` to the skills that need them.
+Frame every option through the tone's levers, never use a move listed under its `## Moves to avoid`, and label the genre default as the default for this tone. Apply the series' tone tweaks from the STATE `## Composition` section or the series CLAUDE.md. Play the genre straight unless the author asks for a subversion.
+With tone `unset`, use a neutral register and say once that the tone is unset. If the injection has a `Composition: unset` line, mention it once after the status line and point to `/pfs:promote --direct set composition`.
 
 **Session logging.** The moment Claude makes its first numbered proposal in any routed dialogue (brainstorm, devil's advocate, worldbuild talk, interview, roleplay), Write `series/<slug>/sessions/<date>-<mode>-<topic>.md` (`type: session`, `status: draft`), following the proposal grammar in `_studio/schemas/session.md`.
 Append each turn's proposals in that same turn as `### P<n>: <title>` plus `Ruling: open`, so `/compact` loses nothing. Summarize the exchange; quote only the author's own words verbatim.

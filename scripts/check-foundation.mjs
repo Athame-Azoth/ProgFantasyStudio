@@ -224,7 +224,7 @@ function groupRules() {
     return want(n < 200, `${n} lines`);
   });
   check(g, `${core} frontmatter has no paths key (always loaded)`, () => want(!('paths' in fm(core)), 'paths key present'));
-  const coreNeedles = [...COMMANDS.map((c) => `/pfs:${c}`), '/pfs:worldbuild system', '_studio/schemas/', 'Scope', 'design the power system', 'heroine idea', 'parking lot', 'refuses or warns before proceeding'];
+  const coreNeedles = [...COMMANDS.map((c) => `/pfs:${c}`), '/pfs:worldbuild system', '_studio/schemas/', 'Scope', 'design the power system', 'heroine idea', 'parking lot', 'refuses or warns before proceeding', '_studio/tones/', '_studio/facets/', 'Moves to avoid', 'Composition: unset', 'set composition'];
   for (const n of coreNeedles) {
     check(g, `${core} contains ${n}`, () => want(read(core).includes(n), 'string not found'));
   }
