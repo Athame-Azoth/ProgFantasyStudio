@@ -185,3 +185,51 @@ describe('session-start hook', () => {
     assert.match(ctx, /^Active series: demo$/m);
   });
 });
+
+const NUDGE = 'Set it with /pfs:promote --direct set composition; facet menu in _studio/STUDIO.md.';
+const facetModule = (id) => [
+  '---', 'type: facet', 'status: canon', 'schema_version: 1', `facet_id: ${id}`, `facet_family: ${id.split('.')[0]}`,
+  `display_name: "${id}"`, 'checklist_prefix: XX', 'conflicts_with: []', 'requires: []', '---', `# ${id}`, '',
+].join('\n');
+const withComposition = (facets, primary = 'unset', tone = 'alpha') => STATE
+  .replace('facets: []', `facets: [${facets.map((f) => `"${f}"`).join(', ')}]`)
+  .replace('tone: unset', `tone: ${tone}`)
+  .replace('primary_axis: unset', `primary_axis: ${primary}`);
+function compositionVault(state) {
+  const root = demoVault();
+  for (const id of ['progression.a', 'progression.b', 'interface.x', 'relationship.none', 'skin.s']) {
+    write(root, `_studio/facets/${id}/MODULE.md`, facetModule(id));
+  }
+  write(root, 'series/demo/STATE.md', state);
+  return root;
+}
+
+describe('session-start composition nudge (D-16)', () => {
+  it('unset facets and tone add a line right after the status line', () => {
+    const lines = run(demoVault()).split('\n');
+    assert.match(lines[1], /^Status line: Series: demo · last: D-0003 · 1 open questions · 2 unpromoted proposals$/);
+    assert.equal(lines[2], `Composition: unset (facets, tone). ${NUDGE}`);
+  });
+
+  it('a set composition adds no line, even with heat unset (D-17)', () => {
+    const ctx = run(compositionVault(withComposition(['progression.a', 'interface.x', 'relationship.none', 'skin.s'])));
+    assert.ok(!ctx.includes('Composition:'), ctx);
+    assert.ok(ctx.includes('heat=unset'), ctx);
+  });
+
+  it('two progression facets without a primary axis ask for it', () => {
+    const ctx = run(compositionVault(withComposition(['progression.a', 'progression.b', 'interface.x', 'relationship.none', 'skin.s'])));
+    assert.ok(ctx.split('\n').includes(`Composition: unset (primary_axis). ${NUDGE}`), ctx);
+    const set = run(compositionVault(withComposition(['progression.a', 'progression.b', 'interface.x', 'relationship.none', 'skin.s'], 'progression.b')));
+    assert.ok(!set.includes('Composition:'), set);
+  });
+
+  it('works without _studio/facets and stays under the cap', () => {
+    const root = demoVault();
+    assert.ok(!fs.existsSync(path.join(root, '_studio', 'facets')));
+    const ctx = run(root);
+    assert.equal(ctx.split('\n')[0], 'PFS series context (SessionStart: startup)');
+    assert.ok(ctx.includes('Composition: unset (facets, tone)'));
+    assert.ok(ctx.length < 8000);
+  });
+});
