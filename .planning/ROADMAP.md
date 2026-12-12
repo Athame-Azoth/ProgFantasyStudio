@@ -91,7 +91,7 @@ Plans:
 - [x] 03-10-PLAN.md — Chuunibyou and Cinematic tone profiles (Wave 2)
 - [x] 03-11-PLAN.md — Composition step in /pfs:new-series, promote composition.md, skeleton wording (Wave 2)
 - [x] 03-12-PLAN.md — Tone- and facet-aware pfs-core rules, status note, STUDIO.md index, completeness tests (Wave 3)
-- [ ] 03-13-PLAN.md — UAT: browsing, new-series composition dry run, side-by-side tone test, revisions (Wave 4, checkpoints)
+- [x] 03-13-PLAN.md — UAT: browsing, new-series composition dry run, side-by-side tone test, revisions (Wave 4, checkpoints)
 **Research**: Likely needed (per-facet genre conventions, realm/stat/class naming, LotM pathway/sequence structure; author checks tone profiles against their own reading)
 
 ### Phase 4: World and System Workflows with Readiness Gates
