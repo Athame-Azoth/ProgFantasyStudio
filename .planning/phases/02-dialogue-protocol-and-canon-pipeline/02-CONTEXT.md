@@ -55,6 +55,17 @@ Out of scope here: facets, tone and heat values (Phase 3), readiness gates and w
 - **D-22:** **The impact pass lists in chat and adds a `needs_review` flag.** After an upstream canon change, Claude finds downstream notes (backlinks plus `affects:`) and lists them in chat. It adds `needs_review: true` and a link to the triggering decision (e.g. `review_reason: "[[D-0012-...]]"`) to each note's frontmatter. It makes no other change to those notes. The flag is cleared once the author has reviewed the note.
   - **Requirement clarification (author-approved):** "without editing them" in CAN-07 and success criterion 4 means no content edits. A metadata-only review flag is allowed. Planner: reword CAN-07 / ROADMAP SC4 to say this.
 
+### Post-research decisions (author, 2026-12-11)
+- **D-23:** **Decision filenames carry the series slug** so that basenames are unique across the vault: `<slug>-D-####-<topic>.md` (e.g. `ashfall-D-0001-realm-ladder.md`). The `decision_id` stays `D-0001`. Update the example in `_studio/schemas/decision.md` and the filename rules to match.
+- **D-24:** **`review_reason` is a list of decision links.** A second upstream change appends to the list instead of overwriting it. This refines the single-link example in D-22.
+- **D-25:** **A series `STATE.md` carries `status: canon`.** Facets, tone and heat recorded there are binding, and Claude changes them only through promote.
+- **D-26:** **The SessionStart matcher is `startup|resume|clear|compact|fork`.** `fork` is added to the matcher locked in D-13.
+- **D-27:** **Add a narrow permission allow rule.** `.claude/settings.json` gets `permissions.allow: ["Bash(node scripts/canon-query.mjs *)"]` for the read-only helper only, and nothing broader. The author approved this.
+- **D-28:** **Research recommendations accepted as Claude's discretion:**
+  - `outcome: revised` marks an old decision that a newer one (with `supersedes`) replaced. In-session revisions (P3a) create no decision.
+  - Un-parking creates a new decision with `sources` pointing to the parked one, and the parking note is set to `superseded` and kept.
+  - Leave the Bases `sort` key out.
+
 ### Claude's Discretion
 - D-#### numbering mechanics: the next ID comes from a scan of `decisions/`, and the decision filename format follows the existing example `D-0001-realm-ladder`.
 - The exact layout of the `STATE.md` frontmatter and body, and whether STATE gets its own schema doc. Keep it flat per the Phase 1 conventions. Research proposed a nested `gates`/`overrides` block, which has to be checked against the "flat, no nested YAML for queried data" rule.
