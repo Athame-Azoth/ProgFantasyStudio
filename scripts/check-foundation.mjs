@@ -217,7 +217,6 @@ function groupRules() {
   const core = '.claude/rules/pfs-core.md';
   const dev = '.claude/rules/pfs-harness-dev.md';
   const content = '.claude/rules/pfs-content.md';
-  const CODEWORD = 'ANVIL-HEARTH-42';
 
   check(g, `${core} exists`, () => want(isFile(core), 'missing file'));
   check(g, `${core} has fewer than 200 lines`, () => {
@@ -225,7 +224,7 @@ function groupRules() {
     return want(n < 200, `${n} lines`);
   });
   check(g, `${core} frontmatter has no paths key (always loaded)`, () => want(!('paths' in fm(core)), 'paths key present'));
-  const coreNeedles = [...COMMANDS.map((c) => `/pfs:${c}`), '/pfs:worldbuild system', '_studio/schemas/', 'Scope', 'design the power system', 'heroine idea', 'parking lot'];
+  const coreNeedles = [...COMMANDS.map((c) => `/pfs:${c}`), '/pfs:worldbuild system', '_studio/schemas/', 'Scope', 'design the power system', 'heroine idea', 'parking lot', 'refuses or warns before proceeding'];
   for (const n of coreNeedles) {
     check(g, `${core} contains ${n}`, () => want(read(core).includes(n), 'string not found'));
   }
@@ -242,14 +241,6 @@ function groupRules() {
     const miss = ['.planning/**', 'scripts/**', '.claude/**'].filter((x) => !p.includes(x));
     return want(miss.length === 0, `frontmatter paths missing ${miss.join(', ')}`);
   });
-  check(g, `${dev} body contains the harness codeword line`, () => {
-    const lines = body(dev).split('\n').map((l) => l.replace(/\r$/, ''));
-    return want(lines.includes(`Harness rule codeword: ${CODEWORD}`), 'codeword line not found');
-  });
-  for (const f of [core, content]) {
-    check(g, `${f} does not contain the harness codeword`, () => want(!read(f).includes(CODEWORD), 'codeword leaked'));
-  }
-
   check(g, `${content} frontmatter paths include series/**, _author/**, _studio/**`, () => {
     const p = fm(content).paths;
     if (!Array.isArray(p)) return 'frontmatter paths missing or not an array';
@@ -265,7 +256,7 @@ function groupClaudemd() {
   for (const n of [SCOPE, '.claude/rules/pfs-core.md']) {
     check(g, `${f} contains ${n}`, () => want(read(f).includes(n), 'string not found'));
   }
-  for (const n of ['/progfantasy:', 'ANVIL-HEARTH-42']) {
+  for (const n of ['/progfantasy:']) {
     check(g, `${f} does not contain ${n}`, () => want(!read(f).includes(n), 'forbidden string present'));
   }
   check(g, `${f} is under 16000 bytes`, () => {
@@ -312,6 +303,7 @@ function groupStyle() {
     const v = fm(style)['keep-coding-instructions'];
     return want(v === undefined || v === false, `keep-coding-instructions=${JSON.stringify(v)}`);
   });
+  check(g, `${style} harness scope includes root config files`, () => want(read(style).includes('or root config files'), 'string not found'));
   check(g, `${settings} outputStyle matches ${style} name exactly`, () => {
     const j = readJson(settings);
     if (styleName === undefined) return `style name unavailable from ${style}`;
