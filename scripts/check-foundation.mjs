@@ -2,7 +2,7 @@
 // check-foundation.mjs - structural assertions for every Phase 1 convention.
 //
 // Usage: node scripts/check-foundation.mjs [--only group1,group2,...]
-// Groups: layout, git, obsidian, rules, claudemd, style, plugin, hooks
+// Groups: layout, git, obsidian, rules, claudemd, style, plugin, hooks, canon
 //
 // Each check prints one line:
 //   PASS [group] <description>
@@ -385,6 +385,165 @@ function groupHooks() {
   }
 }
 
+/** Recursively list repo-relative POSIX paths of files under rel (skipping dot dirs except the root). */
+function walk(rel, skip = []) {
+  const out = [];
+  const visit = (r) => {
+    if (skip.some((s) => r === s || r.startsWith(s + '/'))) return;
+    for (const ent of fs.readdirSync(abs(r), { withFileTypes: true })) {
+      const child = `${r}/${ent.name}`;
+      if (ent.isDirectory()) {
+        if (ent.name === 'node_modules' || ent.name === '.git') continue;
+        visit(child);
+      } else if (ent.isFile()) out.push(child);
+    }
+  };
+  if (isDir(rel)) visit(rel);
+  return out;
+}
+
+function groupCanon() {
+  const g = 'canon';
+  const settings = '.claude/settings.json';
+  const promote = '.claude/skills/pfs/skills/promote/SKILL.md';
+  const newSeries = '.claude/skills/pfs/skills/new-series/SKILL.md';
+  const impact = '.claude/skills/pfs/skills/promote/impact.md';
+  const skeleton = '_studio/skeleton/SKELETON.md';
+  const core = '.claude/rules/pfs-core.md';
+
+  // 1. Phase 2 artifacts exist
+  for (const f of [
+    'scripts/lib/canon.mjs',
+    'scripts/canon-query.mjs',
+    'scripts/lib/session-context.mjs',
+    'scripts/session-start.mjs',
+    skeleton,
+    '_studio/schemas/parking.md',
+    '_studio/schemas/state.md',
+    'series/ACTIVE.md',
+    '.claude/skills/pfs/skills/promote/direct.md',
+    impact,
+    'scripts/test/canon.test.mjs',
+    'scripts/test/session-start.test.mjs',
+    'scripts/test/skeleton.test.mjs',
+  ]) {
+    check(g, `${f} exists`, () => want(isFile(f), 'missing file'));
+  }
+
+  // 2. SessionStart hook
+  check(g, `${settings} SessionStart startup|resume|clear|compact|fork runs session-start.mjs (exec form)`, () => {
+    const j = readJson(settings);
+    const entries = (j.hooks && j.hooks.SessionStart) || [];
+    const e = entries.find((x) => x && x.matcher === 'startup|resume|clear|compact|fork');
+    if (!e) return 'no SessionStart entry with matcher startup|resume|clear|compact|fork';
+    const wantArgs = ['${CLAUDE_PROJECT_DIR}/scripts/session-start.mjs'];
+    const h = (e.hooks || []).find((x) => x && x.command === 'node' && JSON.stringify(x.args) === JSON.stringify(wantArgs));
+    return want(!!h, `hooks=${JSON.stringify(e.hooks)}`);
+  });
+
+  // 3. permissions
+  check(g, `${settings} permissions allow only Bash(node scripts/canon-query.mjs *)`, () => {
+    const p = readJson(settings).permissions;
+    return want(JSON.stringify(p) === JSON.stringify({ allow: ['Bash(node scripts/canon-query.mjs *)'] }), `permissions=${JSON.stringify(p)}`);
+  });
+
+  // 4. ACTIVE.md pointer
+  check(g, 'series/ACTIVE.md has string active and an H1 body', () => {
+    if (typeof fm('series/ACTIVE.md').active !== 'string') return 'frontmatter active is not a string';
+    return want(/^# \S/m.test(body('series/ACTIVE.md')), 'body has no H1');
+  });
+
+  // 5. no CLAUDE.md under _studio/
+  check(g, '_studio/ contains no file named CLAUDE.md', () => {
+    const hits = walk('_studio').filter((f) => path.posix.basename(f) === 'CLAUDE.md');
+    return want(hits.length === 0, `found ${hits.join(', ')}`);
+  });
+
+  // 6. skeleton blocks
+  check(g, `${skeleton} has exactly 3 series-file blocks and a CLAUDE.md block under 60 lines`, () => {
+    const lines = read(skeleton).replace(/\r\n/g, '\n').split('\n');
+    const opens = lines.filter((l) => l.startsWith('````md series-file '));
+    if (opens.length !== 3) return `found ${opens.length} series-file blocks`;
+    const start = lines.findIndex((l) => l.trim() === '````md series-file CLAUDE.md');
+    if (start === -1) return 'no ````md series-file CLAUDE.md block';
+    let end = -1;
+    for (let i = start + 1; i < lines.length; i++) if (lines[i] === '````') { end = i; break; }
+    if (end === -1) return 'CLAUDE.md block not closed';
+    const n = end - start - 1;
+    return want(n < 60, `CLAUDE.md block has ${n} lines`);
+  });
+
+  // 7. skeleton parking base
+  check(g, `${skeleton} queries the parking folder by type`, () => {
+    const t = read(skeleton);
+    if (!t.includes('file.inFolder("series/{{slug}}/parking")')) return 'missing file.inFolder("series/{{slug}}/parking")';
+    return want(t.includes('type == "parking"'), 'missing type == "parking"');
+  });
+
+  // 8. new-series skill
+  check(g, `${newSeries} is the real skill`, () => {
+    const t = read(newSeries);
+    if (t.includes('Not built yet')) return 'still says Not built yet';
+    const missing = ['$ARGUMENTS', '_studio/skeleton/SKELETON.md', 'series/ACTIVE.md', 'logline'].filter((n) => !t.includes(n));
+    return want(missing.length === 0, `missing ${missing.join(', ')}`);
+  });
+
+  // 9. promote skill
+  check(g, `${promote} is the real skill under 150 lines`, () => {
+    const t = read(promote);
+    if (t.includes('Not built yet')) return 'still says Not built yet';
+    const missing = ['$ARGUMENTS', '--direct', '(direct.md)', '(impact.md)', 'canon-query.mjs'].filter((n) => !t.includes(n));
+    if (missing.length) return `missing ${missing.join(', ')}`;
+    const n = lineCount(t);
+    return want(n < 150, `${n} lines`);
+  });
+
+  // 10. impact pass flag
+  check(g, `${impact} sets needs_review: true with review_reason`, () => {
+    const t = read(impact);
+    const missing = ['needs_review: true', 'review_reason'].filter((n) => !t.includes(n));
+    return want(missing.length === 0, `missing ${missing.join(', ')}`);
+  });
+
+  // 11. router behavior
+  check(g, `${core} carries Phase 2 router behavior`, () => {
+    const t = read(core);
+    if (t.includes('Phase 2 adds the dedicated parking lot note')) return 'still contains the Phase 1 parking placeholder';
+    const missing = ['series/ACTIVE.md', 'Status line', 'Re-proposal check', 'Series switch', 'Session logging', 'type: parking', 'needs_review'].filter((n) => !t.includes(n));
+    return want(missing.length === 0, `missing ${missing.join(', ')}`);
+  });
+
+  // 12. CAN-07 / SC4 wording
+  check(g, '.planning/REQUIREMENTS.md CAN-07 is metadata-only', () => {
+    const line = read('.planning/REQUIREMENTS.md').split('\n').find((l) => l.includes('**CAN-07**'));
+    if (!line) return 'no **CAN-07** line';
+    return want(line.includes('metadata-only'), 'CAN-07 line lacks metadata-only');
+  });
+  check(g, '.planning/ROADMAP.md Phase 2 SC4 allows a metadata-only needs_review flag', () =>
+    want(read('.planning/ROADMAP.md').includes('metadata-only `needs_review` flag is allowed'), 'missing reworded SC4'));
+
+  // 13. decision filename pattern
+  for (const f of ['_studio/schemas/filenames.md', '_studio/schemas/decision.md']) {
+    check(g, `${f} documents <slug>-D-####-<topic>.md`, () => want(read(f).includes('<slug>-D-####-<topic>.md'), 'missing pattern'));
+  }
+
+  // 14. harness purity
+  check(g, '.claude/, _studio/, scripts/ name no real series slug', () => {
+    const allowed = ['demo', '_probe'];
+    const bad = [];
+    for (const root of ['.claude', '_studio', 'scripts']) {
+      for (const f of walk(root, ['scripts/test'])) {
+        if (!/\.(md|mjs|json)$/.test(f)) continue;
+        const t = read(f);
+        for (const m of t.matchAll(/series\/([A-Za-z0-9_-]+)\//g)) {
+          if (!allowed.includes(m[1])) bad.push(`${f}: series/${m[1]}/`);
+        }
+      }
+    }
+    return want(bad.length === 0, bad.slice(0, 5).join('; '));
+  });
+}
+
 const GROUPS = {
   layout: groupLayout,
   git: groupGit,
@@ -394,6 +553,7 @@ const GROUPS = {
   style: groupStyle,
   plugin: groupPlugin,
   hooks: groupHooks,
+  canon: groupCanon,
 };
 
 // ---------------------------------------------------------------- main
