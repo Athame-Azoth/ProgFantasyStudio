@@ -126,9 +126,15 @@ export function loadRegistry(root) {
       if (typePatterns.some((re) => re.test(key))) continue;
       errors.push(`${rel}: field ${key} is not in the registry`);
     }
+    const statuses = asArray(doc.statuses);
+    const statusEnum = fields.status?.enum;
+    for (const s of statuses) {
+      if (statusEnum && !statusEnum.includes(s)) errors.push(`${rel}: status ${s} in statuses is not in the status enum`);
+    }
     const version = Number.isInteger(doc.version) ? doc.version : 0;
     if (!Number.isInteger(doc.version)) errors.push(`${rel}: version must be an integer`);
-    types[name] = { version, required, required_full, optional, patterns: typePatterns, file: rel };
+    // statuses: optional subset of the canon ladder this type may use (CAN-06); [] = full ladder
+    types[name] = { version, required, required_full, optional, patterns: typePatterns, statuses, file: rel };
   }
 
   return { fields, patterns, types, errors };
