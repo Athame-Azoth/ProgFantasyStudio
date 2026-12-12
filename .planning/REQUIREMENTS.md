@@ -30,21 +30,21 @@
 
 ### Genre Facets & Tone (GEN)
 
-- [ ] **GEN-01**: A core progression module defines the shared vocabulary: ladder/tiers with what each tier qualitatively changes, bottlenecks, extra progression axes, attributes, abilities, resources, costs, the power ceiling, and paths a reader could pick
-- [ ] **GEN-02**: A cultivation-realms facet (realms, sub-stages, energy types, techniques, bottlenecks, tribulations, resources, sects) with recognizability anchors and a checklist
-- [ ] **GEN-03**: A levels/classes facet (stats, classes, skills, levels, item/skill grades) with recognizability anchors and a checklist
-- [ ] **GEN-04**: A system-UI interface facet (system messages/blue boxes, status screens) and an interface-none facet
-- [ ] **GEN-05**: A "Custom Cultivation" facet for bespoke, non-Chinese progression ladders in the vein of Lord of the Mysteries (pathways/sequences), Cradle, 1% Lifesteal, and He Who Fights With Monsters
-- [ ] **GEN-06**: A harem relationship facet: heroine roster conventions, bond stages, and distinctness checks
-- [ ] **GEN-07**: Setting skins: xianxia, western fantasy, sci-fi, modern, eldritch, plus a gacha roster relationship variant
-- [ ] **GEN-08**: A series declares its facets and tone in `STATE.md`. Facets combine, and `/pfs:new-series` flags incompatible facets and asks the author to declare a primary progression axis when mixing
+- [x] **GEN-01**: A core progression module defines the shared vocabulary: ladder/tiers with what each tier qualitatively changes, bottlenecks, extra progression axes, attributes, abilities, resources, costs, the power ceiling, and paths a reader could pick
+- [x] **GEN-02**: A cultivation-realms facet (realms, sub-stages, energy types, techniques, bottlenecks, tribulations, resources, sects) with recognizability anchors and a checklist
+- [x] **GEN-03**: A levels/classes facet (stats, classes, skills, levels, item/skill grades) with recognizability anchors and a checklist
+- [x] **GEN-04**: A system-UI interface facet (system messages/blue boxes, status screens) and an interface-none facet
+- [x] **GEN-05**: A "Custom Cultivation" facet for bespoke, non-Chinese progression ladders in the vein of Lord of the Mysteries (pathways/sequences), Cradle, 1% Lifesteal, and He Who Fights With Monsters
+- [x] **GEN-06**: A harem relationship facet: heroine roster conventions, bond stages, and distinctness checks
+- [x] **GEN-07**: Setting skins: xianxia, western fantasy, sci-fi, modern, eldritch, plus a gacha roster relationship variant
+- [x] **GEN-08**: A series declares its facets and tone in `STATE.md`. Facets combine, and `/pfs:new-series` flags incompatible facets and asks the author to declare a primary progression axis when mixing
 - [ ] **GEN-09**: Chuunibyou tone profile: dark, sincere, no snark. Reverend Insanity takes precedence over Eminence in Shadow when the examples conflict, and Code Geass is the reference for the hidden-mastermind mode without dramatic-irony comedy
 - [ ] **GEN-10**: Cinematic tone profile (Dungeon Crawler Carl, He Who Fights With Monsters, Primal Hunter): snarky dialogue, good vs. evil
-- [ ] **GEN-11**: The active tone profile shapes brainstorming and planning suggestions (e.g. no snark under Chuunibyou)
-- [ ] **GEN-12**: A dungeon-core progression facet (core growth ladder, territory/floors, monster roster, traps, delvers as threat and economy) with recognizability anchors and a checklist
-- [ ] **GEN-13**: A tower-climb progression facet (floors as the ladder, floor trials and rewards, climber hierarchy, the top as the declared ceiling) with recognizability anchors and a checklist
-- [ ] **GEN-14**: A crafting progression facet (craft professions, recipe and grade ladders, material economy, crafting as a reader-pickable path) with recognizability anchors and a checklist
-- [ ] **GEN-15**: A relationship-none facet, so a non-harem series fills the relationship slot explicitly
+- [x] **GEN-11**: The active tone profile shapes brainstorming and planning suggestions (e.g. no snark under Chuunibyou)
+- [x] **GEN-12**: A dungeon-core progression facet (core growth ladder, territory/floors, monster roster, traps, delvers as threat and economy) with recognizability anchors and a checklist
+- [x] **GEN-13**: A tower-climb progression facet (floors as the ladder, floor trials and rewards, climber hierarchy, the top as the declared ceiling) with recognizability anchors and a checklist
+- [x] **GEN-14**: A crafting progression facet (craft professions, recipe and grade ladders, material economy, crafting as a reader-pickable path) with recognizability anchors and a checklist
+- [x] **GEN-15**: A relationship-none facet, so a non-harem series fills the relationship slot explicitly
 
 ### World & System (WLD)
 
@@ -156,21 +156,21 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CAN-06 | Phase 2 | Complete |
 | CAN-07 | Phase 2 | Complete |
 | CAN-08 | Phase 2 | Complete |
-| GEN-01 | Phase 3 | Pending |
-| GEN-02 | Phase 3 | Pending |
-| GEN-03 | Phase 3 | Pending |
-| GEN-04 | Phase 3 | Pending |
-| GEN-05 | Phase 3 | Pending |
-| GEN-06 | Phase 3 | Pending |
-| GEN-07 | Phase 3 | Pending |
-| GEN-08 | Phase 3 | Pending |
+| GEN-01 | Phase 3 | Complete |
+| GEN-02 | Phase 3 | Complete |
+| GEN-03 | Phase 3 | Complete |
+| GEN-04 | Phase 3 | Complete |
+| GEN-05 | Phase 3 | Complete |
+| GEN-06 | Phase 3 | Complete |
+| GEN-07 | Phase 3 | Complete |
+| GEN-08 | Phase 3 | Complete |
 | GEN-09 | Phase 3 | Pending |
 | GEN-10 | Phase 3 | Pending |
-| GEN-11 | Phase 3 | Pending |
-| GEN-12 | Phase 3 | Pending |
-| GEN-13 | Phase 3 | Pending |
-| GEN-14 | Phase 3 | Pending |
-| GEN-15 | Phase 3 | Pending |
+| GEN-11 | Phase 3 | Complete |
+| GEN-12 | Phase 3 | Complete |
+| GEN-13 | Phase 3 | Complete |
+| GEN-14 | Phase 3 | Complete |
+| GEN-15 | Phase 3 | Complete |
 | WLD-01 | Phase 4 | Pending |
 | WLD-02 | Phase 4 | Pending |
 | WLD-03 | Phase 4 | Pending |

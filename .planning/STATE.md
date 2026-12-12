@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 3 context gathered
-last_updated: "2026-12-12T19:07:55.738Z"
+stopped_at: Completed 03-12-PLAN.md
+last_updated: "2026-12-12T19:10:24.332Z"
 last_activity: 2026-12-12
 progress:
   total_phases: 8
   completed_phases: 2
   total_plans: 28
-  completed_plans: 26
+  completed_plans: 27
   percent: 100
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-12-11)
 ## Current Position
 
 Phase: 03 (genre-facets-and-tone-profiles) — EXECUTING
-Plan: 12 of 13
+Plan: 13 of 13
 Status: Ready to execute
 Last activity: 2026-12-12
 
@@ -54,6 +54,7 @@ Progress: [██████████] 100%
 *Updated after each plan completion*
 | Phase 01 P01 | 3min | 3 tasks | 11 files |
 | Phase 01 P07 | multi-session | 5 tasks | 4 files |
+| Phase 03 P12 | 15min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -71,6 +72,7 @@ Recent decisions affecting current work:
 - [Phase 01]: Dot-folder paths globs in .claude/rules load (proven by codeword); no fallback needed
 - [Phase 01]: Refuse vs. warn resolved by the author: "refuse or warn" (root CLAUDE.md:15 / PROJECT.md) stands; pfs-core.md:28 aligned in quick task 261211-rnt
 - [Quick 261211-rnt]: A refusal from the foundation gate can be overridden by the author, like a warning; the override is recorded
+- [Phase 03]: Completeness tests check that facets and tones are present, never that the sets are equal, so an author can add a tone or facet file with no test edit (D-11)
 
 ### Pending Todos
 
@@ -91,6 +93,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-12-12T18:00:25.223Z
-Stopped at: Phase 3 context gathered
-Resume file: .planning/phases/03-genre-facets-and-tone-profiles/03-CONTEXT.md
+Last session: 2026-12-12T19:10:24.327Z
+Stopped at: Completed 03-12-PLAN.md
+Resume file: None
