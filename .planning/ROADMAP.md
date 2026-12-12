@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [ ] **Phase 1: Vault Foundation and Conventions** - Folder layout, git/Obsidian config, root CLAUDE.md router, canonical schemas, integer tier/time fields, lint hook, editor output style, `/pfs:` namespace
 - [ ] **Phase 2: Dialogue Protocol and Canon Pipeline** - `/pfs:new-series`, series context loading, session logs, `/pfs:promote` to decision notes, canon status ladder, impact pass, parking lot
-- [ ] **Phase 3: Genre Facets and Tone Profiles** - Core progression module, composable progression/interface/relationship/skin facets, Chuunibyou and Cinematic tones, facet composition in new-series
+- [x] **Phase 3: Genre Facets and Tone Profiles** - Core progression module, composable progression/interface/relationship/skin facets, Chuunibyou and Cinematic tones, facet composition in new-series
 - [ ] **Phase 4: World and System Workflows with Readiness Gates** - `/pfs:worldbuild` (world and system stages), calendar, world note types, G1-G3 gates in the `/pfs:status` report and `readiness.mjs`, playtest, playability reviewer, devil's advocate, naming conventions
 - [ ] **Phase 5: Characters, Snapshot Archive, and Interviews** - Statted sheets, immutable snapshots, relationships, Bases dashboard, DataviewJS as-of queries, snapshot-grounded `/pfs:interview`, templates, G4
 - [ ] **Phase 6: Protagonist Derivation and Heroine Workflow** - `/pfs:protagonist` from world fault lines, heroine capture (router) and audition (`/pfs:interview`) from concept to statted sheet, roster checks, heat/pacing settings, G5 and gate-warning behavior
@@ -164,7 +164,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 |-------|----------------|--------|-----------|
 | 1. Vault Foundation and Conventions | 0/7 | Not started | - |
 | 2. Dialogue Protocol and Canon Pipeline | 0/8 | Planned | - |
-| 3. Genre Facets and Tone Profiles | 0/13 | Planned | - |
+| 3. Genre Facets and Tone Profiles | 13/13 | Complete | 2026-12-12 |
 | 4. World and System Workflows with Readiness Gates | 0/TBD | Not started | - |
 | 5. Characters, Snapshot Archive, and Interviews | 0/TBD | Not started | - |
 | 6. Protagonist Derivation and Heroine Workflow | 0/TBD | Not started | - |

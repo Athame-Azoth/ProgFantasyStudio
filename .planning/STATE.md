@@ -27,7 +27,7 @@ See: .planning/PROJECT.md (updated 2026-12-11)
 
 Phase: 4
 Plan: Not started
-Status: Phase complete — ready for verification
+Status: Ready to discuss Phase 4
 Last activity: 2026-12-12
 
 Progress: [██████████] 100%
