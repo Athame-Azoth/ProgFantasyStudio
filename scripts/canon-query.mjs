@@ -5,6 +5,7 @@
 //   node scripts/canon-query.mjs impact     --series <slug> --note <vault-rel path> [--decision <decision basename>] [--json]
 //   node scripts/canon-query.mjs check-name --name <basename>
 //   node scripts/canon-query.mjs summary    [--series <slug>]
+//   node scripts/canon-query.mjs composition (--facets <id,id,...> [--primary <facet-id>] [--tone <tone-id>] | --series <slug>) [--json]
 // Global: --root <dir> (default: the repo root containing this script). Exit 0 on success, 2 on usage errors.
 
 import fs from 'node:fs';
@@ -15,9 +16,10 @@ import {
   SLUG_RE, readNote, nextDecisionId, parseRuling, readActive, loadSeries,
   seriesSummary, formatStatusLine, findImpact, findNameCollisions, walkMarkdown,
 } from './lib/canon.mjs';
+import { loadFacets, loadTones, parseFacetList, checkComposition, formatFindings } from './lib/facets.mjs';
 
 const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const COMMANDS = ['next-id', 'open', 'impact', 'check-name', 'summary'];
+const COMMANDS = ['next-id', 'open', 'impact', 'check-name', 'summary', 'composition'];
 
 function fail(msg) {
   process.stderr.write(`canon-query: ${msg}\n`);
@@ -34,6 +36,9 @@ try {
       decision: { type: 'string' },
       name: { type: 'string' },
       root: { type: 'string' },
+      facets: { type: 'string' },
+      primary: { type: 'string' },
+      tone: { type: 'string' },
       json: { type: 'boolean', default: false },
     },
   });
@@ -145,6 +150,26 @@ switch (cmd) {
       }
     }
     console.log(formatStatusLine(seriesSummary(loadSeries(root, slug))));
+    break;
+  }
+
+  case 'composition': {
+    const hasFacets = values.facets !== undefined;
+    const hasSeries = values.series !== undefined;
+    if (hasFacets === hasSeries) fail('composition needs exactly one of --facets <ids> or --series <slug>');
+    let input;
+    if (hasSeries) {
+      const slug = requireSeries();
+      const state = loadSeries(root, slug).state;
+      if (!state) fail(`STATE.md not found: series/${slug}/STATE.md`);
+      input = { facets: parseFacetList(state.fm.facets), tone: state.fm.tone, primaryAxis: state.fm.primary_axis };
+    } else {
+      input = { facets: parseFacetList(values.facets), tone: values.tone, primaryAxis: values.primary };
+    }
+    const result = checkComposition(input, loadFacets(root), loadTones(root));
+    const lines = formatFindings(result);
+    if (values.json) console.log(JSON.stringify({ ...result, lines }, null, 2));
+    else for (const l of lines) console.log(l);
     break;
   }
 }
