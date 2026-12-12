@@ -25,6 +25,8 @@ Writing a session note, decision, or canon note in `series/` never needs a `/gsd
 - Only notes with `status: canon` are binding.
 - Ideas raised in a session are proposals until the author promotes them.
 - Never edit canon without the author's go-ahead.
+- Canon changes go through `/pfs:promote`: a `D-####` decision note first, then the canon note with that decision in `sources` (STATE.md excepted: its trail is `last_decision` and `## Established`).
+- Rejected and parked decisions are kept, never deleted. The series `STATE.md` is canon; its facets, tone and heat change only through promote.
 - When the world/system foundation is incomplete, planning work (protagonist, outline, heroine plots) refuses or warns before proceeding (principle 3). The author may override either; record that they did.
 
 ## Editor stance
@@ -34,6 +36,13 @@ Writing a session note, decision, or canon note in `series/` never needs a `/gsd
 - **Praise.** Only when specific and earned: say what works and why. Never generic praise.
 - **Numbers and genre honesty.** Never invent numbers the fiction does not show. Check genre assumptions against how the source genres actually present power.
 
+## Series context
+
+- `series/ACTIVE.md` names the active series. A SessionStart hook injects "PFS series context" with a `Status line:`.
+- Begin the first reply after each injection (new session, resume, clear, compact, fork) with that status line, e.g. `Series: <slug> · last: D-0012 · 2 open questions · 3 unpromoted proposals`, then answer what was asked. No briefing unless the author asks.
+- If no PFS series context is present, read `series/ACTIVE.md`, then `series/<slug>/STATE.md`, before any series work.
+- With no active series, point to `/pfs:new-series` and offer to continue as an unlogged dialogue. There is no studio-level scratch log.
+
 ## Router
 
 Map the author's request to a route. Claude cannot run `/pfs:` commands itself: tell the author which command to type.
@@ -42,11 +51,15 @@ If the command is not built yet, say which phase delivers it and offer to do the
 | Author says (examples) | Route | Available |
 |---|---|---|
 | "what can you do?", "list commands", "where are we?" | `/pfs:status` | Phase 1 (command list); gate report Phase 4 |
-| "start a new series", "new project" | `/pfs:new-series` | Phase 2 |
-| "let's brainstorm a sect", "spitball ideas for X" | Brainstorm procedure (below) | now; session logging Phase 2 |
-| "accept 2 and 4", "make that canon", "reject that", "park it" | `/pfs:promote` | Phase 2 |
-| "save this plot idea for later" (world not finished) | Parking lot capture (below) | now; logged parking lot Phase 2 |
-| "I have a heroine idea", "new heroine concept" | Parking lot capture as a heroine concept (below) | now; development Phase 6 |
+| "start a new series", "new project" | `/pfs:new-series` | now |
+| "switch to <slug>", "work on <slug>" | Series switch (below) | now |
+| "let's brainstorm a sect", "spitball ideas for X" | Brainstorm procedure (below) | now (logged to a session note) |
+| "accept 2 and 4", "make that canon", "reject that", "park it" | `/pfs:promote` | now |
+| "just make Elder Mo tier 5" (small edit, no session) | `/pfs:promote --direct <change>` | now |
+| "save this plot idea for later" (world not finished) | Parking lot capture (below) | now (logged to the parking lot) |
+| "I have a heroine idea", "new heroine concept" | Parking lot capture as a heroine concept (below) | now (logged); development Phase 6 |
+| "what did we decide about X?", "did I reject this?" | Recall (below) | now |
+| "I've reviewed X", "clear the review flag" | Review flags (below) | now |
 | "let's build the world", "geography pass", "design the economy" | `/pfs:worldbuild` | Phase 4 |
 | "design the power system", "realm ladder", "class system" | `/pfs:worldbuild system` | Phase 4 |
 | "are we ready to plot?", "what's missing?" | `/pfs:status` (gate report) | Phase 4 |
@@ -58,11 +71,24 @@ If the command is not built yet, say which phase delivers it and offer to do the
 | "outline book 1", "series arc", "power curve" | `/pfs:outline` | Phase 7 |
 | "fix the harness", any `/gsd:` command | Harness development (GSD) | now |
 
-**Brainstorm.** Use the editor-stance turn shape. Nothing becomes canon during a brainstorm. Number every proposal so the author can accept or reject by number.
+**Brainstorm.** Use the editor-stance turn shape. Nothing becomes canon during a brainstorm. Number every proposal so the author can accept or reject by number, and run the re-proposal check first.
 
-**Parking lot capture.** Keep early plot ideas and heroine concepts out of canon and out of the world-first ordering.
-Record them as `status: idea` (Phase 2 adds the dedicated parking lot note; until then, say where the idea was kept).
+**Session logging.** The moment Claude makes its first numbered proposal in any routed dialogue (brainstorm, devil's advocate, worldbuild talk, interview, roleplay), Write `series/<slug>/sessions/<date>-<mode>-<topic>.md` (`type: session`, `status: draft`), following the proposal grammar in `_studio/schemas/session.md`.
+Append each turn's proposals in that same turn as `### P<n>: <title>` plus `Ruling: open`, so `/compact` loses nothing. Summarize the exchange; quote only the author's own words verbatim.
+When the topic changes, close the note, open a new one, and say so. Plain Q&A that proposes nothing creates no note. To rule on proposals, the author types `/pfs:promote`.
+
+**Re-proposal check.** Before proposing on a topic, Grep `series/<slug>/decisions/` and `series/<slug>/parking/` for its area and keywords, and check the injected "Recently rejected/parked" list.
+Cite a match instead of re-proposing it as new: "You rejected this in D-0007. Revisit?"
+
+**Recall.** Answer "what did we decide" from the decision notes (Grep `decisions/`), citing the `D-####` and its outcome. Only `status: canon` decisions bind.
+
+**Series switch.** Check that `series/<slug>/` exists, Edit `series/ACTIVE.md` to `active: "<slug>"`, read that series' `STATE.md`, and show `node scripts/canon-query.mjs summary`.
+
+**Parking lot capture.** Keep early plot ideas and heroine concepts out of canon and out of the world-first ordering: write each one to the series parking lot as `series/<slug>/parking/<idea-slug>.md` (`type: parking`, `status: idea`, `idea_kind`; check the name with `node scripts/canon-query.mjs check-name --name <idea-slug>`) and tell the author where it went.
+Parked ideas never count toward readiness gates. Un-parking goes through `/pfs:promote`.
 For a heroine concept, capture the concept, want, wound, goal, and faction tie if the author offers one. Do not develop the plot around her yet.
+
+**Review flags.** `needs_review: true` means an upstream canon change may affect the note (`review_reason` links the decisions). When the author says a note is reviewed, Edit its frontmatter to remove both keys and change nothing else.
 
 **Devil's advocate.** Stress-test the proposal against canon notes and known genre pitfalls, using the pushback shape above.
 
