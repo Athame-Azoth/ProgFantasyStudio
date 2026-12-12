@@ -5,9 +5,16 @@ import { parseDocument } from 'yaml';
 
 export const EXCLUDED_BASENAMES = new Set([
   'CLAUDE.md', 'README.md', 'STUDIO.md', 'AUTHOR.md', 'SERIES-INDEX.md',
-  // Per-series fixed files written by Phase 2+ workflows; they carry no schema type.
-  'STATE.md', 'DASHBOARD.md',
+  // Fixed pointer/index files with no schema type: series/ACTIVE.md (active series pointer),
+  // series/<slug>/DASHBOARD.md, series/<slug>/parking/PARKING.md (Bases index).
+  // STATE.md is NOT excluded: it is a typed note (`type: state`, Phase 2).
+  'DASHBOARD.md', 'ACTIVE.md', 'PARKING.md',
 ]);
+
+// Decision outcome -> required status (decision.md table; D-10).
+export const DECISION_OUTCOME_STATUS = Object.freeze({
+  accepted: 'canon', rejected: 'rejected', parked: 'idea', revised: 'superseded',
+});
 
 const SCOPE_ROOTS = new Set(['series', '_author', '_studio']);
 const UNIVERSAL = ['type', 'status', 'schema_version'];
@@ -229,6 +236,19 @@ export function lintNote(text, relPosix, registry) {
   const statusEnum = fields.status?.enum;
   if ('status' in fm && statusEnum && !statusEnum.includes(String(fm.status))) {
     out.push(`\`status: ${show(fm.status)}\` is not one of ${statusEnum.join(', ')}`);
+  }
+
+  // 10b. per-type status list (CAN-06); skipped when the status already failed the ladder check
+  if (schema && Array.isArray(schema.statuses) && schema.statuses.length > 0 && 'status' in fm
+      && (!statusEnum || statusEnum.includes(String(fm.status)))
+      && !schema.statuses.includes(String(fm.status))) {
+    out.push(`\`status: ${show(fm.status)}\` is not allowed for ${typeName} notes (allowed: ${schema.statuses.join(', ')})`);
+  }
+
+  // 10c. decision outcome/status pairing (D-10)
+  if (typeName === 'decision' && typeof fm.outcome === 'string' && DECISION_OUTCOME_STATUS[fm.outcome]
+      && 'status' in fm && String(fm.status) !== DECISION_OUTCOME_STATUS[fm.outcome]) {
+    out.push(`\`outcome: ${fm.outcome}\` requires \`status: ${DECISION_OUTCOME_STATUS[fm.outcome]}\`, but status is ${show(fm.status)}`);
   }
 
   const patternKind = (k) => {
