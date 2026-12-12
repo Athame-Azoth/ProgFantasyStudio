@@ -104,7 +104,18 @@ Plans:
   3. In playtest mode, the author can roll up a hypothetical reader's OC in the system. The read-only playability reviewer reports whether there are 4-5+ pickable paths, an apex who is not the MC, and any signs of a protagonist-only design.
   4. In devil's-advocate mode, Claude stress-tests a proposal against existing canon and known genre pitfalls.
   5. Generated names follow per-culture naming-convention notes and avoid entries on the banned-name list, which grows as real occurrences are added.
-**Plans**: TBD
+**Plans**: 9 plans
+
+Plans:
+- [ ] 04-01-PLAN.md — Types and fields: location, item, glossary, gate-checklist; covers, gate_waived; calendar/naming/fixed-file docs; types.json (Wave 1, checkpoint)
+- [ ] 04-02-PLAN.md — readiness.mjs lib + CLI (TDD), allow-list entry and permissions check (Wave 1)
+- [ ] 04-03-PLAN.md — canon-query date (calendar) and check-names (banned lists), seeded studio BANNED-NAMES.md (Wave 1)
+- [ ] 04-04-PLAN.md — Core world checklist (CW), STUDIO.md, Covers: proposal line in grammar, parser and open (Wave 2)
+- [ ] 04-06-PLAN.md — Playtest, playability review + read-only reviewer subagent, devil's advocate (Wave 2)
+- [ ] 04-05-PLAN.md — /pfs:worldbuild dispatcher, checkpoint, world stages, naming, system stages (Wave 3)
+- [ ] 04-07-PLAN.md — /pfs:status gate report; promote covers, waive, pass and override gates (Wave 3)
+- [ ] 04-08-PLAN.md — pfs-core router wiring and check-foundation world group (Wave 4)
+- [ ] 04-09-PLAN.md — Live UAT on a throwaway series, cleanup (Wave 5, checkpoint)
 
 ### Phase 5: Characters, Snapshot Archive, and Interviews
 **Goal**: Every character is a statted RPG entity with an immutable, queryable history, and the author can talk to any character as of a specific point in that history
