@@ -164,8 +164,8 @@ describe('real registry per-doc', () => {
 
 describe('real registry complete', () => {
   const ALL = ['world', 'faction', 'system', 'realm', 'technique', 'character', 'snapshot',
-    'heroine', 'decision', 'session', 'outline', 'schema'];
-  it('loads all 12 types', () => {
+    'heroine', 'decision', 'session', 'outline', 'schema', 'parking', 'state'];
+  it('loads all 14 types', () => {
     const r = loadRegistry(repoRoot);
     assert.deepEqual(Object.keys(r.types).sort(), [...ALL].sort());
   });
@@ -191,10 +191,47 @@ describe('real registry complete', () => {
   });
   it('every schema doc except _fields and filenames has one example block', () => {
     const docs = fs.readdirSync(schemaDir).filter((f) => f.endsWith('.md') && f !== '_fields.md' && f !== 'filenames.md');
-    assert.equal(docs.length, 12);
+    assert.equal(docs.length, 14);
     for (const f of docs) {
       const text = fs.readFileSync(path.join(schemaDir, f), 'utf8');
       assert.equal(countBlocks(text, 'pfs-example'), 1, f);
     }
+  });
+});
+
+describe('phase 2 registry', () => {
+  const r = loadRegistry(repoRoot);
+  it('loads 14 types with no errors', () => {
+    assert.deepEqual(r.errors, []);
+    assert.equal(Object.keys(r.types).length, 14);
+    assert.ok(r.types.parking && r.types.state);
+  });
+  it('type enum equals the loaded type set', () => {
+    assert.deepEqual([...r.fields.type.enum].sort(), Object.keys(r.types).sort());
+  });
+  it('registers the canon pipeline and state fields', () => {
+    assert.equal(r.fields.needs_review?.kind, 'bool');
+    assert.equal(r.fields.review_reason?.kind, 'links');
+    assert.deepEqual(r.fields.idea_kind?.enum, ['plot', 'heroine', 'world', 'system', 'character', 'other']);
+    assert.equal(r.fields.created?.kind, 'date');
+    assert.equal(r.fields.last_decision?.format, '^(D-\\d{4})?$');
+    for (let i = 1; i <= 6; i++) {
+      assert.deepEqual(r.fields['gate_g' + i]?.enum, ['not-started', 'in-progress', 'passed', 'overridden'], 'gate_g' + i);
+    }
+    assert.deepEqual(r.fields.phase?.enum, ['premise', 'world', 'system', 'cast', 'protagonist', 'outline', 'drafting']);
+  });
+  it('parking and state restrict their statuses', () => {
+    assert.deepEqual(r.types.parking?.statuses, ['idea', 'rejected', 'superseded']);
+    assert.deepEqual(r.types.state?.statuses, ['canon']);
+  });
+  it('state fields are all flat kinds', () => {
+    const flat = ['text', 'int', 'bool', 'date', 'list', 'links', 'link', 'aliases', 'tags'];
+    const t = r.types.state;
+    assert.ok(t, 'no state type');
+    for (const k of [...t.required, ...t.optional]) assert.ok(flat.includes(r.fields[k]?.kind), k);
+  });
+  it('has 14 schema docs besides _fields and filenames', () => {
+    const docs = fs.readdirSync(schemaDir).filter((f) => f.endsWith('.md') && f !== '_fields.md' && f !== 'filenames.md');
+    assert.equal(docs.length, 14);
   });
 });
