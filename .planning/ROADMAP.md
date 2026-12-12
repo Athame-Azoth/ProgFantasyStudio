@@ -76,7 +76,22 @@ Plans:
   2. When starting a series, the author declares facets and a tone in `STATE.md`. `/pfs:new-series` flags incompatible facet combinations and asks for a primary progression axis when the facets mix.
   3. Under the Chuunibyou profile, Claude's suggestions are dark and sincere with no snark. Where Reverend Insanity and Eminence in Shadow conflict, Reverend Insanity wins, and Code Geass is the model for the hidden-mastermind mode.
   4. Under the Cinematic profile, the same brainstorm prompt produces noticeably different suggestions: snarky dialogue, clear good vs. evil.
-**Plans**: TBD
+**Plans**: 13 plans
+
+Plans:
+- [ ] 03-01-PLAN.md — Registry: facet, facet-part and tone types, prefix table, composition rules, tone format, fixed facet names, GEN-12..15, types.json (Wave 1, checkpoint)
+- [ ] 03-02-PLAN.md — lib/facets.mjs composition check, canon-query composition, Composition: unset nudge, facets.test structure tests (Wave 1)
+- [ ] 03-03-PLAN.md — _core-progression and progression.cultivation-realms facets (Wave 2)
+- [ ] 03-04-PLAN.md — progression.custom-cultivation and progression.levels-classes facets (Wave 2)
+- [ ] 03-05-PLAN.md — progression.dungeon-core, tower-climb and crafting facets (Wave 2)
+- [ ] 03-06-PLAN.md — interface.system-ui, interface.none and relationship.none facets (Wave 2)
+- [ ] 03-07-PLAN.md — relationship.harem and relationship.gacha-roster facets (Wave 2)
+- [ ] 03-08-PLAN.md — skin.xianxia, skin.western-fantasy and skin.sci-fi (Wave 2)
+- [ ] 03-09-PLAN.md — skin.modern and skin.eldritch (Wave 2)
+- [ ] 03-10-PLAN.md — Chuunibyou and Cinematic tone profiles (Wave 2)
+- [ ] 03-11-PLAN.md — Composition step in /pfs:new-series, promote composition.md, skeleton wording (Wave 2)
+- [ ] 03-12-PLAN.md — Tone- and facet-aware pfs-core rules, status note, STUDIO.md index, completeness tests (Wave 3)
+- [ ] 03-13-PLAN.md — UAT: browsing, new-series composition dry run, side-by-side tone test, revisions (Wave 4, checkpoints)
 **Research**: Likely needed (per-facet genre conventions, realm/stat/class naming, LotM pathway/sequence structure; author checks tone profiles against their own reading)
 
 ### Phase 4: World and System Workflows with Readiness Gates
@@ -149,7 +164,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 |-------|----------------|--------|-----------|
 | 1. Vault Foundation and Conventions | 0/7 | Not started | - |
 | 2. Dialogue Protocol and Canon Pipeline | 0/8 | Planned | - |
-| 3. Genre Facets and Tone Profiles | 0/TBD | Not started | - |
+| 3. Genre Facets and Tone Profiles | 0/13 | Planned | - |
 | 4. World and System Workflows with Readiness Gates | 0/TBD | Not started | - |
 | 5. Characters, Snapshot Archive, and Interviews | 0/TBD | Not started | - |
 | 6. Protagonist Derivation and Heroine Workflow | 0/TBD | Not started | - |
