@@ -45,6 +45,7 @@ type: session
 version: 1
 required: [type, status, schema_version, series, mode, session_date]
 optional: [aliases, tags, cssclasses, character, snapshot, decisions, t_sort, story_sort]
+statuses: [draft]
 ```
 
 ```yaml pfs-example

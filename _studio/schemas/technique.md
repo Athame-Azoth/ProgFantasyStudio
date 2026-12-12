@@ -29,6 +29,7 @@ A technique note describes one technique, skill, spell, art or manual. It record
 | `path` | optional | Class or pathway it belongs to |
 | `faction` | optional | Faction that owns or teaches it |
 | `system_version` | optional | System version it was defined under |
+| `needs_review`, `review_reason` | optional | Impact-pass flag and the decisions that raised it; metadata only, cleared after the author reviews (CAN-07) |
 
 ## Ordering fields
 
@@ -45,7 +46,7 @@ A technique note describes one technique, skill, spell, art or manual. It record
 type: technique
 version: 1
 required: [type, status, schema_version, series, technique_kind]
-optional: [display_name, native_name, aliases, tags, cssclasses, sources, affects, grade, grade_tier, realm_tier, path, faction, system_version]
+optional: [display_name, native_name, aliases, tags, cssclasses, sources, affects, grade, grade_tier, realm_tier, path, faction, system_version, needs_review, review_reason]
 ```
 
 ```yaml pfs-example

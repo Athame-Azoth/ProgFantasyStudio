@@ -30,6 +30,7 @@ Each heroine is a person first. Her want, wound and goal, and her tie to a facti
 | `t_sort` | optional | In-world time of her introduction |
 | `book`, `chapter`, `story_sort` | optional | Planned introduction point |
 | `bond_stage`, `bond_stage_rank` | optional | Current bond stage and its integer rank; stages are defined by the relationship facet (Phase 3) |
+| `needs_review`, `review_reason` | optional | Impact-pass flag and the decisions that raised it; metadata only, cleared after the author reviews (CAN-07) |
 
 ## Ordering fields
 
@@ -50,7 +51,7 @@ Each heroine is a person first. Her want, wound and goal, and her tie to a facti
 type: heroine
 version: 1
 required: [type, status, schema_version, series]
-optional: [display_name, native_name, aliases, tags, cssclasses, sources, character, faction, organization, realm, realm_tier, t_sort, book, chapter, story_sort, bond_stage, bond_stage_rank]
+optional: [display_name, native_name, aliases, tags, cssclasses, sources, character, faction, organization, realm, realm_tier, t_sort, book, chapter, story_sort, bond_stage, bond_stage_rank, needs_review, review_reason]
 ```
 
 ```yaml pfs-example

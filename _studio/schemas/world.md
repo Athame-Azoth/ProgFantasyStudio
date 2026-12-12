@@ -26,6 +26,7 @@ A world note records one area of the setting: geography, history, economy, cosmo
 | `affects` | optional | Notes this one constrains |
 | `faction` | optional | Faction that controls or owns this place or topic |
 | `t_year`, `t_day`, `t_sort`, `t_label` | optional | When this holds, for historical or time-bound entries |
+| `needs_review`, `review_reason` | optional | Impact-pass flag and the decisions that raised it; metadata only, cleared after the author reviews (CAN-07) |
 
 ## Ordering fields
 
@@ -42,7 +43,7 @@ A world note records one area of the setting: geography, history, economy, cosmo
 type: world
 version: 1
 required: [type, status, schema_version, series, area]
-optional: [display_name, native_name, aliases, tags, cssclasses, sources, affects, faction, t_year, t_day, t_sort, t_label]
+optional: [display_name, native_name, aliases, tags, cssclasses, sources, affects, faction, t_year, t_day, t_sort, t_label, needs_review, review_reason]
 ```
 
 ```yaml pfs-example

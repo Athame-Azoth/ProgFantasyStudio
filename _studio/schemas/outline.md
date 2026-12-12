@@ -27,6 +27,7 @@ An outline note plans the story at one level: the whole series, one book, one ar
 | `arc` | optional | Arc name |
 | `t_year`, `t_day`, `t_sort`, `t_label` | optional | In-world time the outline starts at |
 | `characters` | optional | Characters involved |
+| `needs_review`, `review_reason` | optional | Impact-pass flag and the decisions that raised it; metadata only, cleared after the author reviews (CAN-07) |
 
 ## Ordering fields
 
@@ -44,7 +45,7 @@ An outline note plans the story at one level: the whole series, one book, one ar
 type: outline
 version: 1
 required: [type, status, schema_version, series, outline_level]
-optional: [display_name, aliases, tags, cssclasses, sources, affects, book, chapter, story_sort, arc, t_year, t_day, t_sort, t_label, characters]
+optional: [display_name, aliases, tags, cssclasses, sources, affects, book, chapter, story_sort, arc, t_year, t_day, t_sort, t_label, characters, needs_review, review_reason]
 ```
 
 ```yaml pfs-example

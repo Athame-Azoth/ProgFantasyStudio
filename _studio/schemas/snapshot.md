@@ -21,7 +21,7 @@ Each snapshot sits on three axes:
 
 ## Write rules
 
-- `baseline` and `actual` snapshots are **write-once**. A correction is a new `_rN` file whose `supersedes` links to the note it corrects.
+- `baseline` and `actual` snapshots are **write-once**. A correction is a new `_rN` file whose `supersedes` links to the note it corrects. The impact pass never flags baseline or actual snapshots (write-once); it lists them in chat only.
 - `planned` snapshots are revised only as numbered revisions (`revision: 2`, file suffix `_r2`, `supersedes` the previous one).
 - An `actual` snapshot may link the `planned` snapshot it realizes with `realizes`.
 
@@ -51,6 +51,7 @@ Each snapshot sits on three axes:
 | `revision`, `supersedes`, `realizes` | optional | Revision chain |
 | `system_version` | optional | System version |
 | `power_rating` | optional | AUTHOR-ONLY meta number; never in-world |
+| `needs_review`, `review_reason` | optional | Impact-pass flag and the decisions that raised it; metadata only, cleared after the author reviews (CAN-07) |
 | `stat_*` | pattern | Series-declared numeric stats only (D-07) |
 
 ## Ordering fields
@@ -72,7 +73,7 @@ Each snapshot sits on three axes:
 type: snapshot
 version: 1
 required: [type, status, schema_version, series, character, track, t_year, t_day, t_sort, t_label, book, chapter, story_sort, precision, realm, realm_tier]
-optional: [display_name, aliases, tags, cssclasses, sources, role, sheet_detail, species, faction, organization, progression_model, realm_stage, realm_stage_label, path, level, physique, bloodline, comprehension, affiliations, allies, rivals, enemies, mentors, family, bonds, revision, supersedes, realizes, system_version, power_rating]
+optional: [display_name, aliases, tags, cssclasses, sources, role, sheet_detail, species, faction, organization, progression_model, realm_stage, realm_stage_label, path, level, physique, bloodline, comprehension, affiliations, allies, rivals, enemies, mentors, family, bonds, revision, supersedes, realizes, system_version, power_rating, needs_review, review_reason]
 patterns: ["stat_[a-z][a-z0-9_]*"]
 ```
 

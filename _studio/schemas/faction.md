@@ -28,6 +28,7 @@ A faction note describes one organized power: a sect, clan, guild, empire, acade
 | `realm_tier` | optional | Apex tier the faction fields (its strongest members) |
 | `power_rating` | optional | AUTHOR-ONLY meta planning number; never in-world |
 | `t_year`, `t_day`, `t_sort`, `t_label` | optional | When this description holds |
+| `needs_review`, `review_reason` | optional | Impact-pass flag and the decisions that raised it; metadata only, cleared after the author reviews (CAN-07) |
 
 ## Ordering fields
 
@@ -45,7 +46,7 @@ A faction note describes one organized power: a sect, clan, guild, empire, acade
 type: faction
 version: 1
 required: [type, status, schema_version, series, faction_kind]
-optional: [display_name, native_name, aliases, tags, cssclasses, sources, affects, parent_faction, allies, rivals, enemies, realm_tier, power_rating, t_year, t_day, t_sort, t_label]
+optional: [display_name, native_name, aliases, tags, cssclasses, sources, affects, parent_faction, allies, rivals, enemies, realm_tier, power_rating, t_year, t_day, t_sort, t_label, needs_review, review_reason]
 ```
 
 ```yaml pfs-example

@@ -55,6 +55,7 @@ A character note is the **head sheet** for one member of the cast: who they are 
 | `t_year`, `t_day`, `t_label` | optional | Parts of the in-world time |
 | `system_version` | optional | System version the sheet was written against |
 | `power_rating` | optional | AUTHOR-ONLY meta number; never in-world |
+| `needs_review`, `review_reason` | optional | Impact-pass flag and the decisions that raised it; metadata only, cleared after the author reviews (CAN-07) |
 | `stat_*` | pattern | Series-declared numeric stats only (D-07) |
 
 Relationship fields (D-05) are flat lists of quoted wikilinks: `allies: ["[[Lin Wei]]", "[[Mo Chen]]"]`. The nuance of each relationship goes in the body.
@@ -81,7 +82,7 @@ type: character
 version: 1
 required: [type, status, schema_version, series, role, sheet_detail, realm, realm_tier, t_sort]
 required_full: [display_name, species, faction, progression_model]
-optional: [native_name, aliases, tags, cssclasses, sources, organization, realm_stage, realm_stage_label, path, level, physique, bloodline, comprehension, affiliations, allies, rivals, enemies, mentors, family, bonds, as_of, t_year, t_day, t_label, system_version, power_rating]
+optional: [native_name, aliases, tags, cssclasses, sources, organization, realm_stage, realm_stage_label, path, level, physique, bloodline, comprehension, affiliations, allies, rivals, enemies, mentors, family, bonds, as_of, t_year, t_day, t_label, system_version, power_rating, needs_review, review_reason]
 patterns: ["stat_[a-z][a-z0-9_]*"]
 ```
 

@@ -28,6 +28,7 @@ A realm note describes one rung of the series power ladder: a cultivation realm,
 | `system_version` | optional | System version this realm was defined under |
 | `realm_stage_count` | optional | Number of sub-stages |
 | `path` | optional | Pathway or class line, when the ladder differs per path |
+| `needs_review`, `review_reason` | optional | Impact-pass flag and the decisions that raised it; metadata only, cleared after the author reviews (CAN-07) |
 
 ## Ordering fields
 
@@ -45,7 +46,7 @@ A realm note describes one rung of the series power ladder: a cultivation realm,
 type: realm
 version: 1
 required: [type, status, schema_version, series, progression_model, realm, realm_tier]
-optional: [display_name, native_name, aliases, tags, cssclasses, sources, affects, system_version, realm_stage_count, path]
+optional: [display_name, native_name, aliases, tags, cssclasses, sources, affects, system_version, realm_stage_count, path, needs_review, review_reason]
 ```
 
 ```yaml pfs-example

@@ -56,6 +56,7 @@ type: decision
 version: 1
 required: [type, status, schema_version, series, decision_id, outcome, session_date]
 optional: [aliases, tags, cssclasses, sources, area, affects, supersedes, session]
+statuses: [canon, rejected, superseded, idea]
 ```
 
 ```yaml pfs-example

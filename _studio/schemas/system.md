@@ -25,6 +25,7 @@ A system note documents one part of the series progression system to design-doc 
 | `display_name`, `native_name`, `aliases` | optional | True names |
 | `tags`, `cssclasses` | optional | Obsidian defaults |
 | `sources`, `affects` | optional | Decisions and constrained notes |
+| `needs_review`, `review_reason` | optional | Impact-pass flag and the decisions that raised it; metadata only, cleared after the author reviews (CAN-07) |
 
 ## Ordering fields
 
@@ -41,7 +42,7 @@ A system note documents one part of the series progression system to design-doc 
 type: system
 version: 1
 required: [type, status, schema_version, series, area, progression_model, system_version]
-optional: [display_name, native_name, aliases, tags, cssclasses, sources, affects]
+optional: [display_name, native_name, aliases, tags, cssclasses, sources, affects, needs_review, review_reason]
 ```
 
 ```yaml pfs-example
@@ -53,5 +54,5 @@ area: ladder
 progression_model: cultivation-realms
 system_version: 1
 display_name: "The Nine Heavens Ladder"
-sources: ["[[D-0001-realm-ladder]]"]
+sources: ["[[demo-D-0001-realm-ladder]]"]
 ```
