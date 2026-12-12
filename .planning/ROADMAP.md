@@ -162,8 +162,8 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Vault Foundation and Conventions | 0/7 | Not started | - |
-| 2. Dialogue Protocol and Canon Pipeline | 0/8 | Planned | - |
+| 1. Vault Foundation and Conventions | 7/7 | Complete | 2026-12-11 |
+| 2. Dialogue Protocol and Canon Pipeline | 8/8 | Complete | 2026-12-12 |
 | 3. Genre Facets and Tone Profiles | 13/13 | Complete | 2026-12-12 |
 | 4. World and System Workflows with Readiness Gates | 0/TBD | Not started | - |
 | 5. Characters, Snapshot Archive, and Interviews | 0/TBD | Not started | - |
