@@ -10,6 +10,7 @@
 //   node scripts/canon-query.mjs date --series <slug> [--calendar <vault-rel path>] (--year <Y> --month <name|n> --day <d> | --t-sort <n>)   (negative years: --year=-12)
 //   node scripts/canon-query.mjs snapshot-name --series <slug> --name <Name> --year <Y> --day <D> --book <B> --chapter <C> --track <baseline|planned|actual> [--correction]
 //   node scripts/canon-query.mjs as-of --series <slug> (--year <Y> [--day <D>] | --t-sort <n>) [--track canon|planned] [--realm-tier <n>] [--character <Name>] [--json]
+//   node scripts/canon-query.mjs cast --series <slug> [--json]
 // Global: --root <dir> (default: the repo root containing this script). Exit 0 on success, 2 on usage errors
 // (snapshot-name exits 1 when a write-once baseline/actual already exists).
 
@@ -25,12 +26,13 @@ import { parseCalendar, toSort, fromSort } from './lib/calendar.mjs';
 import { parseBannedList, checkNames } from './lib/names.mjs';
 import {
   snapshotFileName, snapshotFolder, nextRevision, loadCast, resolveAsOf, formatAsOf, cutoffFor,
+  headSync, mirrorReport, loadFactions, castHints, openQuestionsDrift, formatCast,
 } from './lib/cast.mjs';
 import { EXCLUDED_BASENAMES } from './lib/frontmatter.mjs';
 import { loadFacets, loadTones, parseFacetList, checkComposition, formatFindings } from './lib/facets.mjs';
 
 const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const COMMANDS = ['next-id', 'open', 'impact', 'check-name', 'summary', 'composition', 'date', 'check-names', 'snapshot-name', 'as-of'];
+const COMMANDS = ['next-id', 'open', 'impact', 'check-name', 'summary', 'composition', 'date', 'check-names', 'snapshot-name', 'as-of', 'cast'];
 
 function fail(msg) {
   process.stderr.write(`canon-query: ${msg}\n`);
@@ -339,6 +341,24 @@ switch (cmd) {
     const rows = resolveAsOf({ characters, snapshots, cutoff, track, realmTier, character: values.character ?? null });
     if (values.json) console.log(JSON.stringify({ series: slug, cutoff, track, rows }, null, 2));
     else for (const l of formatAsOf(rows)) console.log(l);
+    break;
+  }
+
+  case 'cast': {
+    const slug = requireSeries();
+    const { characters, snapshots } = loadCast(root, slug);
+    const factions = loadFactions(root, slug);
+    let drift = null;
+    const statePath = absOf(`series/${slug}/STATE.md`);
+    if (fs.existsSync(statePath)) {
+      const { fm, body } = readNote(fs.readFileSync(statePath, 'utf8'));
+      drift = openQuestionsDrift(fm, body);
+    }
+    const sync = headSync({ characters, snapshots });
+    const mirrors = mirrorReport({ characters });
+    const hints = castHints({ characters, factions });
+    if (values.json) console.log(JSON.stringify({ series: slug, sync, mirrors, hints, drift }, null, 2));
+    else for (const l of formatCast({ sync, mirrors, hints, drift })) console.log(l);
     break;
   }
 

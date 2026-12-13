@@ -1,9 +1,10 @@
-// cast.mjs - pure cast helpers: snapshot names, revisions, cast loading and as-of resolution.
+// cast.mjs - pure cast helpers: snapshot names, revisions, cast loading, as-of resolution,
+// head-sheet sync, relationship mirrors, cast hints and STATE open_questions drift.
 // Read-only: nothing here writes files.
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { readNote, walkMarkdown } from './canon.mjs';
+import { readNote, walkMarkdown, listOpenQuestions } from './canon.mjs';
 
 export const TRACKS = ['baseline', 'planned', 'actual'];
 
@@ -209,4 +210,82 @@ export function headSync({ characters, snapshots }) {
     }
   }
   return findings;
+}
+
+// Relationship fields that should be mirrored on the other character (D-25). `mentors` has no mirror
+// (a mentee link lives in the mentor's ## Relationships body) and `affiliations` point to factions.
+export const MIRROR_FIELDS = { allies: 'allies', rivals: 'rivals', enemies: 'enemies', family: 'family', bonds: 'bonds' };
+
+const asList = (v) => (v === null || v === undefined ? [] : Array.isArray(v) ? v : [v]);
+const isCanonChar = (c) => c.fm.type === 'character' && c.fm.status === 'canon';
+
+/** One-sided relationship links between canon characters: [{ from, to, field }]. Information, never an error. */
+export function mirrorReport({ characters }) {
+  const canon = characters.filter(isCanonChar);
+  const byName = new Map(canon.map((c) => [c.name, c]));
+  const out = [];
+  for (const a of canon) {
+    for (const [f, back] of Object.entries(MIRROR_FIELDS)) {
+      for (const entry of asList(a.fm[f])) {
+        const to = linkTarget(entry);
+        const b = to === null ? null : byName.get(to);
+        if (!b || b === a) continue;
+        if (!asList(b.fm[back]).some((x) => linkTarget(x) === a.name)) out.push({ from: a.name, to: b.name, field: f });
+      }
+    }
+  }
+  return out;
+}
+
+/** Canon faction notes under series/<slug>, skipping sessions, decisions and parking. */
+export function loadFactions(root, slug) {
+  const out = [];
+  for (const rel of walkMarkdown(root, `series/${slug}`)) {
+    if (['/sessions/', '/decisions/', '/parking/'].some((d) => rel.includes(d))) continue;
+    const { fm } = readNote(fs.readFileSync(path.join(root, ...rel.split('/')), 'utf8'));
+    if (fm.type === 'faction' && fm.status === 'canon') out.push({ rel, name: stripMd(rel.split('/').pop()), fm });
+  }
+  return out;
+}
+
+/** Cast count hints over canon characters (D-17). */
+export function castHints({ characters, factions }) {
+  const canon = characters.filter(isCanonChar);
+  const full = canon.filter((c) => c.fm.sheet_detail === 'full');
+  const tied = new Set();
+  for (const c of canon) {
+    for (const v of [c.fm.faction, c.fm.organization, ...asList(c.fm.affiliations)]) {
+      const t = linkTarget(v);
+      if (t !== null) tied.add(t);
+    }
+  }
+  return {
+    full: full.length,
+    line: canon.filter((c) => c.fm.sheet_detail === 'line').length,
+    nonMcFull: full.filter((c) => c.fm.role !== 'mc').length,
+    factionsWithCast: factions.filter((f) => tied.has(f.name)).length,
+    factionsTotal: factions.length,
+  };
+}
+
+/** { field, body } when STATE open_questions differs from the unchecked items under ## Open questions; else null. */
+export function openQuestionsDrift(stateFm, stateBody) {
+  const field = stateFm?.open_questions;
+  if (!Number.isInteger(field)) return null;
+  const body = listOpenQuestions(stateBody ?? '').length;
+  return field === body ? null : { field, body };
+}
+
+/** Text lines for `canon-query cast`. */
+export function formatCast({ sync, mirrors, hints, drift }) {
+  const lines = [];
+  for (const f of sync) {
+    if (f.kind === 'SYNC') lines.push(`SYNC ${f.character}: ${f.detail}`);
+    else if (f.kind === 'BASELINE') lines.push(`BASELINE ${f.character}: full sheet has no canon baseline`);
+  }
+  for (const m of mirrors) lines.push(`MIRROR ${m.from} -> ${m.to} (${m.field}) has no ${m.to} -> ${m.from} (info)`);
+  if (!lines.length) lines.push('OK head sheets in sync');
+  lines.push(`COUNT full=${hints.full} line=${hints.line} non-mc-full=${hints.nonMcFull} factions-with-cast=${hints.factionsWithCast}/${hints.factionsTotal}`);
+  if (drift) lines.push(`DRIFT STATE open_questions=${drift.field} but ## Open questions has ${drift.body}`);
+  return lines;
 }
