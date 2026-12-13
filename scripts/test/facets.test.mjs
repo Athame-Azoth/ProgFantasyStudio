@@ -459,6 +459,33 @@ describe('phase 3 completeness', () => {
     }
   });
 
+  it('studio checklist prefixes are disjoint from facet prefixes', () => {
+    const facetPrefixes = new Map();
+    const facetIds = new Map();
+    for (const id of completeFacetDirs(repoRoot)) {
+      facetPrefixes.set(readNote(read(path.join(facetsDir, id, 'MODULE.md'))).fm.checklist_prefix, id);
+      for (const line of readNote(read(path.join(facetsDir, id, 'checklist.md'))).body.split('\n')) {
+        const m = CHECKLIST_LINE_RE.exec(line);
+        if (m) facetIds.set(m[1], id);
+      }
+    }
+    const studioDir = path.join(repoRoot, '_studio', 'checklists');
+    const names = fs.readdirSync(studioDir).filter((n) => n.endsWith('.md'));
+    assert.ok(names.length >= 2);
+    for (const name of names) {
+      const { fm, body } = readNote(read(path.join(studioDir, name)));
+      const prefix = fm.checklist_prefix;
+      assert.ok(prefix, `${name}: no checklist_prefix`);
+      assert.ok(!facetPrefixes.has(prefix), `${name}: prefix ${prefix} also used by facet ${facetPrefixes.get(prefix)}`);
+      for (const line of body.split('\n')) {
+        const m = CHECKLIST_LINE_RE.exec(line);
+        if (!m) continue;
+        assert.ok(m[1].startsWith(`${prefix}-`), `${name}: ${m[1]} does not start with ${prefix}-`);
+        assert.ok(!facetIds.has(m[1]), `${name}: ${m[1]} also in facet ${facetIds.get(m[1])}`);
+      }
+    }
+  });
+
   it('D-18: levels-classes + system-ui + harem + gacha-roster + modern, cinematic: no warnings', () => {
     const { findings, impliedPrimary } = run(['progression.levels-classes', 'interface.system-ui', 'relationship.harem', 'relationship.gacha-roster', 'skin.modern']);
     assert.deepEqual(findings, []);
