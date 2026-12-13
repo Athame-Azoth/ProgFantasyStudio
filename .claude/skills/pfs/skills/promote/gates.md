@@ -11,6 +11,7 @@ Readiness is computed by `node scripts/readiness.mjs` (read-only); only `status:
 - An unknown or malformed ID is shown to the author to fix or drop. It is never written.
 - Show the IDs in the step-6 confirmation line, for example `series/<slug>/world/Geography.md, change, adds the river trade routes (D-0014), covers CW-04, SX-03`.
 - Gate bump: if any newly covered ID belongs to a gate whose STATE value is `not-started`, add `gate_g<n>: in-progress` to the STATE bookkeeping line of the same confirmation. No separate decision is needed; the covering decision is the trail.
+- Outline coverage (G6): OL-01..OL-03 go on the canon series outline note, OL-04..OL-07 on the canon Book 1 outline note. Later books carry no OL IDs (D-15). Planned snapshots never cover an item. A re-outline that reopens the conflict mix or the continuity check names in its decision the OL IDs it removes, and adds them back only after the new check.
 
 ## Waive an item (D-10)
 
@@ -32,7 +33,7 @@ Readiness is computed by `node scripts/readiness.mjs` (read-only); only `status:
   - Decision topic `pass-gate-g<n>`, `area: gates`, `affects: ["[[series/<slug>/STATE|STATE]]"]`.
   - STATE: `gate_g<n>: passed`, the `## Established` line, `last_decision`.
 - If below 100%: list the MISSING IDs with their text and offer three choices:
-  - fill the gap (point to `/pfs:worldbuild <stage>` or `/pfs:worldbuild system <stage>`; `node scripts/readiness.mjs --series <slug> --stages` names the next stage; for G5, `/pfs:protagonist` and the heroine audition path),
+  - fill the gap (point to `/pfs:worldbuild <stage>` or `/pfs:worldbuild system <stage>`; `node scripts/readiness.mjs --series <slug> --stages` names the next stage; for G5, `/pfs:protagonist` and the heroine audition path; for G6, `/pfs:outline`),
   - waive items (above),
   - override the gate (below).
 
