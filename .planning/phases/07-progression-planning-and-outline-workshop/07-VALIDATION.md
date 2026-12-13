@@ -41,18 +41,18 @@ Baseline before the phase: 480 tests pass, `check-foundation` 234 passed, 0 fail
 
 | Task ID | Requirement | Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|-------------|----------|-----------|-------------------|-------------|--------|
-| 07-01-T1, T2 | PLN-02 | Outline schema with `covers` lints clean; `plans` in skeleton | unit | `node --test scripts/test/schemas.test.mjs scripts/test/skeleton.test.mjs` | extend | ⬜ pending |
-| 07-02-T2 | PLN-01 | Grid block parses; ceiling, reset and over-grid flags | unit | `node --test scripts/test/pacing.test.mjs` | ❌ W0 | ⬜ pending |
-| 07-02-T1, T2 | PLN-03 | Planned snapshot revision, moved, retired chain, duplicate point, sort order | unit | `node --test scripts/test/pacing.test.mjs scripts/test/cast.test.mjs` | partial | ⬜ pending |
-| 07-02-T2 | PLN-04 | All-power and empty conflict lists flag; mixed does not | unit | `node --test scripts/test/pacing.test.mjs` | ❌ W0 | ⬜ pending |
-| 07-02-T3 | TLS-03 | Facts and flags on inline fixtures; exit codes; writes nothing | unit, CLI | `node --test scripts/test/pacing.test.mjs` | ❌ W0 | ⬜ pending |
-| 07-02-T2, T3 | PLN-03 | `--draft` milestones flag over-grid, skip, stall and duplicate points before any write; moved and dropped handled | unit, CLI | `node --test scripts/test/pacing.test.mjs` | ❌ W0 | ⬜ pending |
-| 07-01-T1 | PLN-03 | `pfs-milestones` block documented in the outline schema | unit | `node --test scripts/test/schemas.test.mjs` | extend | ⬜ pending |
-| 07-05-T1, 07-04-T1 | PLN-01 | Book outlines and the auditor check tiers against `exit_tier` and the ceiling (D-07) | structural | `node scripts/check-foundation.mjs --only outline` (after 07-06-T2) | ❌ W0 | ⬜ pending |
-| 07-04-T2, 07-05-T1 | PLN-03 | Re-outline marking, dropped-arc retirement, snapshot write order, audit cutoff fallback | structural | `node scripts/check-foundation.mjs --only canon,cast,hero,plugin` | yes | ⬜ pending |
-| 07-03-T1 | PLN-06 | `core-outline.md` has OL-01..OL-07; G6 in the default report | unit, CLI | `node --test scripts/test/readiness.test.mjs` | extend | ⬜ pending |
-| 07-04-T1, 07-06-T2 | PLN-05 | Auditor tools are a subset of Read, Grep, Glob | structural | `node scripts/check-foundation.mjs --only outline` | ❌ W0 | ⬜ pending |
-| 07-05-T2, 07-06-T2 | PLN-02 | Skill links procedures and `gates.md` | structural | `node scripts/check-foundation.mjs --only outline` | ❌ W0 | ⬜ pending |
+| 07-01-T1, T2 | PLN-02 | Outline schema with `covers` lints clean; `plans` in skeleton | unit | `node --test scripts/test/schemas.test.mjs scripts/test/skeleton.test.mjs` | extend | ✅ green |
+| 07-02-T2 | PLN-01 | Grid block parses; ceiling, reset and over-grid flags | unit | `node --test scripts/test/pacing.test.mjs` | ❌ W0 | ✅ green |
+| 07-02-T1, T2 | PLN-03 | Planned snapshot revision, moved, retired chain, duplicate point, sort order | unit | `node --test scripts/test/pacing.test.mjs scripts/test/cast.test.mjs` | partial | ✅ green |
+| 07-02-T2 | PLN-04 | All-power and empty conflict lists flag; mixed does not | unit | `node --test scripts/test/pacing.test.mjs` | ❌ W0 | ✅ green |
+| 07-02-T3 | TLS-03 | Facts and flags on inline fixtures; exit codes; writes nothing | unit, CLI | `node --test scripts/test/pacing.test.mjs` | ❌ W0 | ✅ green |
+| 07-02-T2, T3 | PLN-03 | `--draft` milestones flag over-grid, skip, stall and duplicate points before any write; moved and dropped handled | unit, CLI | `node --test scripts/test/pacing.test.mjs` | ❌ W0 | ✅ green |
+| 07-01-T1 | PLN-03 | `pfs-milestones` block documented in the outline schema | unit | `node --test scripts/test/schemas.test.mjs` | extend | ✅ green |
+| 07-05-T1, 07-04-T1 | PLN-01 | Book outlines and the auditor check tiers against `exit_tier` and the ceiling (D-07) | structural | `node scripts/check-foundation.mjs --only outline` (after 07-06-T2) | ❌ W0 | ✅ green |
+| 07-04-T2, 07-05-T1 | PLN-03 | Re-outline marking, dropped-arc retirement, snapshot write order, audit cutoff fallback | structural | `node scripts/check-foundation.mjs --only canon,cast,hero,plugin` | yes | ✅ green |
+| 07-03-T1 | PLN-06 | `core-outline.md` has OL-01..OL-07; G6 in the default report | unit, CLI | `node --test scripts/test/readiness.test.mjs` | extend | ✅ green |
+| 07-04-T1, 07-06-T2 | PLN-05 | Auditor tools are a subset of Read, Grep, Glob | structural | `node scripts/check-foundation.mjs --only outline` | ❌ W0 | ✅ green |
+| 07-05-T2, 07-06-T2 | PLN-02 | Skill links procedures and `gates.md` | structural | `node scripts/check-foundation.mjs --only outline` | ❌ W0 | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -60,9 +60,9 @@ Baseline before the phase: 480 tests pass, `check-foundation` 234 passed, 0 fail
 
 ## Wave 0 Requirements
 
-- [ ] `scripts/test/pacing.test.mjs` (temp-vault helper as in `readiness.test.mjs`, inline fixtures)
-- [ ] `outline` group in `scripts/check-foundation.mjs`
-- [ ] Update existing checks that will break: default gate list in `readiness.test.mjs`, `G1-G5` strings in `check-foundation.mjs`, folder and dashboard-view counts in `skeleton.test.mjs`
+- [x] `scripts/test/pacing.test.mjs` (temp-vault helper as in `readiness.test.mjs`, inline fixtures)
+- [x] `outline` group in `scripts/check-foundation.mjs`
+- [x] Update existing checks that will break: default gate list in `readiness.test.mjs`, `G1-G5` strings in `check-foundation.mjs`, folder and dashboard-view counts in `skeleton.test.mjs`
 
 ---
 
