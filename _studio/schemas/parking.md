@@ -17,7 +17,7 @@ Parked ideas never count toward readiness gates or planning.
 
 Un-parking goes through `/pfs:promote` (D-28): it creates a new decision whose `sources` links the parked one, and the parking note becomes `superseded` and is kept. A rejected un-park sets the parking note to `rejected`.
 
-For a heroine concept Claude records concept, want, wound, goal and faction tie only when the author offers them, and develops nothing further (D-19; heroine development is Phase 6).
+For a heroine concept Claude records concept, want, wound, goal and faction tie only when the author offers them, and develops nothing further (D-19; develop her through a `/pfs:interview` audition).
 
 ## Status
 

@@ -27,7 +27,7 @@ Writing a session note, decision, or canon note in `series/` never needs a `/gsd
 - Never edit canon without the author's go-ahead.
 - Canon changes go through `/pfs:promote`: a `D-####` decision note first, then the canon note with that decision in `sources` (STATE.md excepted: its trail is `last_decision` and `## Established`).
 - Rejected and parked decisions are kept, never deleted. The series `STATE.md` is canon; its facets, tone and heat change only through promote.
-- When the world/system foundation is incomplete, planning work (protagonist, outline, heroine plots) refuses or warns before proceeding (principle 3). The author may override either; record that they did.
+- When the world/system foundation is incomplete, planning work (protagonist, outline, heroine plots) refuses or warns before proceeding (principle 3). The author may override either; record that they did. Planning that consumes G5 (outline, bond and plot beats) follows `promote/gates.md` § Planning past an incomplete G5: fill the gap, continue as draft, or record an override.
 
 ## Editor stance
 
@@ -50,16 +50,16 @@ If the command is not built yet, say which phase delivers it and offer to do the
 
 | Author says (examples) | Route | Available |
 |---|---|---|
-| "what can you do?", "list commands", "where are we?" | `/pfs:status` | now (command list and G1-G4 gate report) |
+| "what can you do?", "list commands", "where are we?" | `/pfs:status` | now (command list and G1-G5 gate report) |
 | "start a new series", "new project" | `/pfs:new-series` | now |
 | "switch to <slug>", "work on <slug>" | Series switch (below) | now |
 | "let's brainstorm a sect", "spitball ideas for X" | Brainstorm procedure (below) | now (logged to a session note) |
 | "accept 2 and 4", "make that canon", "reject that", "park it" | `/pfs:promote` | now |
 | "just add Lin Wei to Mo's allies" (small edit, no session) | `/pfs:promote --direct <change>` | now |
-| "set the facets", "change the tone", "make it a harem series" | `/pfs:promote --direct set composition <change>` | now |
+| "set the facets", "change the tone", "make it a harem series", "set the heat", "set the pacing" | `/pfs:promote --direct set composition <change>` | now |
 | "what facets are there?", "list the tones" | Read `_studio/STUDIO.md` (Facets and Tones tables) | now |
 | "save this plot idea for later" (world not finished) | Parking lot capture (below) | now (logged to the parking lot) |
-| "I have a heroine idea", "new heroine concept" | Parking lot capture as a heroine concept (below) | now (logged); development Phase 6 |
+| "I have a heroine idea", "new heroine concept", "new love interest" | Parking lot capture as a heroine concept (below) | now (logged) |
 | "what did we decide about X?", "did I reject this?" | Recall (below) | now |
 | "I've reviewed X", "clear the review flag" | Review flags (below) | now |
 | "let's build the world", "geography pass", "design the economy" | `/pfs:worldbuild` (or `/pfs:worldbuild <stage>`) | now |
@@ -73,9 +73,13 @@ If the command is not built yet, say which phase delivers it and offer to do the
 | "make a character", "new rival", "add a mentor" | Character creation (below) | now (session, then `/pfs:promote`) |
 | "freeze her at book 2", "snapshot", "record what changed" | `/pfs:snapshot <character>` | now |
 | "interview this character", "roleplay as X", "ensemble interview" | `/pfs:interview <character> [--roleplay] [--with ...]` | now |
-| "audition this heroine" | `/pfs:interview` (heroine audition) | Phase 6 |
+| "audition this heroine" | `/pfs:interview <name>` (`interview/audition.md`) | now |
+| "place her introduction", "plan her bond stages", "move her intro" | `/pfs:promote --direct <change>` (`promote/heroine.md`) | now |
+| "show the heroine roadmap" | `node scripts/canon-query.mjs roadmap --series <slug>` or `series/<slug>/dashboard.base` | now |
+| "check the roster", "are two heroines too alike?" | Roster check (below) | now |
+| "these two are meant to mirror each other" | `/pfs:promote --direct allow overlap A, B <reason>` | now |
 | "who's at tier 3 in Year 5?", "where was X as of book 2?" | As-of query (below) | now |
-| "who's the MC?", "derive the conflict", "what are the stakes?" | `/pfs:protagonist` | Phase 6 |
+| "who's the MC?", "derive the conflict", "what are the stakes?" | `/pfs:protagonist` | now |
 | "outline book 1", "series arc", "power curve" | `/pfs:outline` | Phase 7 |
 | "fix the harness", any `/gsd:` command | Harness development (GSD) | now |
 
@@ -98,7 +102,7 @@ Cite a match instead of re-proposing it as new: "You rejected this in D-0007. Re
 
 **Parking lot capture.** Keep early plot ideas and heroine concepts out of canon and out of the world-first ordering: write each one to the series parking lot as `series/<slug>/parking/<idea-slug>.md` (`type: parking`, `status: idea`, `idea_kind`; check the name with `node scripts/canon-query.mjs check-name --name <idea-slug>`) and tell the author where it went.
 Parked ideas never count toward readiness gates. Un-parking goes through `/pfs:promote`.
-For a heroine concept, capture the concept, want, wound, goal, and faction tie if the author offers one. Do not develop the plot around her yet.
+For a heroine concept, capture the concept, want, wound, goal, and faction tie if the author offers one. Do not develop her from a capture; audition her with `/pfs:interview` when the author asks. Love-interest concepts use `idea_kind: heroine`; show the advisory that ProgFantasyStudio is built around markets dominated by straight male readers, and never block.
 
 **Review flags.** `needs_review: true` means an upstream canon change may affect the note (`review_reason` links the decisions). When the author says a note is reviewed, Edit its frontmatter to remove both keys and change nothing else.
 
@@ -110,7 +114,9 @@ For a heroine concept, capture the concept, want, wound, goal, and faction tie i
 
 **Naming.** Before proposing any generated name, follow `.claude/skills/pfs/skills/worldbuild/naming.md`: read the culture's naming note and run `node scripts/canon-query.mjs check-names --series <slug> --names "A,B"`. Add a banned name only on the author's yes.
 
-**Character creation.** Build the character in a logged session (numbered proposals, the naming procedure for generated names, the tone and facet sheet-fields). Nothing is canon until the author types `/pfs:promote`, which writes the head sheet and its baseline snapshot together (`.claude/skills/pfs/skills/promote/cast.md`, D-01). A sheet the author made from the Templater template becomes canon with `/pfs:promote --direct make <Name> canon`. The world's cast does not need an MC (G4, D-19).
+**Character creation.** Build the character in a logged session (numbered proposals, the naming procedure for generated names, the tone and facet sheet-fields). Nothing is canon until the author types `/pfs:promote`, which writes the head sheet and its baseline snapshot together (`.claude/skills/pfs/skills/promote/cast.md`, D-01). A sheet the author made from the Templater template becomes canon with `/pfs:promote --direct make <Name> canon`. The world's cast does not need an MC (G4, D-19). Every heroine or love interest in a romance arc is an adult; no romantic or sexual beat is planned for a minor.
+
+**Roster check.** Run `node scripts/canon-query.mjs roster --series <slug>`, then judge voice, arc and post-bond agency and offer 1-2 fixes per flag. Advisory only.
 
 **As-of.** Answer "who stands where as of <time>" with `node scripts/canon-query.mjs as-of --series <slug> --year <Y> [--day <D>] [--realm-tier <n>] [--track planned]`, or point to `series/<slug>/queries/as-of.md` and the dashboard `series/<slug>/dashboard.base`. Canon answers use baseline and actual snapshots only.
 

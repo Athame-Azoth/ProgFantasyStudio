@@ -15,7 +15,7 @@ A snapshot freezes one character's full state at one point on three axes (in-wor
 
 - Read `series/ACTIVE.md` and the series `STATE.md`. No active series: point to `/pfs:new-series` and stop.
 - Find `series/<slug>/cast/<Name>/<Name>.md` (Glob). No head sheet: refuse. Characters are created through a session and `/pfs:promote` (D-01), never here.
-- A name found only in `series/<slug>/parking/` is a heroine concept: auditions and development arrive in Phase 6.
+- A name found only in `series/<slug>/parking/` is a heroine concept: audition it with `/pfs:interview`, then `/pfs:promote`.
 - A `status: draft` head sheet must be promoted first: `/pfs:promote --direct make <Name> canon`.
 
 ## 2. Name the point (D-05)
