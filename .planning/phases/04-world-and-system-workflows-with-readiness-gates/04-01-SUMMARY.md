@@ -53,7 +53,7 @@ Added four note types (`location`, `item`, `glossary`, `gate-checklist`) and fiv
 |------|------|--------|
 | 1 | Register new fields and four new types; update schema tests (21 types, phase 4 registry, three lint cases) | d02633f |
 | 2 | covers on existing schemas, gate_waived on STATE, calendar/naming/fixed-file docs | 88752da |
-| 3 | Regenerate `.obsidian/types.json` | DEFERRED to orchestrator |
+| 3 | Regenerate `.obsidian/types.json` | Done by orchestrator in b32c3e0 (`types.json in sync`) |
 
 ## Verification
 
@@ -62,6 +62,8 @@ Added four note types (`location`, `item`, `glossary`, `gate-checklist`) and fiv
 - `node scripts/sync-types.mjs --check`: MISMATCH for the new fields (covers, gate_waived, item_kind, location_kind, parent_location). This is expected until Task 3 runs.
 
 ## Deferred: Task 3 (orchestrator)
+
+Resolved: the orchestrator ran `node scripts/sync-types.mjs` in the main checkout with Obsidian closed; `--check` reports `types.json in sync` (commit b32c3e0).
 
 Following the checkpoint override, Task 3 was skipped in the worktree. In the main checkout, with Obsidian closed, run `node scripts/sync-types.mjs`, then `node scripts/sync-types.mjs --check` (expect `types.json in sync`), then commit `.obsidian/types.json`. Do not hand-edit types.json.
 
