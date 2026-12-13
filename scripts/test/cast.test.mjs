@@ -6,7 +6,7 @@ import path from 'node:path';
 import {
   TRACKS, charSlug, snapshotFileName, parseSnapshotName, snapshotFolder, nextRevision,
   linkTarget, cutoffFor, loadCast, resolveAsOf, formatAsOf,
-  SNAPSHOT_OWNED_KEYS, headSync,
+  SNAPSHOT_OWNED_KEYS, headSync, MIRROR_FIELDS, mirrorReport, castHints, openQuestionsDrift, loadFactions, formatCast,
 } from '../lib/cast.mjs';
 
 // Temp vault built from INLINE string fixtures (never .md files in the repo).
@@ -439,5 +439,123 @@ describe('headSync', () => {
   });
   it('skips non-canon heads', () => {
     assert.deepEqual(headSync({ characters: [moHead({ status: 'draft' })], snapshots: [] }), []);
+  });
+});
+
+// ---- mirrors, hints, drift (D-25, D-17) ----
+describe('MIRROR_FIELDS', () => {
+  it('mirrors allies, rivals, enemies, family and bonds only', () => {
+    assert.deepEqual(MIRROR_FIELDS, { allies: 'allies', rivals: 'rivals', enemies: 'enemies', family: 'family', bonds: 'bonds' });
+  });
+});
+
+describe('mirrorReport', () => {
+  it('returns [] for mutual allies', () => {
+    assert.deepEqual(mirrorReport({ characters: [head('A', { allies: ['[[B]]'] }), head('B', { allies: ['[[A|Ay]]'] })] }), []);
+  });
+  it('reports a one-sided rival', () => {
+    assert.deepEqual(mirrorReport({ characters: [head('A', { rivals: ['[[B]]'] }), head('B', { rivals: [] })] }),
+      [{ from: 'A', to: 'B', field: 'rivals' }]);
+  });
+  it('ignores mentors', () => {
+    assert.deepEqual(mirrorReport({ characters: [head('A', { mentors: ['[[B]]'] }), head('B')] }), []);
+  });
+  it('ignores links to unknown characters', () => {
+    assert.deepEqual(mirrorReport({ characters: [head('A', { allies: ['[[Unknown]]'] })] }), []);
+  });
+});
+
+describe('loadFactions', () => {
+  it('loads canon factions and skips sessions, decisions and parking', () => {
+    const root = tmpVault({
+      'series/demo/world/factions/Iron Sect.md': note('type: faction\nstatus: canon', '# Iron Sect\n'),
+      'series/demo/world/factions/Draft Hall.md': note('type: faction\nstatus: draft', '# Draft Hall\n'),
+      'series/demo/sessions/s.md': note('type: faction\nstatus: canon', '# s\n'),
+      'series/demo/decisions/D-0001.md': note('type: faction\nstatus: canon', '# d\n'),
+      'series/demo/parking/p.md': note('type: faction\nstatus: canon', '# p\n'),
+    });
+    assert.deepEqual(loadFactions(root, 'demo').map((f) => f.name), ['Iron Sect']);
+  });
+});
+
+describe('castHints', () => {
+  it('counts full, line, non-mc full and factions with cast', () => {
+    const characters = [
+      head('A', { sheet_detail: 'full', role: 'mc', faction: '[[Iron Sect]]' }),
+      head('B', { sheet_detail: 'full', role: 'heroine', affiliations: ['[[Jade Hall]]'] }),
+      head('C', { sheet_detail: 'line' }),
+      head('D', { sheet_detail: 'full', status: 'draft', faction: '[[Empty Gate]]' }),
+    ];
+    const factions = ['Iron Sect', 'Jade Hall', 'Empty Gate'].map((name) => ({ rel: `${name}.md`, name, fm: {} }));
+    assert.deepEqual(castHints({ characters, factions }), { full: 2, line: 1, nonMcFull: 1, factionsWithCast: 2, factionsTotal: 3 });
+  });
+});
+
+describe('openQuestionsDrift', () => {
+  const body = '# State\n\n## Open questions\n\n- [ ] one\n- [x] done\n';
+  it('returns null when the field is not an integer', () => {
+    assert.equal(openQuestionsDrift({}, body), null);
+  });
+  it('returns null when they match', () => {
+    assert.equal(openQuestionsDrift({ open_questions: 1 }, body), null);
+  });
+  it('reports a mismatch', () => {
+    assert.deepEqual(openQuestionsDrift({ open_questions: 2 }, body), { field: 2, body: 1 });
+  });
+});
+
+describe('formatCast', () => {
+  const hints = { full: 1, line: 2, nonMcFull: 0, factionsWithCast: 1, factionsTotal: 3 };
+  it('prints OK and COUNT when clean', () => {
+    assert.deepEqual(formatCast({ sync: [], mirrors: [], hints, drift: null }),
+      ['OK head sheets in sync', 'COUNT full=1 line=2 non-mc-full=0 factions-with-cast=1/3']);
+  });
+  it('prints SYNC, BASELINE, MIRROR, COUNT and DRIFT in order', () => {
+    const lines = formatCast({
+      sync: [{ kind: 'SYNC', character: 'A', detail: 'realm_tier 3 != 4 (as_of x)' }, { kind: 'BASELINE', character: 'B', detail: 'full sheet has no canon baseline' }],
+      mirrors: [{ from: 'A', to: 'B', field: 'rivals' }],
+      hints,
+      drift: { field: 2, body: 1 },
+    });
+    assert.deepEqual(lines, [
+      'SYNC A: realm_tier 3 != 4 (as_of x)',
+      'BASELINE B: full sheet has no canon baseline',
+      'MIRROR A -> B (rivals) has no B -> A (info)',
+      'COUNT full=1 line=2 non-mc-full=0 factions-with-cast=1/3',
+      'DRIFT STATE open_questions=2 but ## Open questions has 1',
+    ]);
+  });
+});
+
+describe('canon-query cast', () => {
+  it('reports a stale as_of', () => {
+    const root = linWeiVault({
+      [`${LW}/Lin Wei.md`]: note('type: character\nstatus: canon\nsheet_detail: full\nas_of: "[[lin-wei_y0001d000_b01c000_baseline]]"\nrealm: Qi Gathering\nrealm_tier: 2\nt_sort: 1000\nt_label: Y1', '# Lin Wei\n'),
+    });
+    const r = run(root, 'cast', '--series', 'demo');
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /^SYNC Lin Wei: as_of -> /m);
+  });
+  it('reports open_questions drift', () => {
+    const root = tmpVault({
+      'series/demo/STATE.md': note('type: state\nstatus: canon\nopen_questions: 2', '# State\n\n## Open questions\n\n- [ ] only one\n'),
+    });
+    const r = run(root, 'cast', '--series', 'demo');
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /^DRIFT STATE open_questions=2 but ## Open questions has 1$/m);
+  });
+  it('prints OK and zero counts for an empty cast', () => {
+    const root = tmpVault({ 'series/demo/STATE.md': note('type: state\nstatus: canon', '# State\n'), 'series/demo/cast/.keep': '' });
+    const r = run(root, 'cast', '--series', 'demo');
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /^OK head sheets in sync$/m);
+    assert.match(r.stdout, /^COUNT full=0 line=0 non-mc-full=0 factions-with-cast=0\/0$/m);
+  });
+  it('prints JSON with --json', () => {
+    const r = run(linWeiVault(), 'cast', '--series', 'demo', '--json');
+    assert.equal(r.status, 0, r.stderr);
+    const out = JSON.parse(r.stdout);
+    assert.equal(out.series, 'demo');
+    for (const k of ['sync', 'mirrors', 'hints', 'drift']) assert.ok(k in out, k);
   });
 });
