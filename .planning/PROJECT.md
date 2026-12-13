@@ -32,15 +32,12 @@ The author can build a complete, progression-first world and system with Claude 
 - [x] Tone profiles (Chuunibyou and Cinematic) applied per series via STATE `tone`, shaping brainstorming and planning through `pfs-core.md`. Validated in Phase 3 (side-by-side tone test approved 2026-12-12).
 - [x] Worldbuilding workflow: `/pfs:worldbuild` builds the world (core fantasy, geography, history, factions, economy, calendar, naming) and the progression system (ceiling first) through staged, checkpointed dialogue to design-doc rigor, with G1-G3 readiness gates reported by `/pfs:status` and `readiness.mjs`. Validated in Phase 4: World and System Workflows with Readiness Gates (live UAT approved 2026-12-12).
 - [x] "Reader-playability" checks: playtest (build-an-OC), a read-only playability reviewer subagent, and devil's advocate. Validated in Phase 4 (live UAT approved 2026-12-12).
+- [x] Characters: statted sheets made canon through `/pfs:promote` (with Templater templates), a snapshot archive by in-world time, book/chapter and track (baseline and actual are write-once, hook-enforced), a Bases dashboard and DataviewJS as-of query, `/pfs:interview` grounded in a snapshot, and the G4 Cast gate. Validated in Phase 5: Characters, Snapshot Archive and Interviews (live UAT approved 2026-12-13).
 
 ### Active
 
 - [ ] Obsidian vault structure: one studio at the root, holding many series. Each series has its own folder for world, system, cast, plans, and drafts. (Phase 1 laid the studio layer and `series/` root; Phase 2's `/pfs:new-series` creates per-series sessions, decisions, world, system, cast and parking folders; plans and drafts folders come with later phases.)
 - [ ] A small set of slash commands/skills for structured workflows (e.g. starting a series, worldbuilding pass, character interview, snapshotting a character sheet). Everything else stays conversational.
-- [ ] Character sheets as statted RPG entities, using Templater templates
-- [ ] Character snapshot archive, versioned by in-world timeline, by book/chapter, and by planned vs. actual
-- [ ] Queries over characters, snapshots, realms/levels, and factions (e.g. "everyone at realm X in Year 3"), using Bases for dashboards and DataviewJS for timeline/as-of reports
-- [ ] Character interview / roleplay mode, grounded in the current snapshot
 - [ ] Heroine workflow: introduce heroine concepts and structure the plot around meeting and bonding with the MMC
 - [ ] Protagonist, conflict, and stakes derived from the finished world
 - [ ] Book/arc outline planning that follows from the world, cast, and progression milestones
@@ -113,4 +110,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-13 after Phase 4 (World and System Workflows with Readiness Gates) complete*
+*Last updated: 2026-12-13 after Phase 5 (Characters, Snapshot Archive and Interviews) complete*
