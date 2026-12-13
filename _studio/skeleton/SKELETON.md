@@ -11,6 +11,8 @@ schema_for: skeleton
 
 Only `/pfs:new-series` reads this doc. Claude substitutes `{{slug}}`, `{{title}}`, `{{logline}}` and `{{date}}` (the real-world ISO date, `YYYY-MM-DD`) in each body below, then Writes each file with the Write tool so the frontmatter lint checks it. The `dashboard.base` body is raw Bases YAML with no frontmatter; it is written as-is after substitution.
 
+The dashboard's `Heroine roadmap` view lists heroines in story order. Without Bases, the same view is `node scripts/canon-query.mjs roadmap --series <slug>`. An older series dashboard gets the view only if the author asks.
+
 The double braces are placeholders, not Templater syntax. Inside YAML double quotes, a `"` in the title or logline is written as `\"`.
 
 The bodies are fenced, not real files, so a placeholder CLAUDE.md never lazy-loads as instructions and the template notes never appear in Obsidian, Bases or the lint.
@@ -24,9 +26,11 @@ parking
 world
 system
 cast
+heroines
+story
 ```
 
-Each folder except `parking/` gets an empty `.gitkeep` (written with Write), because git does not track empty folders. `parking/` gets `PARKING.md`. Later phases add `heroines/`, `story/` and `plans/`.
+Each folder except `parking/` gets an empty `.gitkeep` (written with Write), because git does not track empty folders. `parking/` gets `PARKING.md`. `heroines/` holds heroine notes, `story/` holds the premise note. Later phases add `plans/`.
 
 `queries/` is not in the folder list: writing `queries/as-of.md` creates it, so it gets no `.gitkeep`. `dashboard.base` sits in the series root.
 
@@ -44,6 +48,7 @@ phase: premise
 facets: []
 tone: unset
 heat: unset
+heroine_pacing: unset
 primary_axis: unset
 gate_g1: not-started
 gate_g2: not-started
@@ -59,7 +64,7 @@ created: {{date}}
 
 ## Composition
 
-Facets, tone and primary axis: unset. Set them with /pfs:promote --direct set composition (menu in _studio/STUDIO.md); heat stays unset until Phase 6. Once set they are canon and change only through /pfs:promote.
+Facets, tone and primary axis: unset. Heat and heroine pacing: unset. Set them with /pfs:promote --direct set composition (menu in _studio/STUDIO.md). Once set they are canon and change only through /pfs:promote.
 
 ## Established
 
@@ -102,7 +107,7 @@ Series-local pointers. The always-loaded rules in `.claude/rules/pfs-core.md` st
 - `sessions/`: dialogue logs with numbered proposals (grammar in `_studio/schemas/session.md`)
 - `decisions/`: one decision note per ruling
 - `parking/`: early plot ideas and heroine concepts; index `parking/PARKING.md`
-- `world/`, `system/`, `cast/`: content notes
+- `world/`, `system/`, `cast/`, `heroines/`, `story/`: content notes
 
 ## Links
 
@@ -182,6 +187,15 @@ views:
       and:
         - 'type == "state"'
     order: [file.name, phase, gate_g1, gate_g2, gate_g3, gate_g4, gate_g5, gate_g6, open_questions, last_decision]
+  - type: table
+    name: Heroine roadmap
+    filters:
+      and:
+        - 'type == "heroine"'
+    sort:
+      - property: story_sort
+        direction: ASC
+    order: [file.name, character, status, story_sort, book, chapter, arc, bond_at_1, bond_at_2, bond_at_3, bond_at_4, bond_at_5, heroine_pacing]
 ````
 
 ````md series-file queries/as-of.md
