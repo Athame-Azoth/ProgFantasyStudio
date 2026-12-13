@@ -8,7 +8,10 @@
 //   node scripts/canon-query.mjs summary    [--series <slug>]
 //   node scripts/canon-query.mjs composition (--facets <id,id,...> [--primary <facet-id>] [--tone <tone-id>] | --series <slug>) [--json]
 //   node scripts/canon-query.mjs date --series <slug> [--calendar <vault-rel path>] (--year <Y> --month <name|n> --day <d> | --t-sort <n>)   (negative years: --year=-12)
-// Global: --root <dir> (default: the repo root containing this script). Exit 0 on success, 2 on usage errors.
+//   node scripts/canon-query.mjs snapshot-name --series <slug> --name <Name> --year <Y> --day <D> --book <B> --chapter <C> --track <baseline|planned|actual> [--correction]
+//   node scripts/canon-query.mjs as-of --series <slug> (--year <Y> [--day <D>] | --t-sort <n>) [--track canon|planned] [--realm-tier <n>] [--character <Name>] [--json]
+// Global: --root <dir> (default: the repo root containing this script). Exit 0 on success, 2 on usage errors
+// (snapshot-name exits 1 when a write-once baseline/actual already exists).
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,11 +23,14 @@ import {
 } from './lib/canon.mjs';
 import { parseCalendar, toSort, fromSort } from './lib/calendar.mjs';
 import { parseBannedList, checkNames } from './lib/names.mjs';
+import {
+  snapshotFileName, snapshotFolder, nextRevision, loadCast, resolveAsOf, formatAsOf, cutoffFor,
+} from './lib/cast.mjs';
 import { EXCLUDED_BASENAMES } from './lib/frontmatter.mjs';
 import { loadFacets, loadTones, parseFacetList, checkComposition, formatFindings } from './lib/facets.mjs';
 
 const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const COMMANDS = ['next-id', 'open', 'impact', 'check-name', 'summary', 'composition', 'date', 'check-names'];
+const COMMANDS = ['next-id', 'open', 'impact', 'check-name', 'summary', 'composition', 'date', 'check-names', 'snapshot-name', 'as-of'];
 
 function fail(msg) {
   process.stderr.write(`canon-query: ${msg}\n`);
@@ -50,6 +56,12 @@ try {
       day: { type: 'string' },
       't-sort': { type: 'string' },
       names: { type: 'string' },
+      book: { type: 'string' },
+      chapter: { type: 'string' },
+      track: { type: 'string' },
+      'realm-tier': { type: 'string' },
+      character: { type: 'string' },
+      correction: { type: 'boolean', default: false },
       json: { type: 'boolean', default: false },
     },
   });
@@ -72,6 +84,18 @@ function requireSeries() {
   try { ok = fs.statSync(absOf(`series/${slug}`)).isDirectory(); } catch { ok = false; }
   if (!ok) fail(`series folder not found: series/${slug}`);
   return slug;
+}
+
+/** Integer option via Number; exit 2 when missing (if required) or not an integer. */
+function intOpt(flag, required = true) {
+  const v = values[flag];
+  if (v === undefined) {
+    if (required) fail(`${cmd} needs --${flag}`);
+    return undefined;
+  }
+  const n = Number(v);
+  if (v.trim() === '' || !Number.isInteger(n)) fail(`--${flag} must be an integer: ${v}`);
+  return n;
 }
 
 const toList = (v) => (v === null || v === undefined ? [] : Array.isArray(v) ? v : [v]);
@@ -265,4 +289,57 @@ switch (cmd) {
     console.log(`${results.length} candidate(s): ${counts.free} free, ${counts.banned} banned, ${counts.taken} taken, ${counts.near} near`);
     break;
   }
+
+  case 'snapshot-name': {
+    const slug = requireSeries();
+    if (!values.name) fail('snapshot-name needs --name <Name>');
+    if (!values.track) fail('snapshot-name needs --track <baseline|planned|actual>');
+    const parts = { name: values.name, year: intOpt('year'), day: intOpt('day'), book: intOpt('book'), chapter: intOpt('chapter'), track: values.track };
+    let base;
+    try {
+      base = snapshotFileName({ ...parts, revision: 1 }).replace(/\.md$/, '');
+    } catch (err) {
+      fail(err.message);
+    }
+    const folder = snapshotFolder(slug, values.name);
+    let existing = [];
+    try {
+      existing = fs.readdirSync(absOf(folder)).filter((n) => n.endsWith('.md')).map((n) => n.replace(/\.md$/, ''));
+    } catch {
+      existing = [];
+    }
+    if (parts.track !== 'planned' && !existing.includes(base)) {
+      console.log(`PATH ${folder}/${base}.md`);
+      console.log('REVISION 1');
+      console.log('SUPERSEDES none');
+      break;
+    }
+    if (parts.track !== 'planned' && !values.correction) {
+      console.log(`EXISTS ${folder}/${base}.md`);
+      console.log('WRITE-ONCE baseline and actual snapshots are never rewritten; rerun with --correction for an _rN correction that supersedes it');
+      process.exit(1);
+    }
+    const next = nextRevision(existing, base);
+    console.log(`PATH ${folder}/${next.fileName}`);
+    console.log(`REVISION ${next.revision}`);
+    console.log(`SUPERSEDES ${next.supersedes ?? 'none'}`);
+    break;
+  }
+
+  case 'as-of': {
+    const slug = requireSeries();
+    const track = values.track ?? 'canon';
+    if (!['canon', 'planned'].includes(track)) fail(`as-of --track must be canon or planned: ${track}`);
+    let cutoff;
+    if (values['t-sort'] !== undefined) cutoff = intOpt('t-sort');
+    else if (values.year !== undefined) cutoff = cutoffFor({ year: intOpt('year'), day: intOpt('day', false) });
+    else fail('as-of needs --year <Y> [--day <D>] or --t-sort <n>');
+    const realmTier = intOpt('realm-tier', false) ?? null;
+    const { characters, snapshots } = loadCast(root, slug);
+    const rows = resolveAsOf({ characters, snapshots, cutoff, track, realmTier, character: values.character ?? null });
+    if (values.json) console.log(JSON.stringify({ series: slug, cutoff, track, rows }, null, 2));
+    else for (const l of formatAsOf(rows)) console.log(l);
+    break;
+  }
+
 }
