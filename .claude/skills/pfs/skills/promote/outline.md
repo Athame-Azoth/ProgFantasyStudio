@@ -34,7 +34,7 @@ D-19: ONE decision per outline, written per SKILL.md step 4.
 Take the IDs from the proposal's `Covers:` line, validated as in [gates.md](gates.md). OL-01..OL-03 go on the series outline note, OL-04..OL-07 on the Book 1 note.
 
 - OL-05 only when the conflict mix was checked and any all-power flag was fixed or accepted.
-- OL-06 only when the MC and every Book 1 heroine has a planned exit snapshot in this confirmation.
+- OL-06 only when the MC and every Book 1 heroine has a planned exit snapshot in this confirmation (on a re-outline, a live one marked `unchanged` also counts).
 - OL-07 only when no finding is still open (neither fixed nor accepted) on the series arc or Book 1.
 - Later books get no OL IDs.
 
