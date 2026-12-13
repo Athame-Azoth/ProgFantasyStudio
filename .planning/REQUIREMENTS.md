@@ -48,15 +48,15 @@
 
 ### World & System (WLD)
 
-- [ ] **WLD-01**: With `/pfs:worldbuild`, the author can build the world (core fantasy, geography, history, factions, economy, calendar) through staged dialogue, with a checkpoint after each stage
-- [ ] **WLD-02**: With the system stages of `/pfs:worldbuild` (`/pfs:worldbuild system`), the author can design the progression system to design-doc rigor (ladder, ceiling first, costs, paths, resources, rules for fights across tiers)
-- [ ] **WLD-03**: The world has an in-world calendar convention that converts dates to integer sort keys
-- [ ] **WLD-04**: Factions, locations, techniques/skills, items, and glossary terms each have their own note types and can be linked
-- [ ] **WLD-05**: Readiness gates G1 (World), G2 (System), and G3 (Reader-playability) have checklists with stable item IDs, and the `/pfs:status` report shows what's covered and what's missing
-- [ ] **WLD-06**: In playtest / build-an-OC mode, Claude helps a hypothetical reader roll up their own character in the system to test that it's fun to play
-- [ ] **WLD-07**: A read-only playability reviewer agent audits the world for reader-pickable paths (4–5+), a non-MC apex, and signs of a protagonist-only design
-- [ ] **WLD-08**: In devil's-advocate mode, Claude stress-tests a proposal against canon and the genre pitfalls
-- [ ] **WLD-09**: Naming-convention notes per culture, plus a banned-name list that grows from real occurrences, keep generated names from defaulting to generic AI names
+- [x] **WLD-01**: With `/pfs:worldbuild`, the author can build the world (core fantasy, geography, history, factions, economy, calendar) through staged dialogue, with a checkpoint after each stage
+- [x] **WLD-02**: With the system stages of `/pfs:worldbuild` (`/pfs:worldbuild system`), the author can design the progression system to design-doc rigor (ladder, ceiling first, costs, paths, resources, rules for fights across tiers)
+- [x] **WLD-03**: The world has an in-world calendar convention that converts dates to integer sort keys
+- [x] **WLD-04**: Factions, locations, techniques/skills, items, and glossary terms each have their own note types and can be linked
+- [x] **WLD-05**: Readiness gates G1 (World), G2 (System), and G3 (Reader-playability) have checklists with stable item IDs, and the `/pfs:status` report shows what's covered and what's missing
+- [x] **WLD-06**: In playtest / build-an-OC mode, Claude helps a hypothetical reader roll up their own character in the system to test that it's fun to play
+- [x] **WLD-07**: A read-only playability reviewer agent audits the world for reader-pickable paths (4–5+), a non-MC apex, and signs of a protagonist-only design
+- [x] **WLD-08**: In devil's-advocate mode, Claude stress-tests a proposal against canon and the genre pitfalls
+- [x] **WLD-09**: Naming-convention notes per culture, plus a banned-name list that grows from real occurrences, keep generated names from defaulting to generic AI names
 
 ### Characters & Snapshots (CHR)
 
@@ -96,7 +96,7 @@
 - [ ] **TLS-01**: `validate.mjs` checks schemas/types, duplicate filenames, broken links and orphans, stale `as_of` values, snapshot immutability (via git), harness purity (no content references in the harness), and that templates match the schemas
 - [ ] **TLS-02**: `snapshot-diff.mjs` shows what changed between two snapshots of a character
 - [ ] **TLS-03**: `pacing.mjs` reports breakthrough density and tier pacing from planned snapshots
-- [ ] **TLS-04**: `readiness.mjs` rolls up checklist coverage per gate for a series
+- [x] **TLS-04**: `readiness.mjs` rolls up checklist coverage per gate for a series
 
 ## v2 Requirements
 
@@ -171,15 +171,15 @@ Which phases cover which requirements. Updated during roadmap creation.
 | GEN-13 | Phase 3 | Complete |
 | GEN-14 | Phase 3 | Complete |
 | GEN-15 | Phase 3 | Complete |
-| WLD-01 | Phase 4 | Pending |
-| WLD-02 | Phase 4 | Pending |
-| WLD-03 | Phase 4 | Pending |
-| WLD-04 | Phase 4 | Pending |
-| WLD-05 | Phase 4 | Pending |
-| WLD-06 | Phase 4 | Pending |
-| WLD-07 | Phase 4 | Pending |
-| WLD-08 | Phase 4 | Pending |
-| WLD-09 | Phase 4 | Pending |
+| WLD-01 | Phase 4 | Complete |
+| WLD-02 | Phase 4 | Complete |
+| WLD-03 | Phase 4 | Complete |
+| WLD-04 | Phase 4 | Complete |
+| WLD-05 | Phase 4 | Complete |
+| WLD-06 | Phase 4 | Complete |
+| WLD-07 | Phase 4 | Complete |
+| WLD-08 | Phase 4 | Complete |
+| WLD-09 | Phase 4 | Complete |
 | CHR-01 | Phase 5 | Pending |
 | CHR-02 | Phase 5 | Pending |
 | CHR-03 | Phase 5 | Pending |
@@ -207,7 +207,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TLS-01 | Phase 8 | Pending |
 | TLS-02 | Phase 8 | Pending |
 | TLS-03 | Phase 7 | Pending |
-| TLS-04 | Phase 4 | Pending |
+| TLS-04 | Phase 4 | Complete |
 
 **Coverage:**
 - v1 requirements: 69 total

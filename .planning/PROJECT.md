@@ -30,13 +30,13 @@ The author can build a complete, progression-first world and system with Claude 
 - [x] Dialogue protocol and canon pipeline: sessions log numbered proposals that stay non-canon until `/pfs:promote` (batch rulings, decisions before canon, one confirmation, `sources` backlinks, parking lot, impact review flags); a SessionStart hook restores the active series after `/compact` and new sessions. Validated in Phase 2: Dialogue Protocol and Canon Pipeline (live UAT approved 2026-12-12, first series `apecore`).
 - [x] Genre knowledge structured so a series can combine genres: a `_core-progression` module plus 17 composable facets (progression / interface / relationship / skin) under `_studio/facets/`, with a composition check wired into `/pfs:new-series` and `/pfs:promote`. Validated in Phase 3: Genre Facets and Tone Profiles (UAT approved 2026-12-12).
 - [x] Tone profiles (Chuunibyou and Cinematic) applied per series via STATE `tone`, shaping brainstorming and planning through `pfs-core.md`. Validated in Phase 3 (side-by-side tone test approved 2026-12-12).
+- [x] Worldbuilding workflow: `/pfs:worldbuild` builds the world (core fantasy, geography, history, factions, economy, calendar, naming) and the progression system (ceiling first) through staged, checkpointed dialogue to design-doc rigor, with G1-G3 readiness gates reported by `/pfs:status` and `readiness.mjs`. Validated in Phase 4: World and System Workflows with Readiness Gates (live UAT approved 2026-12-12).
+- [x] "Reader-playability" checks: playtest (build-an-OC), a read-only playability reviewer subagent, and devil's advocate. Validated in Phase 4 (live UAT approved 2026-12-12).
 
 ### Active
 
 - [ ] Obsidian vault structure: one studio at the root, holding many series. Each series has its own folder for world, system, cast, plans, and drafts. (Phase 1 laid the studio layer and `series/` root; Phase 2's `/pfs:new-series` creates per-series sessions, decisions, world, system, cast and parking folders; plans and drafts folders come with later phases.)
 - [ ] A small set of slash commands/skills for structured workflows (e.g. starting a series, worldbuilding pass, character interview, snapshotting a character sheet). Everything else stays conversational.
-- [ ] Worldbuilding workflow: build the world and progression system through dialogue, to design-doc rigor, before any plotting
-- [ ] "Reader-playability" checks: the system offers archetypes and paths a reader could choose for themselves, not only the protagonist's
 - [ ] Character sheets as statted RPG entities, using Templater templates
 - [ ] Character snapshot archive, versioned by in-world timeline, by book/chapter, and by planned vs. actual
 - [ ] Queries over characters, snapshots, realms/levels, and factions (e.g. "everyone at realm X in Year 3"), using Bases for dashboards and DataviewJS for timeline/as-of reports
@@ -113,4 +113,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-12 after Phase 3 (Genre Facets and Tone Profiles) complete*
+*Last updated: 2026-12-13 after Phase 4 (World and System Workflows with Readiness Gates) complete*
