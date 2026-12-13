@@ -1,0 +1,271 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {
+  TRACKS, charSlug, snapshotFileName, parseSnapshotName, snapshotFolder, nextRevision,
+  linkTarget, cutoffFor, loadCast, resolveAsOf, formatAsOf,
+} from '../lib/cast.mjs';
+
+// Temp vault built from INLINE string fixtures (never .md files in the repo).
+function tmpVault(files) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pfs-cast-'));
+  for (const [rel, content] of Object.entries(files)) {
+    const p = path.join(dir, ...rel.split('/'));
+    fs.mkdirSync(path.dirname(p), { recursive: true });
+    fs.writeFileSync(p, content);
+  }
+  return dir;
+}
+
+const note = (fm, body) => '---\n' + fm + '\n---\n' + body;
+
+// In-memory fixtures for resolveAsOf.
+const head = (name, fm = {}) => ({
+  rel: `series/demo/cast/${name}/${name}.md`, name, body: `# ${name}\n`,
+  fm: { type: 'character', status: 'canon', realm: 'Mortal', realm_tier: 1, t_sort: 0, t_label: 'Y0', ...fm },
+});
+const snap = (basename, fm = {}) => ({
+  rel: `series/demo/cast/X/snapshots/${basename}.md`, basename, body: `# ${basename}\n`,
+  fm: { type: 'snapshot', status: 'canon', track: 'baseline', ...fm },
+});
+
+describe('TRACKS', () => {
+  it('lists the three tracks', () => {
+    assert.deepEqual(TRACKS, ['baseline', 'planned', 'actual']);
+  });
+});
+
+describe('charSlug', () => {
+  it('slugs names', () => {
+    assert.equal(charSlug('Elder Mo'), 'elder-mo');
+    assert.equal(charSlug("O'Neil the Third"), 'o-neil-the-third');
+    assert.equal(charSlug('Fang Yuan (young)'), 'fang-yuan-young');
+  });
+  it('throws on empty', () => {
+    assert.throws(() => charSlug(''));
+  });
+});
+
+describe('snapshotFileName', () => {
+  it('builds a planned revision name', () => {
+    assert.equal(
+      snapshotFileName({ name: 'Elder Mo', year: 3, day: 120, book: 2, chapter: 14, track: 'planned', revision: 2 }),
+      'elder-mo_y0003d120_b02c014_planned_r2.md',
+    );
+  });
+  it('builds a negative-year baseline name', () => {
+    assert.equal(
+      snapshotFileName({ name: 'Lin Wei', year: -12, day: 5, book: 1, chapter: 0, track: 'baseline' }),
+      'lin-wei_yn0012d005_b01c000_baseline.md',
+    );
+  });
+  it('omits the suffix for revision 1', () => {
+    assert.equal(
+      snapshotFileName({ name: 'Lin Wei', year: 1, day: 0, book: 1, chapter: 1, track: 'actual', revision: 1 }),
+      'lin-wei_y0001d000_b01c001_actual.md',
+    );
+  });
+  it('throws RangeError on bad parts', () => {
+    const ok = { name: 'A', year: 1, day: 1, book: 1, chapter: 1, track: 'baseline' };
+    for (const bad of [
+      { year: 1.5 }, { year: 10000 }, { year: -10000 }, { day: -1 }, { day: 1000 }, { book: 100 },
+      { book: -1 }, { chapter: 1000 }, { chapter: 'x' }, { track: 'bogus' }, { revision: 0 }, { revision: 1.5 },
+    ]) {
+      assert.throws(() => snapshotFileName({ ...ok, ...bad }), RangeError, JSON.stringify(bad));
+    }
+  });
+});
+
+describe('parseSnapshotName', () => {
+  it('round-trips both examples', () => {
+    const a = { name: 'Elder Mo', year: 3, day: 120, book: 2, chapter: 14, track: 'planned', revision: 2 };
+    assert.deepEqual(parseSnapshotName(snapshotFileName(a)),
+      { slug: 'elder-mo', year: 3, day: 120, book: 2, chapter: 14, track: 'planned', revision: 2 });
+    const b = { name: 'Lin Wei', year: -12, day: 5, book: 1, chapter: 0, track: 'baseline' };
+    assert.deepEqual(parseSnapshotName(snapshotFileName(b).replace(/\.md$/, '')),
+      { slug: 'lin-wei', year: -12, day: 5, book: 1, chapter: 0, track: 'baseline', revision: 1 });
+  });
+  it('returns null for non-snapshot names', () => {
+    assert.equal(parseSnapshotName('notes.md'), null);
+  });
+});
+
+describe('snapshotFolder', () => {
+  it('builds the folder path', () => {
+    assert.equal(snapshotFolder('demo', 'Elder Mo'), 'series/demo/cast/Elder Mo/snapshots');
+  });
+});
+
+describe('nextRevision', () => {
+  it('starts at 1 with no matches', () => {
+    assert.deepEqual(nextRevision(['y_planned.md'], 'x_planned'), { revision: 1, fileName: 'x_planned.md', supersedes: null });
+  });
+  it('supersedes the bare base at revision 2', () => {
+    assert.deepEqual(nextRevision(['x_planned.md'], 'x_planned'), { revision: 2, fileName: 'x_planned_r2.md', supersedes: 'x_planned' });
+  });
+  it('takes the max revision for this base only', () => {
+    assert.deepEqual(nextRevision(['x_planned', 'x_planned_r2', 'y_planned_r5'], 'x_planned'),
+      { revision: 3, fileName: 'x_planned_r3.md', supersedes: 'x_planned_r2' });
+  });
+});
+
+describe('linkTarget', () => {
+  it('normalizes links', () => {
+    assert.equal(linkTarget(null), null);
+    assert.equal(linkTarget(undefined), null);
+    assert.equal(linkTarget(''), null);
+    assert.equal(linkTarget('[[Elder Mo]]'), 'Elder Mo');
+    assert.equal(linkTarget('[[series/demo/cast/Elder Mo/Elder Mo|Mo]]'), 'Elder Mo');
+    assert.equal(linkTarget('[[Elder Mo#Voice]]'), 'Elder Mo');
+    assert.equal(linkTarget('Elder Mo.md'), 'Elder Mo');
+  });
+});
+
+describe('cutoffFor', () => {
+  it('uses day 999 when day is absent', () => {
+    assert.equal(cutoffFor({ year: 3 }), 3999);
+    assert.equal(cutoffFor({ year: -12, day: 5 }), -11995);
+  });
+});
+
+describe('loadCast', () => {
+  it('loads characters and snapshots by type', () => {
+    const root = tmpVault({
+      'series/demo/cast/Lin Wei/Lin Wei.md': note('type: character\nstatus: canon\nrealm_tier: 2\nt_sort: 1000', '# Lin Wei\n'),
+      'series/demo/cast/Lin Wei/snapshots/lin-wei_y0001d000_b01c000_baseline.md':
+        note('type: snapshot\ntrack: baseline\nstatus: canon\nt_sort: 1000', '# snap\n'),
+      'series/demo/cast/Lin Wei/notes.md': note('type: lore\nstatus: draft', '# notes\n'),
+    });
+    const cast = loadCast(root, 'demo');
+    assert.deepEqual(cast.characters.map((c) => [c.rel, c.name, c.fm.realm_tier]),
+      [['series/demo/cast/Lin Wei/Lin Wei.md', 'Lin Wei', 2]]);
+    assert.deepEqual(cast.snapshots.map((s) => s.basename), ['lin-wei_y0001d000_b01c000_baseline']);
+    assert.equal(cast.snapshots[0].fm.t_sort, 1000);
+    assert.match(cast.snapshots[0].body, /# snap/);
+  });
+});
+
+describe('resolveAsOf', () => {
+  it('canon mode returns the latest canon baseline/actual at or before the cutoff', () => {
+    const characters = [head('A')];
+    const snapshots = [
+      snap('a_base', { character: '[[A]]', t_sort: 1000, realm_tier: 1, realm: 'Mortal' }),
+      snap('a_act2', { character: '[[A]]', track: 'actual', t_sort: 2000, realm_tier: 2, realm: 'Qi' }),
+      snap('a_act5', { character: '[[A]]', track: 'actual', t_sort: 5000, realm_tier: 4, realm: 'Core' }),
+    ];
+    let rows = resolveAsOf({ characters, snapshots, cutoff: 3999 });
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].snapshot, 'a_act2');
+    assert.equal(rows[0].source, 'snapshot');
+    assert.equal(rows[0].realm_tier, 2);
+    rows = resolveAsOf({ characters, snapshots, cutoff: 1500 });
+    assert.equal(rows[0].snapshot, 'a_base');
+  });
+
+  it('a baseline _r2 that supersedes the original wins although both are canon', () => {
+    const rows = resolveAsOf({
+      characters: [head('A')],
+      snapshots: [
+        snap('a_base', { character: '[[A]]', t_sort: 1000, realm_tier: 1 }),
+        snap('a_base_r2', { character: '[[A]]', t_sort: 900, realm_tier: 2, revision: 2, supersedes: '[[a_base]]' }),
+      ],
+      cutoff: 3999,
+    });
+    assert.equal(rows[0].snapshot, 'a_base_r2');
+  });
+
+  it('same t_sort: actual beats baseline, higher revision beats lower', () => {
+    let rows = resolveAsOf({
+      characters: [head('A')],
+      snapshots: [
+        snap('a_act', { character: '[[A]]', track: 'actual', t_sort: 1000, realm_tier: 2 }),
+        snap('a_base', { character: '[[A]]', t_sort: 1000, realm_tier: 1, revision: 3 }),
+      ],
+      cutoff: 3999,
+    });
+    assert.equal(rows[0].snapshot, 'a_act');
+    rows = resolveAsOf({
+      characters: [head('A')],
+      snapshots: [
+        snap('a_base_r3', { character: '[[A]]', t_sort: 1000, realm_tier: 3, revision: 3 }),
+        snap('a_base_r2', { character: '[[A]]', t_sort: 1000, realm_tier: 2, revision: 2 }),
+      ],
+      cutoff: 3999,
+    });
+    assert.equal(rows[0].snapshot, 'a_base_r3');
+  });
+
+  it('planned mode uses baseline + planned, ignores actual, drops a superseded planned', () => {
+    const characters = [head('A')];
+    const snapshots = [
+      snap('a_base', { character: '[[A]]', t_sort: 1000, realm_tier: 1 }),
+      snap('a_act', { character: '[[A]]', track: 'actual', t_sort: 3000, realm_tier: 9 }),
+      snap('a_plan', { character: '[[A]]', track: 'planned', status: 'proposed', t_sort: 2000, realm_tier: 2 }),
+      snap('a_plan_r2', { character: '[[A]]', track: 'planned', status: 'proposed', t_sort: 1500, realm_tier: 3, revision: 2, supersedes: '[[a_plan]]' }),
+    ];
+    const rows = resolveAsOf({ characters, snapshots, cutoff: 3999, track: 'planned' });
+    assert.equal(rows[0].snapshot, 'a_plan_r2');
+    assert.equal(rows[0].track, 'planned');
+    const canon = resolveAsOf({ characters, snapshots, cutoff: 3999 });
+    assert.equal(canon[0].snapshot, 'a_act');
+  });
+
+  it('ignores a rejected planned snapshot in planned mode', () => {
+    const rows = resolveAsOf({
+      characters: [head('A')],
+      snapshots: [
+        snap('a_base', { character: '[[A]]', t_sort: 1000, realm_tier: 1 }),
+        snap('a_plan', { character: '[[A]]', track: 'planned', status: 'rejected', t_sort: 2000, realm_tier: 2 }),
+      ],
+      cutoff: 3999,
+      track: 'planned',
+    });
+    assert.equal(rows[0].snapshot, 'a_base');
+  });
+
+  it('falls back to the head sheet only when its t_sort is at or before the cutoff', () => {
+    let rows = resolveAsOf({ characters: [head('C', { t_sort: 2000, realm_tier: 2, t_label: 'Y2' })], snapshots: [], cutoff: 3999 });
+    assert.deepEqual(rows, [{
+      character: 'C', source: 'head', snapshot: null, track: null, realm: 'Mortal', realm_tier: 2, t_sort: 2000, t_label: 'Y2',
+    }]);
+    rows = resolveAsOf({ characters: [head('C', { t_sort: 5000 })], snapshots: [], cutoff: 3999 });
+    assert.deepEqual(rows, []);
+  });
+
+  it('a draft head sheet is absent in canon mode and present in planned mode', () => {
+    const characters = [head('B', { status: 'draft' })];
+    assert.deepEqual(resolveAsOf({ characters, snapshots: [], cutoff: 3999 }), []);
+    assert.equal(resolveAsOf({ characters, snapshots: [], cutoff: 3999, track: 'planned' }).length, 1);
+  });
+
+  it('filters by realmTier and character', () => {
+    const characters = [head('A', { realm_tier: 3 }), head('B', { realm_tier: 3 }), head('C', { realm_tier: 4 })];
+    const byTier = resolveAsOf({ characters, snapshots: [], cutoff: 3999, realmTier: 3 });
+    assert.deepEqual(byTier.map((r) => r.character), ['A', 'B']);
+    const byName = resolveAsOf({ characters, snapshots: [], cutoff: 3999, character: 'B' });
+    assert.deepEqual(byName.map((r) => r.character), ['B']);
+  });
+
+  it('sorts tier descending then name ascending', () => {
+    const characters = [head('B', { realm_tier: 3 }), head('C', { realm_tier: 4 }), head('A', { realm_tier: 3 }), head('D', { realm_tier: null })];
+    const rows = resolveAsOf({ characters, snapshots: [], cutoff: 3999 });
+    assert.deepEqual(rows.map((r) => [r.character, r.realm_tier]), [['C', 4], ['A', 3], ['B', 3], ['D', null]]);
+  });
+});
+
+describe('formatAsOf', () => {
+  it('formats rows', () => {
+    assert.deepEqual(formatAsOf([
+      { character: 'A', source: 'snapshot', snapshot: 'a_base', track: 'baseline', realm: 'Qi', realm_tier: 2, t_sort: 1000, t_label: 'Y1' },
+      { character: 'B', source: 'head', snapshot: null, track: null, realm: 'Mortal', realm_tier: 1, t_sort: 0, t_label: 'Y0' },
+    ]), [
+      'ASOF A tier=2 realm="Qi" t=1000 Y1 <- a_base',
+      'ASOF B tier=1 realm="Mortal" t=0 Y0 <- (head sheet)',
+    ]);
+  });
+  it('prints none for no rows', () => {
+    assert.deepEqual(formatAsOf([]), ['ASOF none']);
+  });
+});
