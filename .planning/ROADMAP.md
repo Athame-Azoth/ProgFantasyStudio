@@ -180,7 +180,7 @@ Plans:
 **Plans**: 7 plans
 
 Plans:
-- [ ] 07-01-PLAN.md — Outline, snapshot, session and filename contracts; plans/ folder (Wave 1)
+- [x] 07-01-PLAN.md — Outline, snapshot, session and filename contracts; plans/ folder (Wave 1)
 - [ ] 07-02-PLAN.md — pacing.mjs with tests and the D-17 permission entry (Wave 1)
 - [ ] 07-03-PLAN.md — G6 checklist OL-01..OL-07 and readiness defaults (Wave 1)
 - [ ] 07-04-PLAN.md — Continuity auditor and outline promote path with planned snapshots (Wave 2)
