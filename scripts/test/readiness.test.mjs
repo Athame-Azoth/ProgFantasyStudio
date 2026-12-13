@@ -174,7 +174,7 @@ describe('rollup', () => {
   it('splits covered, waived and missing per gate', () => {
     const coverage = new Map([['CW-01', [{ rel: 'series/demo/world/A.md', needsReview: false }]]]);
     const r = rollup({ items: ITEMS, coverage, malformed: [], waived: ['CW-03'], stateFm: { gate_g1: 'in-progress' } });
-    assert.deepEqual(Object.keys(r.gates), ['G1', 'G2', 'G3', 'G4']);
+    assert.deepEqual(Object.keys(r.gates), ['G1', 'G2', 'G3', 'G4', 'G5']);
     const g1 = r.gates.G1;
     assert.equal(g1.label, 'World');
     assert.equal(g1.state, 'in-progress');
@@ -342,7 +342,7 @@ describe('readiness CLI', () => {
     assert.match(r.stdout, /G1 World: 1\/3 resolved .*\| gate_g1=unknown/);
   });
 
-  it('reports G4 by default from core-cast plus facet [G4] items', () => {
+  it('reports G4 and G5 by default', () => {
     const root = tmpVault({
       'series/ACTIVE.md': note('active: "demo"', '# Active\n'),
       '_studio/checklists/core-cast.md': [
@@ -353,15 +353,19 @@ describe('readiness CLI', () => {
         '- [ ] CA-02 [G4] A non-MC figure tops the ladder.',
         '',
       ].join('\n'),
+      '_studio/checklists/core-protagonist.md': '# Core protagonist checklist\n\n## Premise\n- [ ] PC-01 [G5] A premise note exists.\n',
       '_studio/facets/_core-progression/checklist.md': CORE_PROG,
-      '_studio/facets/relationship.harem/checklist.md': note('type: facet-part\nstatus: canon', '# Harem: checklist\n\n- [ ] HM-01 [G4] Each heroine has a want of her own.\n'),
-      'series/demo/STATE.md': note('type: state\nstatus: canon\nfacets: [relationship.harem]\ngate_g1: not-started\ngate_g2: not-started\ngate_g3: not-started\ngate_g4: not-started', '# State\n'),
+      '_studio/facets/relationship.harem/checklist.md': note('type: facet-part\nstatus: canon', '# Harem: checklist\n\n- [ ] HM-01 [G5] Each heroine has a want of her own.\n'),
+      'series/demo/STATE.md': note('type: state\nstatus: canon\nfacets: [relationship.harem]\ngate_g1: not-started\ngate_g2: not-started\ngate_g3: not-started\ngate_g4: not-started\ngate_g5: not-started', '# State\n'),
       'series/demo/cast/rival.md': note('type: character\nstatus: canon\ncovers: [CA-01]'),
+      'series/demo/story/demo-premise.md': note('type: premise\nstatus: canon\ncovers: [PC-01]'),
     });
     const r = run(root, '--series', 'demo');
     assert.equal(r.status, 0, r.stderr);
-    assert.ok(r.stdout.includes('G4 Cast: 1/3 resolved (1 covered, 0 waived, 2 missing) | gate_g4=not-started'), r.stdout);
+    assert.ok(r.stdout.includes('G4 Cast: 1/2 resolved (1 covered, 0 waived, 1 missing) | gate_g4=not-started'), r.stdout);
+    assert.ok(r.stdout.includes('G5 Protagonist: 1/2 resolved (1 covered, 0 waived, 1 missing) | gate_g5=not-started'), r.stdout);
     assert.match(r.stdout, /COVERED CA-01/);
+    assert.match(r.stdout, /COVERED PC-01/);
     assert.match(r.stdout, /MISSING HM-01/);
   });
 
