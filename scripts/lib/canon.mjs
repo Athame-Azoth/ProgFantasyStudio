@@ -10,7 +10,7 @@ export const DECISION_FILE_RE = /^(?:([a-z0-9][a-z0-9-]*)-)?(D-\d{4})(?:-([a-z0-
 const ID_RE = /^D-\d{4}$/;
 const TOPIC_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const DOT = ' · ';
-const FIXED_BASENAMES = new Set(['state.md', 'claude.md', 'dashboard.md', 'parking.md']);
+const FIXED_BASENAMES = new Set(['state.md', 'claude.md', 'dashboard.md', 'parking.md', 'banned-names.md']);
 const LINK = /!?\[\[([^\]|#^]+)(?:[#^][^\]|]*)?(?:\|[^\]]*)?\]\]/g;
 
 const lf = (text) => String(text).replace(/\r\n/g, '\n');
