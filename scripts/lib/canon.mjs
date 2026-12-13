@@ -68,7 +68,18 @@ function sectionLines(body, heading) {
   return out;
 }
 
-/** Proposals from the `## Proposals` section: [{ id, title, ruling }]. Missing Ruling line = 'open'. */
+/** Checklist IDs from an optional `Covers:` line, which must be the first non-empty line at or after `start`. */
+function readCovers(lines, start) {
+  for (let k = start; k < lines.length; k++) {
+    const l = lines[k].trim();
+    if (l === '') continue;
+    if (!l.startsWith('Covers:')) return [];
+    return l.slice('Covers:'.length).split(/[\s,]+/).filter((t) => /^[A-Z]{2,3}-\d{2}$/.test(t));
+  }
+  return [];
+}
+
+/** Proposals from the `## Proposals` section: [{ id, title, ruling, covers }]. Missing Ruling line = 'open'; missing Covers line = []. */
 export function parseProposals(body) {
   const lines = sectionLines(body, 'Proposals');
   if (!lines) return [];
@@ -77,13 +88,17 @@ export function parseProposals(body) {
     const m = /^### (P\d+[a-z]?):[ \t]*(.+)$/.exec(lines[i]);
     if (!m) continue;
     let ruling = 'open';
+    let covers = [];
     for (let j = i + 1; j < lines.length; j++) {
       const l = lines[j].trim();
       if (l === '') continue;
-      if (l.startsWith('Ruling:')) ruling = l.slice('Ruling:'.length).trim();
+      if (l.startsWith('Ruling:')) {
+        ruling = l.slice('Ruling:'.length).trim();
+        covers = readCovers(lines, j + 1);
+      }
       break;
     }
-    out.push({ id: m[1], title: m[2].trim(), ruling });
+    out.push({ id: m[1], title: m[2].trim(), ruling, covers });
   }
   return out;
 }

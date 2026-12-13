@@ -96,7 +96,7 @@ switch (cmd) {
     for (const s of series.sessions) {
       for (const p of s.proposals) {
         if (parseRuling(p.ruling).verdict !== 'open') continue;
-        rows.push({ index: rows.length + 1, session: s.basename, rel: s.rel, id: p.id, title: p.title });
+        rows.push({ index: rows.length + 1, session: s.basename, rel: s.rel, id: p.id, title: p.title, covers: p.covers });
         sessions.add(s.basename);
       }
     }
@@ -105,7 +105,7 @@ switch (cmd) {
     } else if (rows.length === 0) {
       console.log('0 open proposals');
     } else {
-      for (const r of rows) console.log(`[${r.index}] ${r.session} ${r.id}: ${r.title}`);
+      for (const r of rows) console.log(`[${r.index}] ${r.session} ${r.id}: ${r.title}${r.covers.length ? ` (covers ${r.covers.join(', ')})` : ''}`);
       console.log(`${rows.length} open proposal(s) in ${sessions.size} session(s)`);
     }
     break;

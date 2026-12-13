@@ -65,6 +65,11 @@ Ruling: revised -> P3a
 
 ### P3a: Sects tax mortal-born talent instead of sealing it
 Ruling: accepted -> [[demo-D-0012-sects-tax-talent]]
+
+### P4: The Sunken Reaches as the drowned southern coast
+Ruling: open
+Covers: CW-04, SX-03
+Two-sentence proposal text...
 ```
 
 - Each proposal is an H3 `### P<n>: <title>` followed directly by one `Ruling:` line. The line uses a single colon, so it is not a Dataview inline field.
@@ -72,6 +77,8 @@ Ruling: accepted -> [[demo-D-0012-sects-tax-talent]]
 - A revision appends a letter (`P3a`, `P3b`). The original keeps its text with `Ruling: revised -> P3a` (D-07).
 - Ruling values: `open`, `accepted -> [[<decision>]]`, `rejected -> [[<decision>]]`, `parked -> [[<decision>]]`, `revised -> P<n><letter>`.
 - "Unpromoted" means `Ruling: open`.
+- An optional `Covers:` line directly after the `Ruling:` line lists the readiness checklist IDs (from `node scripts/readiness.mjs`) the proposal would cover if accepted. Single colon, so it is not a Dataview inline field. `/pfs:promote` copies these IDs into the canon note's `covers` list.
+- Playtest OCs and their sheets live only in the session note body (`## Playtest OC`); they never become canon and never count toward gates (D-11).
 - `/pfs:promote` updates the Ruling line, appends each new decision to `decisions:` and fills `## Outcomes`. The note stays `status: draft` (the lint allows only draft).
 
 ```yaml pfs-schema
