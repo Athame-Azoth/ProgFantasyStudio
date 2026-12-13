@@ -380,7 +380,15 @@ function groupHooks() {
     const a = Array.isArray(h.args) ? h.args : [];
     return want(a.length >= 2 && a[a.length - 2] === '--mode' && a[a.length - 1] === 'read', `args=${JSON.stringify(h.args)}`);
   });
-  for (const f of ['scripts/lint-frontmatter.mjs', 'scripts/lib/frontmatter.mjs', 'scripts/lib/schemas.mjs']) {
+  check(g, `${settings} PreToolUse Write|Edit|MultiEdit runs guard-snapshot.mjs (exec form)`, () => {
+    const j = readJson(settings);
+    const entries = (j.hooks && j.hooks.PreToolUse) || [];
+    const wantArgs = JSON.stringify(['${CLAUDE_PROJECT_DIR}/scripts/guard-snapshot.mjs']);
+    const ok = entries.some((e) => e && e.matcher === 'Write|Edit|MultiEdit'
+      && (e.hooks || []).some((h) => h && h.command === 'node' && JSON.stringify(h.args) === wantArgs));
+    return want(ok, `hooks=${JSON.stringify(j.hooks && j.hooks.PreToolUse)}`);
+  });
+  for (const f of ['scripts/lint-frontmatter.mjs', 'scripts/lib/frontmatter.mjs', 'scripts/lib/schemas.mjs', 'scripts/guard-snapshot.mjs']) {
     check(g, `${f} exists`, () => want(isFile(f), 'missing file'));
   }
 }

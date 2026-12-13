@@ -134,3 +134,112 @@ describe('lint-frontmatter hook', () => {
     assert.ok(context(r.stdout).includes('could not run'));
   });
 });
+
+const guard = path.join(repoRoot, 'scripts', 'guard-snapshot.mjs');
+
+function snap(track, status) {
+  return [
+    '---',
+    'type: snapshot',
+    `status: ${status}`,
+    'schema_version: 1',
+    'series: demo',
+    'character: "[[Lin Wei]]"',
+    `track: ${track}`,
+    't_sort: 3000',
+    '---',
+    '# Lin Wei snapshot',
+    '',
+  ].join('\n');
+}
+
+function runGuard(projectDir, input) {
+  return spawnSync(process.execPath, [guard], {
+    input: typeof input === 'string' ? input : JSON.stringify(input),
+    env: { ...process.env, CLAUDE_PROJECT_DIR: projectDir },
+    encoding: 'utf8',
+  });
+}
+
+function denyReason(r) {
+  assert.equal(r.status, 0);
+  const j = JSON.parse(r.stdout);
+  assert.equal(j.hookSpecificOutput.hookEventName, 'PreToolUse');
+  assert.equal(j.hookSpecificOutput.permissionDecision, 'deny');
+  return j.hookSpecificOutput.permissionDecisionReason;
+}
+
+function silent(r) {
+  assert.equal(r.status, 0);
+  assert.equal(r.stdout, '');
+}
+
+describe('guard-snapshot hook', () => {
+  let tmp;
+  let bare;
+  const dir = 'series/demo/cast/Lin Wei/snapshots';
+  before(() => {
+    tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pfs-guard-'));
+    bare = fs.mkdtempSync(path.join(os.tmpdir(), 'pfs-guard-'));
+  });
+  after(() => {
+    fs.rmSync(tmp, { recursive: true, force: true });
+    fs.rmSync(bare, { recursive: true, force: true });
+  });
+
+  it('denies Write on an existing baseline snapshot', () => {
+    const p = write(tmp, `${dir}/lin-wei_y0003d000_b01c000_baseline.md`, snap('baseline', 'canon'));
+    const reason = denyReason(runGuard(tmp, { tool_name: 'Write', tool_input: { file_path: p }, cwd: tmp }));
+    assert.ok(reason.includes('write-once'), reason);
+    assert.ok(reason.includes('_rN'), reason);
+  });
+
+  it('denies Edit on an existing actual snapshot', () => {
+    const p = write(tmp, `${dir}/lin-wei_y0003d000_b01c004_actual.md`, snap('actual', 'canon'));
+    const reason = denyReason(runGuard(tmp, { tool_name: 'Edit', tool_input: { file_path: p }, cwd: tmp }));
+    assert.ok(reason.includes('actual'), reason);
+  });
+
+  it('denies MultiEdit on an existing baseline snapshot', () => {
+    const p = write(tmp, `${dir}/lin-wei_y0003d000_b01c001_baseline.md`, snap('baseline', 'canon'));
+    denyReason(runGuard(tmp, { tool_name: 'MultiEdit', tool_input: { file_path: p }, cwd: tmp }));
+  });
+
+  it('allows Write of a new _r2 correction', () => {
+    const p = path.join(tmp, ...`${dir}/lin-wei_y0003d000_b01c000_baseline_r2.md`.split('/'));
+    silent(runGuard(tmp, { tool_name: 'Write', tool_input: { file_path: p }, cwd: tmp }));
+  });
+
+  it('allows Edit on an existing planned snapshot', () => {
+    const p = write(tmp, `${dir}/lin-wei_y0004d000_b02c000_planned.md`, snap('planned', 'proposed'));
+    silent(runGuard(tmp, { tool_name: 'Edit', tool_input: { file_path: p }, cwd: tmp }));
+  });
+
+  it('allows Edit on a character head sheet', () => {
+    const p = write(tmp, 'series/demo/cast/Lin Wei/Lin Wei.md', GOOD);
+    silent(runGuard(tmp, { tool_name: 'Edit', tool_input: { file_path: p }, cwd: tmp }));
+  });
+
+  it('ignores a baseline snapshot outside series/', () => {
+    const p = write(tmp, '_studio/x.md', snap('baseline', 'canon'));
+    silent(runGuard(tmp, { tool_name: 'Write', tool_input: { file_path: p }, cwd: tmp }));
+  });
+
+  it('ignores Read on an existing baseline', () => {
+    const p = write(tmp, `${dir}/lin-wei_y0003d000_b01c002_baseline.md`, snap('baseline', 'canon'));
+    silent(runGuard(tmp, { tool_name: 'Read', tool_input: { file_path: p }, cwd: tmp }));
+  });
+
+  it('ignores a file outside the project', () => {
+    const p = write(bare, `${dir}/lin-wei_y0003d000_b01c000_baseline.md`, snap('baseline', 'canon'));
+    silent(runGuard(tmp, { tool_name: 'Write', tool_input: { file_path: p }, cwd: tmp }));
+  });
+
+  it('is silent on malformed stdin, exit 0', () => {
+    silent(runGuard(tmp, 'not json'));
+  });
+
+  it('is silent without tool_input', () => {
+    silent(runGuard(tmp, { tool_name: 'Write', cwd: tmp }));
+  });
+});
