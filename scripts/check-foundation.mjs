@@ -429,6 +429,9 @@ function groupCanon() {
     '.claude/skills/pfs/skills/promote/composition.md',
     'scripts/lib/facets.mjs',
     'scripts/test/facets.test.mjs',
+    'scripts/lib/readiness.mjs',
+    'scripts/readiness.mjs',
+    'scripts/test/readiness.test.mjs',
   ]) {
     check(g, `${f} exists`, () => want(isFile(f), 'missing file'));
   }
@@ -445,9 +448,9 @@ function groupCanon() {
   });
 
   // 3. permissions
-  check(g, `${settings} permissions allow only Bash(node scripts/canon-query.mjs *)`, () => {
+  check(g, `${settings} permissions allow only canon-query.mjs and readiness.mjs`, () => {
     const p = readJson(settings).permissions;
-    return want(JSON.stringify(p) === JSON.stringify({ allow: ['Bash(node scripts/canon-query.mjs *)'] }), `permissions=${JSON.stringify(p)}`);
+    return want(JSON.stringify(p) === JSON.stringify({ allow: ['Bash(node scripts/canon-query.mjs *)', 'Bash(node scripts/readiness.mjs *)'] }), `permissions=${JSON.stringify(p)}`);
   });
 
   // 4. ACTIVE.md pointer
