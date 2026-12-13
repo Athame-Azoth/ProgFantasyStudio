@@ -41,7 +41,7 @@ A character note is the **head sheet** for one member of the cast: who they are 
 | `t_sort` | required | In-world time the head sheet currently reflects |
 | `display_name` | required_full | True display name |
 | `species` | required_full | Species or race |
-| `faction` | required_full | Primary faction (quoted wikilink) |
+| `faction` | required_full | Primary faction (quoted wikilink); optional for `role: mc` only, for an unaffiliated MC (D-19) |
 | `progression_model` | required_full | The progression model this character follows |
 | `native_name`, `aliases` | optional | True names |
 | `tags`, `cssclasses` | optional | Obsidian defaults |
@@ -98,6 +98,7 @@ type: character
 version: 1
 required: [type, status, schema_version, series, role, sheet_detail, realm, realm_tier, t_sort]
 required_full: [display_name, species, faction, progression_model]
+exempt_full: { mc: [faction] }
 optional: [native_name, aliases, tags, cssclasses, sources, covers, organization, realm_stage, realm_stage_label, path, level, physique, bloodline, comprehension, grade, grade_tier, spirit_root, profession_rank, digestion, floor, element, corruption, bond_stage, bond_stage_rank, affiliations, allies, rivals, enemies, mentors, family, bonds, as_of, t_year, t_day, t_label, system_version, power_rating, needs_review, review_reason]
 patterns: ["stat_[a-z][a-z0-9_]*"]
 ```

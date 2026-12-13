@@ -16,7 +16,7 @@ The docs in `_studio/schemas/` define every note type in the studio. Each one is
 | Block | Where | What it holds |
 |-------|-------|---------------|
 | ```` ```yaml pfs-fields ```` | `_fields.md` only | The vault-wide field registry: every property name, its kind, and any enum, format or meta flag. Plus `patterns` for families of fields such as `stat_*`. |
-| ```` ```yaml pfs-schema ```` | One per note-type doc | `type`, `version`, `required`, `required_full` (character only), `optional`, `patterns`, `statuses`. Every key listed must be a registry field or match a registry pattern. `statuses` (optional): the subset of the canon ladder this type may use; absent = full ladder. |
+| ```` ```yaml pfs-schema ```` | One per note-type doc | `type`, `version`, `required`, `required_full` (character only), `exempt_full` (character only): per role, keys from `required_full` that are not required, `optional`, `patterns`, `statuses`. Every key listed must be a registry field or match a registry pattern. `statuses` (optional): the subset of the canon ladder this type may use; absent = full ladder. |
 | ```` ```yaml pfs-example ```` | One per note-type doc | The frontmatter of a valid example note, without the `---` fences. The lint tests check every example and expect zero findings. |
 
 Every note type requires `type`, `status` and `schema_version`.

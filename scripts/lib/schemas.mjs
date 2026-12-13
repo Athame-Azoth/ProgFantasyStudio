@@ -112,6 +112,14 @@ export function loadRegistry(root) {
     const required = asArray(doc.required);
     const required_full = asArray(doc.required_full);
     const optional = asArray(doc.optional);
+    // exempt_full: per role, keys from required_full that are not required (D-19)
+    const exempt_full = {};
+    for (const [role, keys] of Object.entries(doc.exempt_full ?? {})) {
+      exempt_full[role] = asArray(keys);
+      for (const key of exempt_full[role]) {
+        if (!required_full.includes(key)) errors.push(`${rel}: exempt_full key ${key} is not in required_full`);
+      }
+    }
     const typePatterns = [];
     for (const src of asArray(doc.patterns)) {
       const p = patterns.find((x) => x.source === src);
@@ -134,7 +142,7 @@ export function loadRegistry(root) {
     const version = Number.isInteger(doc.version) ? doc.version : 0;
     if (!Number.isInteger(doc.version)) errors.push(`${rel}: version must be an integer`);
     // statuses: optional subset of the canon ladder this type may use (CAN-06); [] = full ladder
-    types[name] = { version, required, required_full, optional, patterns: typePatterns, statuses, file: rel };
+    types[name] = { version, required, required_full, exempt_full, optional, patterns: typePatterns, statuses, file: rel };
   }
 
   return { fields, patterns, types, errors };

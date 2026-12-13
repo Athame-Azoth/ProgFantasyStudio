@@ -264,7 +264,8 @@ export function lintNote(text, relPosix, registry) {
     }
     // 12. required keys
     const required = [...schema.required];
-    if (fm.sheet_detail === 'full') required.push(...schema.required_full);
+    const exempt = schema.exempt_full?.[fm.role] ?? [];
+    if (fm.sheet_detail === 'full') required.push(...schema.required_full.filter((k) => !exempt.includes(k)));
     for (const k of required) {
       if (UNIVERSAL.includes(k) && !(k in fm)) continue; // reported in step 8
       if (!(k in fm)) out.push(`missing required key \`${k}\` for ${typeName}`);
