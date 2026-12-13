@@ -29,6 +29,15 @@ No session note is needed, and the decision trail is never skipped.
 A direct request to reject or park something is handled the same way with the matching outcome and status (rejected -> rejected, parked -> idea), and no canon note changes.
 Parked items also get a parking note (SKILL.md step 5).
 
+## Gates and waivers
+
+- `waive <ID> <reason>`: waive a checklist item as not applicable; follow [gates.md](gates.md).
+- `unwaive <ID>`: undo a waiver; follow [gates.md](gates.md).
+- `pass gate G<n>`: pass a gate at 100%; follow [gates.md](gates.md).
+- `override gate G<n> <reason>`: override a gate below 100%; follow [gates.md](gates.md).
+
+A direct change that makes a note cover checklist items adds the IDs to its `covers` list, validated as in gates.md, and shows them in the step-4 confirmation.
+
 ## Never
 
 - Edit canon before the decision note exists.
