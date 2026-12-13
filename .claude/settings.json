@@ -5,7 +5,7 @@
     "pfs@skills-dir": true
   },
   "permissions": {
-    "allow": ["Bash(node scripts/canon-query.mjs *)", "Bash(node scripts/readiness.mjs *)"]
+    "allow": ["Bash(node scripts/canon-query.mjs *)", "Bash(node scripts/readiness.mjs *)", "Bash(node scripts/pacing.mjs *)"]
   },
   "hooks": {
     "SessionStart": [

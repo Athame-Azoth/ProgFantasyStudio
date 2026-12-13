@@ -462,9 +462,9 @@ function groupCanon() {
   });
 
   // 3. permissions
-  check(g, `${settings} permissions allow only canon-query.mjs and readiness.mjs`, () => {
+  check(g, `${settings} permissions allow only canon-query.mjs, readiness.mjs and pacing.mjs`, () => {
     const p = readJson(settings).permissions;
-    return want(JSON.stringify(p) === JSON.stringify({ allow: ['Bash(node scripts/canon-query.mjs *)', 'Bash(node scripts/readiness.mjs *)'] }), `permissions=${JSON.stringify(p)}`);
+    return want(JSON.stringify(p) === JSON.stringify({ allow: ['Bash(node scripts/canon-query.mjs *)', 'Bash(node scripts/readiness.mjs *)', 'Bash(node scripts/pacing.mjs *)'] }), `permissions=${JSON.stringify(p)}`);
   });
 
   // 4. ACTIVE.md pointer
