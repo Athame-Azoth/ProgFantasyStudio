@@ -24,6 +24,14 @@ For interviews and roleplay, `snapshot` names the snapshot the conversation is g
 
 `series/<slug>/sessions/YYYY-MM-DD-<mode>-<topic>.md`, where `<topic>` is 2-5 lowercase ASCII words joined by hyphens (e.g. `2026-01-15-brainstorm-mana-economy.md`). On a same-day collision append `-2`, `-3`. Check with `node scripts/canon-query.mjs check-name --name <basename>`.
 
+## Interview and roleplay sessions
+
+- Filename: `series/<slug>/sessions/YYYY-MM-DD-interview-<char-slug>.md` or `YYYY-MM-DD-roleplay-<char-slug>.md`; on a same-day collision append `-2`.
+- Frontmatter: `mode: interview` or `mode: roleplay`, `character`, `snapshot`, `t_sort` (the snapshot's), and `characters` for an ensemble.
+- Body: a summary plus the author's words verbatim, with the character's key lines quoted as `> ` lines.
+- Every new fact the character reveals becomes a `### P<n>` proposal with `Ruling: open`, appended in the same turn.
+- Nothing in an interview or roleplay session is canon (D-10).
+
 ## Fields
 
 | Field | Required | Meaning |
@@ -36,6 +44,7 @@ For interviews and roleplay, `snapshot` names the snapshot the conversation is g
 | `session_date` | required | Real-world date of the session |
 | `aliases`, `tags`, `cssclasses` | optional | Obsidian defaults |
 | `character` | optional | Character interviewed or played |
+| `characters` | optional | Every character in an ensemble interview or roleplay (D-13); each speaks from their own snapshot |
 | `snapshot` | optional | Snapshot the session is grounded in |
 | `decisions` | optional | Decisions it produced |
 | `t_sort`, `story_sort` | optional | In-world and story position the session explored |
@@ -85,7 +94,7 @@ Two-sentence proposal text...
 type: session
 version: 1
 required: [type, status, schema_version, series, mode, session_date]
-optional: [aliases, tags, cssclasses, character, snapshot, decisions, t_sort, story_sort]
+optional: [aliases, tags, cssclasses, character, characters, snapshot, decisions, t_sort, story_sort]
 statuses: [draft]
 ```
 

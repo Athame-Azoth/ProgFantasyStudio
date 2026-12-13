@@ -165,8 +165,8 @@ describe('real registry per-doc', () => {
 describe('real registry complete', () => {
   const ALL = ['world', 'faction', 'system', 'realm', 'technique', 'character', 'snapshot',
     'heroine', 'decision', 'session', 'outline', 'schema', 'parking', 'state', 'facet', 'facet-part', 'tone',
-    'location', 'item', 'glossary', 'gate-checklist'];
-  it('loads all 21 types', () => {
+    'location', 'item', 'glossary', 'gate-checklist', 'query'];
+  it('loads all 22 types', () => {
     const r = loadRegistry(repoRoot);
     assert.deepEqual(Object.keys(r.types).sort(), [...ALL].sort());
   });
@@ -192,7 +192,7 @@ describe('real registry complete', () => {
   });
   it('every schema doc except _fields and filenames has one example block', () => {
     const docs = fs.readdirSync(schemaDir).filter((f) => f.endsWith('.md') && f !== '_fields.md' && f !== 'filenames.md');
-    assert.equal(docs.length, 21);
+    assert.equal(docs.length, 22);
     for (const f of docs) {
       const text = fs.readFileSync(path.join(schemaDir, f), 'utf8');
       assert.equal(countBlocks(text, 'pfs-example'), 1, f);
@@ -201,7 +201,7 @@ describe('real registry complete', () => {
   it('phase 3 facet and tone fields', () => {
     const r = loadRegistry(repoRoot);
     assert.deepEqual(r.errors, []);
-    assert.equal(Object.keys(r.types).length, 21);
+    assert.equal(Object.keys(r.types).length, 22);
     for (const t of ['facet', 'facet-part', 'tone']) assert.ok(r.types[t], `no ${t} type`);
     assert.deepEqual([...r.fields.type.enum].sort(), Object.keys(r.types).sort());
     assert.equal(r.fields.facet_id?.format, '^(_core-progression|(progression|interface|relationship|skin)\\.[a-z0-9-]+)$');
@@ -212,15 +212,15 @@ describe('real registry complete', () => {
     assert.equal(r.fields.tone_id?.format, '^[a-z0-9][a-z0-9-]*$');
     for (const t of ['facet', 'facet-part', 'tone']) assert.deepEqual(r.types[t]?.statuses, ['draft', 'canon'], t);
     const docs = fs.readdirSync(schemaDir).filter((f) => f.endsWith('.md') && f !== '_fields.md' && f !== 'filenames.md');
-    assert.equal(docs.length, 21);
+    assert.equal(docs.length, 22);
   });
 });
 
 describe('phase 2 registry', () => {
   const r = loadRegistry(repoRoot);
-  it('loads 21 types with no errors', () => {
+  it('loads 22 types with no errors', () => {
     assert.deepEqual(r.errors, []);
-    assert.equal(Object.keys(r.types).length, 21);
+    assert.equal(Object.keys(r.types).length, 22);
     assert.ok(r.types.parking && r.types.state);
   });
   it('type enum equals the loaded type set', () => {
@@ -247,9 +247,9 @@ describe('phase 2 registry', () => {
     assert.ok(t, 'no state type');
     for (const k of [...t.required, ...t.optional]) assert.ok(flat.includes(r.fields[k]?.kind), k);
   });
-  it('has 21 schema docs besides _fields and filenames', () => {
+  it('has 22 schema docs besides _fields and filenames', () => {
     const docs = fs.readdirSync(schemaDir).filter((f) => f.endsWith('.md') && f !== '_fields.md' && f !== 'filenames.md');
-    assert.equal(docs.length, 21);
+    assert.equal(docs.length, 22);
   });
 });
 
@@ -283,9 +283,9 @@ describe('review fields and statuses', () => {
 
 describe('phase 4 registry', () => {
   const r = loadRegistry(repoRoot);
-  it('loads 21 types with no errors', () => {
+  it('loads 22 types with no errors', () => {
     assert.deepEqual(r.errors, []);
-    assert.equal(Object.keys(r.types).length, 21);
+    assert.equal(Object.keys(r.types).length, 22);
     for (const t of ['location', 'item', 'glossary', 'gate-checklist']) assert.ok(r.types[t], `no ${t} type`);
   });
   it('registers the phase 4 fields with flat kinds', () => {
@@ -311,5 +311,39 @@ describe('phase 4 registry', () => {
   });
   it('state accepts gate_waived', () => {
     assert.ok(r.types.state.optional.includes('gate_waived'));
+  });
+});
+
+describe('phase 5 registry', () => {
+  const r = loadRegistry(repoRoot);
+  it('loads 22 types with no errors', () => {
+    assert.deepEqual(r.errors, []);
+    assert.equal(Object.keys(r.types).length, 22);
+    assert.ok(r.types.query, 'no query type');
+  });
+  it('registers the facet sheet-fields with flat kinds', () => {
+    for (const f of ['spirit_root', 'profession_rank', 'digestion', 'element', 'corruption']) {
+      assert.equal(r.fields[f]?.kind, 'text', f);
+    }
+    for (const f of ['floor', 'open_questions', 'query_year', 'query_day', 'query_realm_tier']) {
+      assert.equal(r.fields[f]?.kind, 'int', f);
+    }
+    assert.deepEqual(r.fields.query_track?.enum, ['canon', 'planned']);
+  });
+  it('query type is draft-only with its required keys', () => {
+    assert.deepEqual(r.types.query.statuses, ['draft']);
+    assert.deepEqual(r.types.query.required, ['type', 'status', 'schema_version', 'series']);
+    assert.equal(r.types.query.version, 1);
+  });
+  it('state accepts open_questions and session accepts characters', () => {
+    assert.ok(r.types.state.optional.includes('open_questions'));
+    assert.ok(r.types.session.optional.includes('characters'));
+  });
+  it('character and snapshot accept every facet sheet-field', () => {
+    const KEYS = ['bond_stage', 'bond_stage_rank', 'spirit_root', 'profession_rank', 'digestion', 'floor',
+      'element', 'corruption', 'grade', 'grade_tier'];
+    for (const t of ['character', 'snapshot']) {
+      for (const k of KEYS) assert.ok(r.types[t].optional.includes(k), `${t} lacks ${k}`);
+    }
   });
 });
