@@ -389,6 +389,91 @@ describe('lintNote', () => {
   });
 });
 
+describe('phase 6 heroine lint', () => {
+  const HEROINE_REL = 'series/demo/heroines/su-lan-heroine.md';
+  const STATE_REL = 'series/demo/STATE.md';
+  const HEROINE_FIELDS = [
+    'type: heroine',
+    'status: canon',
+    'schema_version: 1',
+    'series: demo',
+    'display_name: "Su Lan"',
+    'character: "[[Su Lan]]"',
+    'faction: "[[Crimson Lotus Valley]]"',
+    'archetype: "kuudere rival"',
+    'party_role: "formation support"',
+    'meet_type: "rival"',
+    'book: 1',
+    'chapter: 9',
+    'story_sort: 1009',
+    'bond_at_1: 1009',
+    'bond_at_3: 2000',
+    'bond_arc_3: "Valley siege"',
+    'covers: [HM-02, HM-10]',
+    'sources: ["[[demo-D-0014-su-lan]]"]',
+  ];
+  const STATE_FIELDS = [
+    'type: state',
+    'status: canon',
+    'schema_version: 1',
+    'series: demo',
+    'display_name: "Demo Series"',
+    'logline: "A one-line pitch."',
+    'phase: premise',
+    'tone: unset',
+    'primary_axis: unset',
+    'gate_g1: not-started',
+    'gate_g2: not-started',
+    'gate_g3: not-started',
+    'gate_g4: not-started',
+    'gate_g5: not-started',
+    'gate_g6: not-started',
+    'created: 2026-01-15',
+  ];
+  const lintHeroine = (extra = []) => {
+    const keys = extra.map((l) => l.split(':')[0] + ':');
+    const lines = [...HEROINE_FIELDS.filter((l) => !keys.some((k) => l.startsWith(k))), ...extra];
+    return lintNote(note(lines, '# Su Lan\n'), HEROINE_REL, registry);
+  };
+  const lintState = (extra) => lintNote(note([...STATE_FIELDS, ...extra], '# Demo: series state\n'), STATE_REL, registry);
+
+  it('accepts a full heroine note', () => {
+    assert.deepEqual(lintHeroine(), []);
+  });
+
+  it('flags a string bond_at_N', () => {
+    const f = lintHeroine(['bond_at_3: "Book 2"']);
+    assert.ok(has(f, 'bond_at_3', 'integer'), f.join('\n'));
+  });
+
+  it('flags a bond rank outside the pattern', () => {
+    const f = lintHeroine(['bond_at_10: 2000']);
+    assert.ok(has(f, 'bond_at_10', 'not part of the heroine schema'), f.join('\n'));
+  });
+
+  it('flags an unknown pacing preset', () => {
+    const f = lintHeroine(['heroine_pacing: glacial']);
+    assert.ok(has(f, 'heroine_pacing', 'is not one of'), f.join('\n'));
+  });
+
+  it('flags an unknown heat value on STATE', () => {
+    const f = lintState(['heat: spicy']);
+    assert.ok(has(f, 'heat', 'is not one of'), f.join('\n'));
+  });
+
+  it('accepts heat and heroine_pacing values on STATE', () => {
+    assert.deepEqual(lintState(['heat: explicit', 'heroine_pacing: steady']), []);
+  });
+
+  it('accepts a STATE file without heroine_pacing', () => {
+    assert.deepEqual(lintState(['heat: unset']), []);
+  });
+
+  it('accepts the love-interest role', () => {
+    assert.deepEqual(lintNote(withField('role', 'love-interest'), REL, registry), []);
+  });
+});
+
 describe('per-type statuses and decision pairing', () => {
   const SESSION_REL = 'series/demo/sessions/2026-01-15-brainstorm-demo-topic.md';
   const DECISION_REL = 'series/demo/decisions/demo-D-0001-demo.md';
