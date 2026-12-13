@@ -233,3 +233,25 @@ describe('session-start composition nudge (D-16)', () => {
     assert.ok(ctx.length < 8000);
   });
 });
+
+describe('session-start heroine pacing (HER-07)', () => {
+  const full = ['progression.a', 'interface.x', 'relationship.none', 'skin.s'];
+
+  it('shows heroine_pacing beside heat', () => {
+    const state = withComposition(full).replace('heat: unset', 'heat: sweet\nheroine_pacing: steady');
+    const ctx = run(compositionVault(state));
+    assert.ok(ctx.includes('heat=sweet; heroine_pacing=steady'), ctx);
+  });
+
+  it('shows unset for a STATE without the key', () => {
+    const ctx = run(demoVault());
+    assert.ok(ctx.includes('heat=unset; heroine_pacing=unset'), ctx);
+  });
+
+  it('an unset heroine_pacing adds no composition line', () => {
+    const state = withComposition(full).replace('heat: unset', 'heat: unset\nheroine_pacing: unset');
+    const ctx = run(compositionVault(state));
+    assert.ok(ctx.includes('heroine_pacing=unset'), ctx);
+    assert.ok(!ctx.includes('Composition:'), ctx);
+  });
+});
