@@ -20,14 +20,18 @@ function escapeRegex(s) {
 }
 
 /**
- * Return the inner text of the FIRST fenced block whose info string is exactly `yaml <tag>`.
- * Normalizes CRLF to LF. Returns null when no such block exists.
+ * Return the inner texts of every fenced block whose info string is exactly `yaml <tag>`, in order.
+ * Normalizes CRLF to LF. Returns [] when no such block exists.
  */
-export function extractBlock(text, tag) {
+export function extractBlocks(text, tag) {
   const src = String(text).replace(/\r\n/g, '\n');
-  const re = new RegExp('^```yaml[ \\t]+' + escapeRegex(tag) + '[ \\t]*\\n([\\s\\S]*?)\\n```[ \\t]*$', 'm');
-  const m = src.match(re);
-  return m ? m[1] : null;
+  const re = new RegExp('^```yaml[ \\t]+' + escapeRegex(tag) + '[ \\t]*\\n([\\s\\S]*?)\\n```[ \\t]*$', 'gm');
+  return [...src.matchAll(re)].map((m) => m[1]);
+}
+
+/** Inner text of the FIRST `yaml <tag>` block, or null. */
+export function extractBlock(text, tag) {
+  return extractBlocks(text, tag)[0] ?? null;
 }
 
 function asArray(v) {

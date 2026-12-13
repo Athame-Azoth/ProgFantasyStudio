@@ -114,20 +114,28 @@ const snapRank = (s) => (s.fm.track === 'baseline' ? 0 : 1) * 1000 + (Number.isI
 /** True when snapshot s outranks b: later t_sort, then snapRank. */
 const isNewer = (s, b) => s.fm.t_sort > b.fm.t_sort || (s.fm.t_sort === b.fm.t_sort && snapRank(s) > snapRank(b));
 
+/**
+ * The one liveness rule: snapshots on `tracks` with an integer t_sort, not rejected or superseded
+ * (and canon when canonOnly), minus every snapshot named in one of those snapshots' `supersedes`.
+ */
+export function activeSnapshots(snapshots, tracks, { canonOnly = false } = {}) {
+  const snaps = snapshots.filter((s) => s.fm.type === 'snapshot'
+    && tracks.includes(s.fm.track)
+    && Number.isInteger(s.fm.t_sort)
+    && !['rejected', 'superseded'].includes(s.fm.status)
+    && (!canonOnly || s.fm.status === 'canon'));
+  const gone = new Set(snaps.map((s) => linkTarget(s.fm.supersedes)).filter((x) => x !== null));
+  return snaps.filter((s) => !gone.has(s.basename));
+}
+
 // Mirrored by the dataviewjs block in _studio/skeleton/SKELETON.md (queries/as-of.md); change both together.
 export function resolveAsOf({ characters, snapshots, cutoff, track = 'canon', realmTier = null, character = null }) {
   const planned = track === 'planned';
   const tracks = planned ? ['baseline', 'planned'] : ['baseline', 'actual'];
   const heads = planned ? ['canon', 'proposed', 'draft'] : ['canon'];
-  const snaps = snapshots.filter((s) => s.fm.type === 'snapshot'
-    && tracks.includes(s.fm.track)
-    && Number.isInteger(s.fm.t_sort)
-    && !['rejected', 'superseded'].includes(s.fm.status)
-    && (planned || s.fm.status === 'canon'));
-  const gone = new Set(snaps.map((s) => linkTarget(s.fm.supersedes)).filter((x) => x !== null));
   const best = new Map();
-  for (const s of snaps) {
-    if (gone.has(s.basename) || s.fm.t_sort > cutoff) continue;
+  for (const s of activeSnapshots(snapshots, tracks, { canonOnly: !planned })) {
+    if (s.fm.t_sort > cutoff) continue;
     const key = linkTarget(s.fm.character);
     const b = best.get(key);
     if (!b || isNewer(s, b)) best.set(key, s);
