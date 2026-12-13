@@ -2,7 +2,7 @@
 // check-foundation.mjs - structural assertions for every Phase 1 convention.
 //
 // Usage: node scripts/check-foundation.mjs [--only group1,group2,...]
-// Groups: layout, git, obsidian, rules, claudemd, style, plugin, hooks, canon, world, cast
+// Groups: layout, git, obsidian, rules, claudemd, style, plugin, hooks, canon, world, cast, hero
 //
 // Each check prints one line:
 //   PASS [group] <description>
@@ -767,6 +767,76 @@ function groupCast() {
   });
 }
 
+function groupHero() {
+  const g = 'hero';
+  const skills = '.claude/skills/pfs/skills';
+  const protagonist = `${skills}/protagonist/SKILL.md`;
+  const outline = `${skills}/outline/SKILL.md`;
+  const audition = `${skills}/interview/audition.md`;
+  const gates = `${skills}/promote/gates.md`;
+  const heroine = `${skills}/promote/heroine.md`;
+  const status = `${skills}/status/SKILL.md`;
+  const core = '.claude/rules/pfs-core.md';
+
+  const has = (rel, needles) => {
+    const t = read(rel);
+    const missing = needles.filter((n) => !t.includes(n));
+    return want(missing.length === 0, `missing ${missing.join(', ')}`);
+  };
+
+  // 1. Phase 6 artifacts exist
+  for (const f of [
+    'scripts/lib/roster.mjs',
+    'scripts/test/roster.test.mjs',
+    'scripts/test/roles.test.mjs',
+    '_studio/checklists/core-protagonist.md',
+    '_studio/schemas/premise.md',
+    audition,
+    `${skills}/promote/premise.md`,
+    heroine,
+  ]) {
+    check(g, `${f} exists`, () => want(isFile(f), 'missing file'));
+  }
+
+  // 2. protagonist skill is real
+  check(g, `${protagonist} is the real skill under 111 lines`, () => {
+    const t = read(protagonist);
+    if (t.includes('Not built yet')) return 'still says Not built yet';
+    const missing = ['--gate G1,G2,G3,G4', 'NO BACKING'].filter((n) => !t.includes(n));
+    if (missing.length) return `missing ${missing.join(', ')}`;
+    const n = lineCount(t);
+    return want(n < 111, `${n} lines`);
+  });
+
+  // 3. G5 three choices
+  check(g, `${gates} documents planning past an incomplete G5`, () => has(gates, ['## Planning past an incomplete G5']));
+  check(g, `${outline} links gates.md for G5`, () => has(outline, ['gates.md', 'G5']));
+
+  // 4. audition and heroine procedures
+  check(g, `${audition} captures idea_kind: heroine`, () => has(audition, ['idea_kind: heroine']));
+  check(g, `${heroine} runs the roster check`, () => has(heroine, ['canon-query.mjs roster']));
+  for (const f of [audition, heroine]) {
+    check(g, `${f} carries the market advisory and the adult rule`, () =>
+      has(f, ['straight male readers', 'No romantic or sexual beat is planned for a minor']));
+  }
+
+  // 5-6. status report and router
+  check(g, `${status} reports G5 and the roster`, () => has(status, ['canon-query.mjs roster', 'G1-G5']));
+  check(g, `${core} routes audition and roster check`, () => has(core, ['interview/audition.md', 'canon-query.mjs roster']));
+  check(g, `${core} has no route still marked Phase 6`, () =>
+    want(!/\|\s*Phase 6\s*\|\s*$/m.test(read(core)), 'a table row ends in Phase 6'));
+
+  // 7. no harness text says a Phase 6 feature is unbuilt
+  const stale = ['waits for Phase 6', 'auditions Phase 6', 'arrive in Phase 6', 'developed in Phase 6', 'heat stays unset until Phase 6'];
+  for (const f of [status, `${skills}/snapshot/SKILL.md`, `${skills}/interview/SKILL.md`, `${skills}/new-series/SKILL.md`, `${skills}/promote/composition.md`, `${skills}/promote/cast.md`]) {
+    check(g, `${f} has no stale Phase 6 text`, () => {
+      const t = read(f);
+      const hit = stale.filter((n) => t.includes(n));
+      return want(hit.length === 0, `stale: ${hit.join(', ')}`);
+    });
+  }
+}
+
 const GROUPS = {
   layout: groupLayout,
   git: groupGit,
@@ -779,6 +849,7 @@ const GROUPS = {
   canon: groupCanon,
   world: groupWorld,
   cast: groupCast,
+  hero: groupHero,
 };
 
 // ---------------------------------------------------------------- main
