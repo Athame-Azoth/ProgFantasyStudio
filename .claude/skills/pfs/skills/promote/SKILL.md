@@ -14,6 +14,7 @@ If the arguments are `--direct waive`, `--direct unwaive`, `--direct pass gate` 
 If an accepted proposal creates a character or adds a relationship link, or the arguments are `--direct make <Name> canon`, also follow [cast.md](cast.md).
 If an accepted set comes from `/pfs:protagonist` (a premise proposal), also follow [premise.md](premise.md).
 If an accepted proposal creates or changes a heroine or love-interest, or `--direct make <Name> canon` names a sheet with that role, also follow [heroine.md](heroine.md).
+If an accepted set includes an `Outline:` proposal from `/pfs:outline`, follow [outline.md](outline.md); it starts before step 4.
 To un-park an idea, the author names the parking note; treat it as one proposal (see Un-park below).
 
 This is the only path by which dialogue becomes canon. Claude proposes; the author decides.

@@ -43,6 +43,7 @@ A snapshot freezes one character's full state at one point on three axes (in-wor
 - Run `node scripts/canon-query.mjs snapshot-name --series <slug> --name "<Name>" --year <Y> --day <D> --book <B> --chapter <C> --track <track>`.
 - `EXISTS` + `WRITE-ONCE` (baseline/actual at an existing point): explain that baseline and actual snapshots are never rewritten. If the author wants to correct it, rerun with `--correction`: the new `_rN` file gets `revision: N` and `supersedes: "[[<previous>]]"`. The original stays untouched with `status: canon`.
 - planned: use the printed `REVISION` and `SUPERSEDES` (`revision: N`, plus `supersedes` when it is not `none`).
+- A book exit state is `chapter: 999`, `precision: book` (D-18). To retire a planned point set `status: rejected` on every revision of its chain; retiring only the newest revives the one before it.
 
 ## 5. One confirmation
 
