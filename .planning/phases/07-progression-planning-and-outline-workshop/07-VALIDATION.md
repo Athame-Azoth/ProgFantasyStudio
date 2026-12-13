@@ -39,17 +39,16 @@ Baseline before the phase: 480 tests pass, `check-foundation` 234 passed, 0 fail
 
 ## Per-Task Verification Map
 
-Task IDs are set by the plans; this map is per requirement until then.
-
-| Requirement | Behavior | Test Type | Automated Command | File Exists | Status |
-|-------------|----------|-----------|-------------------|-------------|--------|
-| PLN-01 | Grid block parses; ceiling, reset and over-grid flags | unit | `node --test scripts/test/pacing.test.mjs` | ❌ W0 | ⬜ pending |
-| PLN-02 | Skill links procedures and `gates.md`; outline with `covers` lints clean; `plans` in skeleton | structural, unit | `node scripts/check-foundation.mjs --only outline && npm test` | ❌ W0 | ⬜ pending |
-| PLN-03 | Planned snapshot revision, moved, retired chain, duplicate point, sort order | unit | `node --test scripts/test/pacing.test.mjs scripts/test/cast.test.mjs` | partial | ⬜ pending |
-| PLN-04 | All-power and empty conflict lists flag; mixed does not | unit | `node --test scripts/test/pacing.test.mjs` | ❌ W0 | ⬜ pending |
-| PLN-05 | Auditor tools are a subset of Read, Grep, Glob | structural | `node scripts/check-foundation.mjs --only outline` | ❌ W0 | ⬜ pending |
-| PLN-06 | `core-outline.md` has its `[G6]` items; G6 in the default report | unit, CLI | `node --test scripts/test/readiness.test.mjs` | extend | ⬜ pending |
-| TLS-03 | Facts and flags on inline fixtures; exit codes; writes nothing | unit, CLI | `node --test scripts/test/pacing.test.mjs` | ❌ W0 | ⬜ pending |
+| Task ID | Requirement | Behavior | Test Type | Automated Command | File Exists | Status |
+|---------|-------------|----------|-----------|-------------------|-------------|--------|
+| 07-01-T1, T2 | PLN-02 | Outline schema with `covers` lints clean; `plans` in skeleton | unit | `node --test scripts/test/schemas.test.mjs scripts/test/skeleton.test.mjs` | extend | ⬜ pending |
+| 07-02-T2 | PLN-01 | Grid block parses; ceiling, reset and over-grid flags | unit | `node --test scripts/test/pacing.test.mjs` | ❌ W0 | ⬜ pending |
+| 07-02-T1, T2 | PLN-03 | Planned snapshot revision, moved, retired chain, duplicate point, sort order | unit | `node --test scripts/test/pacing.test.mjs scripts/test/cast.test.mjs` | partial | ⬜ pending |
+| 07-02-T2 | PLN-04 | All-power and empty conflict lists flag; mixed does not | unit | `node --test scripts/test/pacing.test.mjs` | ❌ W0 | ⬜ pending |
+| 07-02-T3 | TLS-03 | Facts and flags on inline fixtures; exit codes; writes nothing | unit, CLI | `node --test scripts/test/pacing.test.mjs` | ❌ W0 | ⬜ pending |
+| 07-03-T1 | PLN-06 | `core-outline.md` has OL-01..OL-07; G6 in the default report | unit, CLI | `node --test scripts/test/readiness.test.mjs` | extend | ⬜ pending |
+| 07-04-T1, 07-06-T2 | PLN-05 | Auditor tools are a subset of Read, Grep, Glob | structural | `node scripts/check-foundation.mjs --only outline` | ❌ W0 | ⬜ pending |
+| 07-05-T2, 07-06-T2 | PLN-02 | Skill links procedures and `gates.md` | structural | `node scripts/check-foundation.mjs --only outline` | ❌ W0 | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 

@@ -177,7 +177,16 @@ Plans:
   2. With `/pfs:outline`, the author can workshop a series arc and book outlines built from the world, cast, progression milestones, and heroine beats. Outline milestones produce planned snapshots for the MC and heroines.
   3. The conflict-mix check flags an outline where every conflict can be solved by getting stronger. `pacing.mjs` reports breakthrough density and tier pacing from the planned snapshots.
   4. The read-only continuity auditor reports where outlines or planned snapshots contradict canon, and G6 Outline coverage shows in `/pfs:status`.
-**Plans**: TBD
+**Plans**: 7 plans
+
+Plans:
+- [ ] 07-01-PLAN.md — Outline, snapshot, session and filename contracts; plans/ folder (Wave 1)
+- [ ] 07-02-PLAN.md — pacing.mjs with tests and the D-17 permission entry (Wave 1)
+- [ ] 07-03-PLAN.md — G6 checklist OL-01..OL-07 and readiness defaults (Wave 1)
+- [ ] 07-04-PLAN.md — Continuity auditor and outline promote path with planned snapshots (Wave 2)
+- [ ] 07-05-PLAN.md — Real /pfs:outline: power curve and book workshop (Wave 2)
+- [ ] 07-06-PLAN.md — Router, /pfs:status G6 and outline check group (Wave 3)
+- [ ] 07-07-PLAN.md — Live UAT on a throwaway series, cleanup (Wave 4, checkpoint)
 
 ### Phase 8: Vault Integrity Tooling
 **Goal**: The author can check the whole vault's integrity and see exactly how a character changed between any two snapshots
@@ -203,5 +212,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 4. World and System Workflows with Readiness Gates | 0/TBD | Not started | - |
 | 5. Characters, Snapshot Archive, and Interviews | 0/TBD | Not started | - |
 | 6. Protagonist Derivation and Heroine Workflow | 5/9 | In Progress|  |
-| 7. Progression Planning and Outline Workshop | 0/TBD | Not started | - |
+| 7. Progression Planning and Outline Workshop | 0/7 | Not started | - |
 | 8. Vault Integrity Tooling | 0/TBD | Not started | - |
