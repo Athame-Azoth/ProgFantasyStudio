@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import {
   ROSTER_ROLES, LOVE_INTEREST_ADVISORY, loadHeroineNotes, waivedPairs,
   rosterReport, formatRoster, roadmapRows, formatRoadmap,
@@ -243,5 +245,60 @@ describe('roadmap', () => {
 
   it('prints unset settings and ROADMAP none', () => {
     assert.deepEqual(formatRoadmap([], {}), ['SETTINGS heat=unset heroine_pacing=unset', 'ROADMAP none']);
+  });
+});
+
+// ---------------------------------------------------------------- CLI
+const CLI = fileURLToPath(new URL('../canon-query.mjs', import.meta.url));
+const run = (root, ...argv) => spawnSync(process.execPath, [CLI, ...argv, '--root', root], { encoding: 'utf8' });
+
+function cliVault(facets = '[relationship.harem]') {
+  const head = (name) => note(`type: character\nstatus: canon\nrole: heroine\nfaction: "[[Lotus ${name}]]"\npath: blade`);
+  const story = (name, sort) => note(
+    `type: heroine\nstatus: canon\ncharacter: "[[${name}]]"\nbook: 1\nstory_sort: ${sort}\nbond_at_1: ${sort}`,
+    heroineBody({ goal: `${name} goal` }),
+  );
+  return tmpVault({
+    'series/demo/STATE.md': note(`type: state\nstatus: canon\nfacets: ${facets}\nheat: sweet\nheroine_pacing: steady`, '# State\n'),
+    'series/demo/cast/Ana/Ana.md': head('Ana'),
+    'series/demo/cast/Bea/Bea.md': head('Bea'),
+    'series/demo/heroines/ana-heroine.md': story('Ana', 2001),
+    'series/demo/heroines/bea-heroine.md': story('Bea', 1009),
+  });
+}
+
+describe('canon-query roster and roadmap', () => {
+  it('roster prints overlaps and exits 0', () => {
+    const r = run(cliVault(), 'roster', '--series', 'demo');
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /^OVERLAP Ana x Bea: path$/m);
+  });
+
+  it('roster is skipped without the harem facet', () => {
+    const r = run(cliVault('[relationship.none]'), 'roster', '--series', 'demo');
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /^ROSTER skipped/m);
+  });
+
+  it('roster --json has the report keys', () => {
+    const r = run(cliVault(), 'roster', '--series', 'demo', '--json');
+    assert.equal(r.status, 0, r.stderr);
+    const out = JSON.parse(r.stdout);
+    for (const k of ['series', 'skipped', 'gaps', 'overlaps', 'waived', 'advisories']) assert.ok(k in out, k);
+  });
+
+  it('roadmap prints settings and rows in story order', () => {
+    const r = run(cliVault(), 'roadmap', '--series', 'demo');
+    assert.equal(r.status, 0, r.stderr);
+    const lines = r.stdout.trim().split('\n');
+    assert.equal(lines[0], 'SETTINGS heat=sweet heroine_pacing=steady');
+    assert.match(lines[1], /^ROADMAP Bea \[canon\] intro=1009 /);
+    assert.match(lines[2], /^ROADMAP Ana \[canon\] intro=2001 /);
+  });
+
+  it('missing --series exits 2', () => {
+    const root = cliVault();
+    assert.equal(run(root, 'roster').status, 2);
+    assert.equal(run(root, 'roadmap').status, 2);
   });
 });
