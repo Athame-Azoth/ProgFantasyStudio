@@ -11,6 +11,8 @@
 //   node scripts/canon-query.mjs snapshot-name --series <slug> --name <Name> --year <Y> --day <D> --book <B> --chapter <C> --track <baseline|planned|actual> [--correction]
 //   node scripts/canon-query.mjs as-of --series <slug> (--year <Y> [--day <D>] | --t-sort <n>) [--track canon|planned] [--realm-tier <n>] [--character <Name>] [--json]
 //   node scripts/canon-query.mjs cast --series <slug> [--json]
+//   node scripts/canon-query.mjs roster --series <slug> [--json]
+//   node scripts/canon-query.mjs roadmap --series <slug> [--json]
 // Global: --root <dir> (default: the repo root containing this script). Exit 0 on success, 2 on usage errors
 // (snapshot-name exits 1 when a write-once baseline/actual already exists).
 
@@ -28,11 +30,12 @@ import {
   snapshotFileName, snapshotFolder, nextRevision, loadCast, resolveAsOf, formatAsOf, cutoffFor,
   headSync, mirrorReport, loadFactions, castHints, openQuestionsDrift, formatCast,
 } from './lib/cast.mjs';
+import { loadHeroineNotes, rosterReport, formatRoster, roadmapRows, formatRoadmap } from './lib/roster.mjs';
 import { EXCLUDED_BASENAMES } from './lib/frontmatter.mjs';
 import { loadFacets, loadTones, parseFacetList, checkComposition, formatFindings } from './lib/facets.mjs';
 
 const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const COMMANDS = ['next-id', 'open', 'impact', 'check-name', 'summary', 'composition', 'date', 'check-names', 'snapshot-name', 'as-of', 'cast'];
+const COMMANDS = ['next-id', 'open', 'impact', 'check-name', 'summary', 'composition', 'date', 'check-names', 'snapshot-name', 'as-of', 'cast', 'roster', 'roadmap'];
 
 function fail(msg) {
   process.stderr.write(`canon-query: ${msg}\n`);
@@ -359,6 +362,28 @@ switch (cmd) {
     const hints = castHints({ characters, factions });
     if (values.json) console.log(JSON.stringify({ series: slug, sync, mirrors, hints, drift }, null, 2));
     else for (const l of formatCast({ sync, mirrors, hints, drift })) console.log(l);
+    break;
+  }
+
+  case 'roster': {
+    const slug = requireSeries();
+    const { characters } = loadCast(root, slug);
+    const { state, decisions } = loadSeries(root, slug);
+    const harem = parseFacetList(state?.fm.facets).includes('relationship.harem');
+    const report = rosterReport({ notes: loadHeroineNotes(root, slug), characters, decisions, harem });
+    if (values.json) console.log(JSON.stringify({ series: slug, ...report }, null, 2));
+    else for (const l of formatRoster(report)) console.log(l);
+    break;
+  }
+
+  case 'roadmap': {
+    const slug = requireSeries();
+    const { state } = loadSeries(root, slug);
+    const heat = state?.fm.heat ?? null;
+    const pacing = state?.fm.heroine_pacing ?? null;
+    const rows = roadmapRows(loadHeroineNotes(root, slug), { statePacing: pacing });
+    if (values.json) console.log(JSON.stringify({ series: slug, heat, heroine_pacing: pacing, rows }, null, 2));
+    else for (const l of formatRoadmap(rows, { heat, pacing })) console.log(l);
     break;
   }
 
