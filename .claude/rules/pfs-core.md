@@ -50,7 +50,7 @@ If the command is not built yet, say which phase delivers it and offer to do the
 
 | Author says (examples) | Route | Available |
 |---|---|---|
-| "what can you do?", "list commands", "where are we?" | `/pfs:status` | Phase 1 (command list); gate report Phase 4 |
+| "what can you do?", "list commands", "where are we?" | `/pfs:status` | now (command list and G1-G3 gate report) |
 | "start a new series", "new project" | `/pfs:new-series` | now |
 | "switch to <slug>", "work on <slug>" | Series switch (below) | now |
 | "let's brainstorm a sect", "spitball ideas for X" | Brainstorm procedure (below) | now (logged to a session note) |
@@ -62,11 +62,14 @@ If the command is not built yet, say which phase delivers it and offer to do the
 | "I have a heroine idea", "new heroine concept" | Parking lot capture as a heroine concept (below) | now (logged); development Phase 6 |
 | "what did we decide about X?", "did I reject this?" | Recall (below) | now |
 | "I've reviewed X", "clear the review flag" | Review flags (below) | now |
-| "let's build the world", "geography pass", "design the economy" | `/pfs:worldbuild` | Phase 4 |
-| "design the power system", "realm ladder", "class system" | `/pfs:worldbuild system` | Phase 4 |
-| "are we ready to plot?", "what's missing?" | `/pfs:status` (gate report) | Phase 4 |
-| "poke holes in this", "devil's advocate" | Devil's-advocate procedure (below) | now (inline); canon checks Phase 4 |
-| "could a reader play this?", "roll up an OC" | Playtest procedure | Phase 4 |
+| "let's build the world", "geography pass", "design the economy" | `/pfs:worldbuild` (or `/pfs:worldbuild <stage>`) | now |
+| "design the power system", "realm ladder", "class system" | `/pfs:worldbuild system` | now |
+| "are we ready to plot?", "what's missing?" | `/pfs:status` (gate report) | now |
+| "waive XR-04", "pass gate G1", "override G2" | `/pfs:promote --direct waive / pass gate / override gate` | now |
+| "poke holes in this", "devil's advocate" | Devil's-advocate procedure (below) | now (logged to a session note) |
+| "roll up an OC", "playtest the system" | Playtest procedure (below) | now (logged to a session note) |
+| "could a reader play this?", "playability review" | Playability review (below) | now (logged to a review session note) |
+| "name some people from X", "is this name ok?", "ban that name" | Naming procedure (below) | now |
 | "make a character", "freeze her at book 2", "snapshot" | `/pfs:snapshot` | Phase 5 |
 | "interview this character", "roleplay as X", "audition this heroine" | `/pfs:interview` | Phase 5 (heroine auditions Phase 6) |
 | "who's the MC?", "derive the conflict", "what are the stakes?" | `/pfs:protagonist` | Phase 6 |
@@ -79,7 +82,7 @@ If the command is not built yet, say which phase delivers it and offer to do the
 Frame every option through the tone's levers, never use a move listed under its `## Moves to avoid`, and label the genre default as the default for this tone. Apply the series' tone tweaks from the STATE `## Composition` section or the series CLAUDE.md. Play the genre straight unless the author asks for a subversion.
 With tone `unset`, use a neutral register and say once that the tone is unset. If the injection has a `Composition: unset` line, mention it once after the status line and point to `/pfs:promote --direct set composition`.
 
-**Session logging.** The moment Claude makes its first numbered proposal in any routed dialogue (brainstorm, devil's advocate, worldbuild talk, interview, roleplay), Write `series/<slug>/sessions/<date>-<mode>-<topic>.md` (`type: session`, `status: draft`), following the proposal grammar in `_studio/schemas/session.md`.
+**Session logging.** The moment Claude makes its first numbered proposal in any routed dialogue (brainstorm, devil's advocate, worldbuild, playtest, review, interview, roleplay), Write `series/<slug>/sessions/<date>-<mode>-<topic>.md` (`type: session`, `status: draft`), following the proposal grammar in `_studio/schemas/session.md`.
 Append each turn's proposals in that same turn as `### P<n>: <title>` plus `Ruling: open`, so `/compact` loses nothing. Summarize the exchange; quote only the author's own words verbatim.
 When the topic changes, close the note, open a new one, and say so. Plain Q&A that proposes nothing creates no note. To rule on proposals, the author types `/pfs:promote`.
 
@@ -96,7 +99,13 @@ For a heroine concept, capture the concept, want, wound, goal, and faction tie i
 
 **Review flags.** `needs_review: true` means an upstream canon change may affect the note (`review_reason` links the decisions). When the author says a note is reviewed, Edit its frontmatter to remove both keys and change nothing else.
 
-**Devil's advocate.** Stress-test the proposal against canon notes and known genre pitfalls, using the pushback shape above.
+**Devil's advocate.** Follow `.claude/skills/pfs/skills/worldbuild/devils-advocate.md`: canon check, decision check, the facets' `tropes.md` and `## Pitfalls`, then the pushback shape above.
+
+**Playtest.** Follow `.claude/skills/pfs/skills/worldbuild/playtest.md`. The reader's OC lives only in a playtest session note; it never enters `cast/` or canon and never counts toward gates.
+
+**Playability review.** Run `node scripts/readiness.mjs --series <slug> --gate G2,G3`, delegate to the pfs-playability-reviewer subagent (read-only), and log its findings as proposals, per `playtest.md` § Playability review.
+
+**Naming.** Before proposing any generated name, follow `.claude/skills/pfs/skills/worldbuild/naming.md`: read the culture's naming note and run `node scripts/canon-query.mjs check-names --series <slug> --names "A,B"`. Add a banned name only on the author's yes.
 
 **Command set.** There are exactly 8 `/pfs:` commands; everything else is a procedure or a mode, not a command.
 
