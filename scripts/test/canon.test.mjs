@@ -95,6 +95,28 @@ describe('parseProposals', () => {
   });
   it('returns [] without a Proposals section', () => assert.deepEqual(parseProposals('# X\n\n## Outcomes\n### P1: y\n'), []));
   it('handles CRLF', () => assert.deepEqual(parseProposals(SESSION_BODY.replace(/\n/g, '\r\n')), parseProposals(SESSION_BODY)));
+  it('covers defaults to []', () => assert.ok(parseProposals(SESSION_BODY).every((p) => Array.isArray(p.covers) && p.covers.length === 0)));
+  it('reads a Covers line right after Ruling', () => {
+    const [p] = parseProposals('## Proposals\n\n### P2: Sunken coast\nRuling: open\nCovers: CW-04, SX-03\nText.\n');
+    assert.deepEqual(p, { id: 'P2', title: 'Sunken coast', ruling: 'open', covers: ['CW-04', 'SX-03'] });
+  });
+  it('accepts space separators and drops bad tokens', () => {
+    const [p] = parseProposals('## Proposals\n### P1: x\nRuling: open\n\nCovers: CW-04 SX-03,, cw-05 CW-4 ABCD-01 SMS-12\n');
+    assert.deepEqual(p.covers, ['CW-04', 'SX-03', 'SMS-12']);
+  });
+  it('ignores Covers before Ruling', () => {
+    const [p] = parseProposals('## Proposals\n### P1: x\nCovers: CW-04\nRuling: open\n');
+    assert.equal(p.ruling, 'open');
+    assert.deepEqual(p.covers, []);
+  });
+  it('ignores Covers that is not the first line after Ruling', () => {
+    const [p] = parseProposals('## Proposals\n### P1: x\nRuling: open\nText.\nCovers: CW-04\n');
+    assert.deepEqual(p.covers, []);
+  });
+  it('does not read a Covers line from the next proposal', () => {
+    const ps = parseProposals('## Proposals\n### P1: x\n\n### P2: y\nRuling: open\nCovers: CW-01\n');
+    assert.deepEqual(ps.map((p) => p.covers), [[], ['CW-01']]);
+  });
 });
 
 describe('parseRuling', () => {
@@ -246,7 +268,21 @@ describe('canon-query CLI', () => {
       '2 open proposal(s) in 1 session(s)',
     ]);
     const j = JSON.parse(run(root, 'open', '--series', 'demo', '--json').stdout);
-    assert.deepEqual(j[1], { index: 2, session: '2026-01-02-brainstorm-qi', rel: 'series/demo/sessions/2026-01-02-brainstorm-qi.md', id: 'P2', title: 'Qi tides' });
+    assert.deepEqual(j[1], { index: 2, session: '2026-01-02-brainstorm-qi', rel: 'series/demo/sessions/2026-01-02-brainstorm-qi.md', id: 'P2', title: 'Qi tides', covers: [] });
+  });
+
+  it('open shows covers in text and json', () => {
+    const root = demoVault({
+      'series/demo/sessions/2026-01-03-worldbuild-coast.md': note('type: session\nstatus: draft\nsession_date: 2026-01-03',
+        '# Session\n\n## Proposals\n\n### P1: Sunken coast\nRuling: open\nCovers: CW-04, SX-03\nText.\n'),
+    });
+    const r = run(root, 'open', '--series', 'demo');
+    assert.equal(r.status, 0, r.stderr);
+    const lines = r.stdout.trim().split('\n');
+    assert.ok(lines.includes('[3] 2026-01-03-worldbuild-coast P1: Sunken coast (covers CW-04, SX-03)'), r.stdout);
+    assert.ok(lines.includes('[1] 2026-01-02-brainstorm-qi P1: Qi is finite'), r.stdout);
+    const j = JSON.parse(run(root, 'open', '--series', 'demo', '--json').stdout);
+    assert.deepEqual(j[2].covers, ['CW-04', 'SX-03']);
   });
 
   it('open with none prints 0 open proposals', () => {

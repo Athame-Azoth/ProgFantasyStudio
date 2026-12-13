@@ -9,11 +9,14 @@ This folder holds harness knowledge only: shared schemas, templates, skeletons, 
 | `skeleton/` | Plain Markdown skeletons Claude copies when starting a new series | Phase 2 |
 | `facets/` | Genre facet modules | Phase 3 (available) |
 | `tones/` | Tone profiles | Phase 3 (available) |
-| `checklists/` | Readiness gates | Phase 4 |
+| `checklists/` | Readiness gate checklists; [[_studio/checklists/core-world\|core world (G1)]] | Phase 4 (available) |
+| `naming/` | Studio banned-name list ([[_studio/naming/BANNED-NAMES\|BANNED-NAMES]]) | Phase 4 (available) |
 
 ## Facets
 
 A series declares its facets in STATE `facets`; `_core-progression` is implicit and never listed. The rules (one or more progression, exactly one interface, one or more relationship, one or more skin) and the conflicts are in [[_studio/schemas/facet|facet schema]]; change a series' composition with `/pfs:promote --direct set composition`.
+
+G1 World = the core world checklist plus each facet's [G1] items; G2 and G3 = `_core-progression` plus each facet's [G2]/[G3] items. `node scripts/readiness.mjs` reports coverage.
 
 | Family | Facet ID | Name | Prefix | Module | Checklist |
 |---|---|---|---|---|---|

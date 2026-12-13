@@ -9,6 +9,8 @@ import {
   ID_RE, GATE_LABELS, WORLD_STAGES, SYSTEM_STAGES, parseChecklist, loadGateItems,
   collectCoverage, rollup, stageProgress, formatReport, formatStages,
 } from '../lib/readiness.mjs';
+import { CHECKLIST_LINE_RE, completeFacetDirs } from '../lib/facets.mjs';
+import { readNote } from '../lib/canon.mjs';
 
 // Temp vault built from INLINE string fixtures (never .md files in the repo).
 function tmpVault(files) {
@@ -346,5 +348,56 @@ describe('readiness CLI', () => {
     assert.equal(run(root, '--series', 'Bad Slug').status, 2);
     assert.equal(run(root, '--series', 'nope').status, 2);
     assert.equal(run(root, '--series', 'demo', '--bogus').status, 2);
+  });
+});
+
+// ---------------------------------------------------------------- real checklists (presence checks)
+describe('real checklists', () => {
+  const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const coreRel = '_studio/checklists/core-world.md';
+  const coreText = fs.readFileSync(path.join(repoRoot, ...coreRel.split('/')), 'utf8');
+
+  it('core-world.md is a CW gate-checklist', () => {
+    const { fm } = readNote(coreText);
+    assert.equal(fm.type, 'gate-checklist');
+    assert.equal(fm.checklist_prefix, 'CW');
+  });
+
+  it('core-world items are well-formed, sequential CW G1 items', () => {
+    const lines = coreText.split(/\r?\n/).filter((l) => l.startsWith('- ['));
+    assert.ok(lines.length >= 17);
+    lines.forEach((l, i) => {
+      const m = CHECKLIST_LINE_RE.exec(l);
+      assert.ok(m, `bad checklist line: ${l}`);
+      assert.equal(m[1], `CW-${String(i + 1).padStart(2, '0')}`);
+      assert.equal(m[2], 'G1');
+    });
+  });
+
+  it('core-world sections equal the world stages', () => {
+    const sections = new Set(parseChecklist(coreText, coreRel).map((it) => it.section));
+    assert.deepEqual([...sections].sort(), [...WORLD_STAGES].sort());
+  });
+
+  it('IDs are unique across studio and facet checklists', () => {
+    const files = fs.readdirSync(path.join(repoRoot, '_studio', 'checklists'))
+      .filter((n) => n.endsWith('.md')).map((n) => `_studio/checklists/${n}`);
+    for (const id of completeFacetDirs(repoRoot)) files.push(`_studio/facets/${id}/checklist.md`);
+    const seen = new Map();
+    for (const rel of files) {
+      const p = path.join(repoRoot, ...rel.split('/'));
+      if (!fs.existsSync(p)) continue;
+      for (const it of parseChecklist(fs.readFileSync(p, 'utf8'), rel)) {
+        assert.ok(!seen.has(it.id), `${it.id} in ${rel} also in ${seen.get(it.id)}`);
+        seen.set(it.id, rel);
+      }
+    }
+  });
+
+  it('loadGateItems loads the real core lists without warnings', () => {
+    const { items, warnings } = loadGateItems(repoRoot, []);
+    assert.deepEqual(warnings, []);
+    assert.ok(items.filter((it) => it.gate === 'G1').length >= 17);
+    assert.ok(items.filter((it) => it.gate === 'G2').length >= 12);
   });
 });
