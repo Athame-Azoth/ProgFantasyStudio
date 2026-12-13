@@ -19,7 +19,7 @@ export const SYSTEM_STAGES = {
   'cross-tier': ['CP-10', 'CP-12'],
 };
 
-const DEFAULT_GATES = ['G1', 'G2', 'G3'];
+const DEFAULT_GATES = ['G1', 'G2', 'G3', 'G4'];
 const CORE_WORLD_SUFFIX = '_studio/checklists/core-world.md';
 const absOf = (root, rel) => path.join(root, ...rel.split('/'));
 const slugify = (s) => s.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
