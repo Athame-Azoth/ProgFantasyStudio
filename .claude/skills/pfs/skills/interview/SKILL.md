@@ -1,6 +1,6 @@
 ---
 name: interview
-description: Interview or roleplay a character as of a snapshot (heroine auditions arrive in Phase 6)
+description: Interview or roleplay a character as of a snapshot, or audition a heroine concept
 disable-model-invocation: true
 argument-hint: "<character> [--roleplay] [--as-of <snapshot>] [--with <Name,Name>]"
 ---
@@ -15,8 +15,7 @@ The character speaks as of one snapshot and knows only what that point allows. T
 
 - Read `series/ACTIVE.md` and the series `STATE.md`. No active series: point to `/pfs:new-series` and stop.
 - Find the head sheet `series/<slug>/cast/<Name>/<Name>.md` (Glob).
-- A name found only in `series/<slug>/parking/`: "Heroine concepts are auditioned in Phase 6; capture more detail in the parking note for now." (D-11) Stop.
-- No head sheet: say characters are created through a session and `/pfs:promote`, and offer a brainstorm instead.
+- No head sheet and the name is a heroine concept (`series/<slug>/parking/`, `idea_kind: heroine`) or the author asked for an audition: follow [audition.md](audition.md). Otherwise say characters are created through a session and `/pfs:promote`, and offer a brainstorm instead.
 
 ## 2. Ground (D-11)
 
@@ -67,5 +66,5 @@ Interviews and roleplay are always logged.
 ## Never
 
 - Write or edit canon notes or snapshots, or promote anything from here.
-- Interview a parked concept, or start a heroine audition (Phase 6).
+- Audition a parked concept that is not a heroine or love-interest concept.
 - Reveal later canon in character, or write vault notes through Bash.

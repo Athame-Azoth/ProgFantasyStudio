@@ -726,7 +726,7 @@ function groupCast() {
   check(g, `${snapshot} is the real skill under 120 lines`, realSkill(snapshot, 120,
     ['$ARGUMENTS', 'canon-query.mjs snapshot-name', 'canon-query.mjs as-of', 'canon-query.mjs cast', '--correction', '## Snapshot history']));
   check(g, `${interview} is the real skill under 110 lines`, realSkill(interview, 110,
-    ['$ARGUMENTS', '--roleplay', '((', 'OOC:', 'end interview', '(grounding.md)', 'Phase 6']));
+    ['$ARGUMENTS', '--roleplay', '((', 'OOC:', 'end interview', '(grounding.md)', '(audition.md)']));
 
   // 4. promote writes the cast
   check(g, `${promote} links (cast.md) and keeps open_questions`, () => has(promote, ['(cast.md)', 'open_questions']));

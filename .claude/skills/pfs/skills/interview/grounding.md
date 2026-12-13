@@ -34,3 +34,5 @@ A reason is a relationship, a faction membership, presence at the event, or rank
 - `stat_*` numbers the fiction does not show.
 - Any canon with `t_sort` after the snapshot.
 - Planned snapshots, when grounded in canon.
+
+In an audition ([audition.md](audition.md)) the parked concept grounds Claude only; she never refers to it.

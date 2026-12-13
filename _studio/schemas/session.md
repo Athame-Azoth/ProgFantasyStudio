@@ -30,6 +30,7 @@ For interviews and roleplay, `snapshot` names the snapshot the conversation is g
 - Frontmatter: `mode: interview` or `mode: roleplay`, `character`, `snapshot`, `t_sort` (the snapshot's), and `characters` for an ensemble.
 - Body: a summary plus the author's words verbatim, with the character's key lines quoted as `> ` lines.
 - Every new fact the character reveals becomes a `### P<n>` proposal with `Ruling: open`, appended in the same turn.
+- Heroine audition: `mode: interview`; `character`, `snapshot` and `t_sort` are omitted because no sheet exists yet.
 - Nothing in an interview or roleplay session is canon (D-10).
 
 ## Fields
