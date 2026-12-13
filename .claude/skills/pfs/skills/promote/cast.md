@@ -7,12 +7,13 @@ Promote is the only path that makes cast notes canon. A canon character is a hea
 - An accepted proposal that creates a character (it defines a new cast member, or its `Covers:` line lists CA-* IDs).
 - `/pfs:promote --direct make <Name> canon` for a `status: draft` sheet at `series/<slug>/cast/<Name>/<Name>.md` (made from `_studio/templates/character-full.md` or `character-line.md`). This is the only way a template sheet becomes canon.
 - Any accepted change that adds a link to a relationship list (allies, rivals, enemies, mentors, family, bonds) on a canon head sheet.
-- Characters are never created by `/pfs:snapshot`, and heroine concepts in `parking/` are developed in Phase 6.
+- Characters are never created by `/pfs:snapshot`, and heroine concepts in `parking/` are auditioned with `/pfs:interview`, then promoted with [heroine.md](heroine.md).
+- A `heroine` or `love-interest` character also follows [heroine.md](heroine.md).
 
 ## Before the confirmation
 
 1. Names: run `node scripts/canon-query.mjs check-name --name "<Name>"` and, for names Claude generated, the naming procedure (`.claude/skills/pfs/skills/worldbuild/naming.md`, `node scripts/canon-query.mjs check-names --series <slug> --names "<A,B>"`).
-2. Foundation (principle 3): run `node scripts/readiness.mjs --series <slug> --gate G1,G2 --json`. If G1 or G2 is below 100% and not passed or overridden, say so in one line and continue. This is a warning, never a refusal. An MC is not required (D-19); deriving the MC from the world is `/pfs:protagonist` (Phase 6).
+2. Foundation (principle 3): run `node scripts/readiness.mjs --series <slug> --gate G1,G2 --json`. If G1 or G2 is below 100% and not passed or overridden, say so in one line and continue. This is a warning, never a refusal. An MC is not required (D-19); deriving the MC from the world is `/pfs:protagonist`. A full `role: mc` sheet may omit `faction` (D-19).
 3. Time (D-04): the baseline sits at story start: `book: 1`, `chapter: 0`, `story_sort: 1000`, `precision: book`. A late entrant gets the baseline at their first appearance (the book and chapter the author names, `story_sort = book * 1000 + chapter`). Get `t_year`, `t_day`, `t_sort` and `t_label` from `node scripts/canon-query.mjs date --series <slug> --year <Y> --month <name|n> --day <d>`.
 4. No calendar note (the `date` command fails): warn "No calendar note yet; the calendar stage is open." Ask the author for an integer year and a 0-based day, set `t_sort = year * 1000 + day` and `t_label: "Year <Y> (no calendar yet)"`. Record the override:
    - in the decision, a `## Consequences` line `Override: no calendar note; the author gave year <Y>, day <D> directly.`;
