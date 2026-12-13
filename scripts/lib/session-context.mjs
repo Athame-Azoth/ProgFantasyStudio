@@ -23,7 +23,7 @@ function stateLine(state, slug) {
   const fm = state.fm;
   const facets = Array.isArray(fm.facets) && fm.facets.length ? fm.facets.join(', ') : 'unset';
   const gates = [1, 2, 3, 4, 5, 6].map((i) => `G${i}=${val(fm[`gate_g${i}`])}`).join(' ');
-  return `STATE: phase=${val(fm.phase)}; facets=${facets}; tone=${val(fm.tone)}; heat=${val(fm.heat)}; primary_axis=${val(fm.primary_axis)}; gates ${gates}`;
+  return `STATE: phase=${val(fm.phase)}; facets=${facets}; tone=${val(fm.tone)}; heat=${val(fm.heat)}; heroine_pacing=${val(fm.heroine_pacing)}; primary_axis=${val(fm.primary_axis)}; gates ${gates}`;
 }
 
 const decisionEntry = (d, withArea) =>
