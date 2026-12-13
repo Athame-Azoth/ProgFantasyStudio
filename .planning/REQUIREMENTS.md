@@ -88,7 +88,7 @@
 - [ ] **PLN-02**: With `/pfs:outline`, the author can workshop a series arc and book outlines that follow from the world, cast, progression milestones, and heroine beats
 - [ ] **PLN-03**: Outline milestones produce planned snapshots for the MC and the heroines
 - [ ] **PLN-04**: A conflict-mix check flags outlines where every conflict can be solved by getting stronger
-- [ ] **PLN-05**: A read-only continuity auditor agent checks outlines and planned snapshots against canon
+- [x] **PLN-05**: A read-only continuity auditor agent checks outlines and planned snapshots against canon
 - [x] **PLN-06**: Readiness gate G6 (Outline) has a checklist
 
 ### Tooling (TLS)
@@ -202,7 +202,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PLN-02 | Phase 7 | Pending |
 | PLN-03 | Phase 7 | Pending |
 | PLN-04 | Phase 7 | Pending |
-| PLN-05 | Phase 7 | Pending |
+| PLN-05 | Phase 7 | Complete |
 | PLN-06 | Phase 7 | Complete |
 | TLS-01 | Phase 8 | Pending |
 | TLS-02 | Phase 8 | Pending |
