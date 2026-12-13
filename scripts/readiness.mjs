@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // readiness.mjs - read-only readiness rollup per gate (TLS-04). Never writes files.
-//   node scripts/readiness.mjs [--series <slug>] [--gate G1,G2,G3,G4,G5] [--stages] [--json] [--root <dir>]
-// Gates default to G1-G5; --gate narrows or widens the set.
+//   node scripts/readiness.mjs [--series <slug>] [--gate G1,G2,G3,G4,G5,G6] [--stages] [--json] [--root <dir>]
+// Gates default to G1-G6; --gate narrows or widens the set.
 // Without --series the active series (series/ACTIVE.md) is used.
 // Text mode prints the gate report (COVERED / WAIVED / MISSING / STRAY / READY / WARN lines);
 // --stages prints STAGE and NEXT lines instead. --json prints { series, gates, stray, warnings[, stages] }.
@@ -43,7 +43,7 @@ try {
 const root = values.root ? path.resolve(values.root) : DEFAULT_ROOT;
 const absOf = (rel) => path.join(root, ...rel.split('/'));
 
-let gates = ['G1', 'G2', 'G3', 'G4', 'G5'];
+let gates = ['G1', 'G2', 'G3', 'G4', 'G5', 'G6'];
 if (values.gate !== undefined) {
   if (!GATE_ARG_RE.test(values.gate)) fail(`bad --gate value: ${values.gate} (use G1-G6, comma-separated)`);
   gates = [...new Set(values.gate.split(','))];
