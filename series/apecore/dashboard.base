@@ -6,43 +6,87 @@ views:
     name: Cast by tier
     filters:
       and:
-        - 'type == "character"'
+        - type == "character"
     groupBy:
-      property: note.realm_tier
+      property: realm_tier
       direction: DESC
-    order: [file.name, role, sheet_detail, realm, realm_stage_label, faction, as_of, t_label]
+    order:
+      - file.name
+      - role
+      - sheet_detail
+      - realm
+      - realm_stage_label
+      - faction
+      - as_of
+      - t_label
   - type: table
     name: Latest snapshots
     filters:
       and:
-        - 'type == "character"'
+        - type == "character"
+    order:
+      - file.name
+      - as_of
+      - t_label
+      - realm
+      - realm_tier
+      - needs_review
     sort:
       - property: t_sort
         direction: DESC
-    order: [file.name, as_of, t_label, realm, realm_tier, needs_review]
   - type: table
     name: Snapshot archive
     filters:
       and:
-        - 'type == "snapshot"'
+        - type == "snapshot"
     groupBy:
-      property: note.character
+      property: character
       direction: ASC
+    order:
+      - file.name
+      - track
+      - status
+      - t_label
+      - book
+      - chapter
+      - realm
+      - realm_tier
+      - revision
+      - supersedes
     sort:
       - property: t_sort
         direction: DESC
       - property: revision
         direction: DESC
-    order: [file.name, track, status, t_label, book, chapter, realm, realm_tier, revision, supersedes]
   - type: table
     name: Relationships
     filters:
       and:
-        - 'type == "character"'
-    order: [file.name, faction, organization, affiliations, allies, rivals, enemies, mentors, family, bonds]
+        - type == "character"
+    order:
+      - file.name
+      - faction
+      - organization
+      - affiliations
+      - allies
+      - rivals
+      - enemies
+      - mentors
+      - family
+      - bonds
   - type: table
     name: Gates and open questions
     filters:
       and:
-        - 'type == "state"'
-    order: [file.name, phase, gate_g1, gate_g2, gate_g3, gate_g4, gate_g5, gate_g6, open_questions, last_decision]
+        - type == "state"
+    order:
+      - file.name
+      - phase
+      - gate_g1
+      - gate_g2
+      - gate_g3
+      - gate_g4
+      - gate_g5
+      - gate_g6
+      - open_questions
+      - last_decision
