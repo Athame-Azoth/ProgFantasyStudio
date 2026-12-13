@@ -127,7 +127,20 @@ Plans:
   3. The series dashboard (Bases) shows the cast by realm/tier, latest snapshots, open questions, and gate status. An as-of query (DataviewJS) correctly answers "everyone at realm X as of Year N".
   4. Through `/pfs:interview`, the author can talk to a character as of a named snapshot. The character only knows what that snapshot allows, the author can step out of character at any time, and the transcript is non-canon by default.
   5. The G4 Cast checklist shows in `/pfs:status`, including whether a cast exists independently of the MC. Character-to-character and character-to-faction relationships can be queried.
-**Plans**: TBD
+**Plans**: 11 plans
+
+Plans:
+- [ ] 05-01-PLAN.md — Registry: facet sheet-fields, query type (22 types), STATE open_questions, session characters, cast schema rules; types.json + DataviewJS data.json (Wave 1, checkpoint)
+- [ ] 05-02-PLAN.md — lib/cast.mjs names, revisions, as-of resolution; canon-query snapshot-name and as-of (TDD) (Wave 1)
+- [ ] 05-03-PLAN.md — Write-once PreToolUse guard for baseline/actual snapshots, hook tests, settings check (Wave 1)
+- [ ] 05-04-PLAN.md — G4 core-cast checklist (CA), readiness default G1-G4, prefix disjointness test (Wave 1)
+- [ ] 05-05-PLAN.md — lib/cast.mjs head sync, mirrors, hints, open_questions drift; canon-query cast (TDD) (Wave 2)
+- [ ] 05-06-PLAN.md — Skeleton dashboard.base and queries/as-of.md with mock-dv equivalence tests; backfill (Wave 2)
+- [ ] 05-07-PLAN.md — Templater character templates (full, line) with render-and-lint test (Wave 2)
+- [ ] 05-08-PLAN.md — promote/cast.md: head + baseline, mirrors, template sheets, calendar override (Wave 3)
+- [ ] 05-09-PLAN.md — Real /pfs:snapshot and /pfs:interview (+ grounding.md) (Wave 3)
+- [ ] 05-10-PLAN.md — Router rows, /pfs:status G4 report, check-foundation cast group (Wave 4)
+- [ ] 05-11-PLAN.md — Live UAT on a throwaway series, cleanup (Wave 5, checkpoint)
 **Research**: Likely needed (DataviewJS groupBy/sort/first for latest-snapshot-per-character on the installed version; Bases formulas and `.base` syntax)
 **UI hint**: yes (note: the "UI" here is an Obsidian Bases dashboard, not a web frontend; `/gsd:ui-phase` may be skipped if it doesn't apply)
 
