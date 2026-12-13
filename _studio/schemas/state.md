@@ -21,6 +21,8 @@ Link it by path (`[[series/<slug>/STATE|STATE]]`), never by bare basename.
 
 Gates are six flat fields, `gate_g1` to `gate_g6`. Overrides are recorded in the `## Overrides` body list plus a decision note, never as nested YAML.
 
+Gate states move `not-started` -> `in-progress` (first covered item) -> `passed` (100% resolved and the author confirms, D-09) or `overridden` (below 100%, decision plus an `## Overrides` line). All changes go through `/pfs:promote`.
+
 ## Fields
 
 | Field | Required | Meaning |
@@ -45,6 +47,7 @@ Gates are six flat fields, `gate_g1` to `gate_g6`. Overrides are recorded in the
 | `aliases`, `tags`, `cssclasses` | optional | Obsidian defaults |
 | `facets` | optional | Declared genre facets; `[]` until Phase 3 |
 | `last_decision` | optional | Most recent decision ID (`D-####`), or empty |
+| `gate_waived` | optional | Checklist IDs waived as not applicable (D-10), e.g. `[XR-04]`; each has a D-#### decision |
 
 ## Ordering fields
 
@@ -64,7 +67,7 @@ None; there is one STATE.md per series.
 type: state
 version: 1
 required: [type, status, schema_version, series, display_name, logline, phase, tone, heat, primary_axis, gate_g1, gate_g2, gate_g3, gate_g4, gate_g5, gate_g6, created]
-optional: [aliases, tags, cssclasses, facets, last_decision]
+optional: [aliases, tags, cssclasses, facets, last_decision, gate_waived]
 statuses: [canon]
 ```
 

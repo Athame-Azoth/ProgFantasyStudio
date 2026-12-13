@@ -25,6 +25,7 @@ A realm note describes one rung of the series power ladder: a cultivation realm,
 | `display_name`, `native_name`, `aliases` | optional | True names |
 | `tags`, `cssclasses` | optional | Obsidian defaults |
 | `sources`, `affects` | optional | Decisions and constrained notes |
+| `covers` | optional | Readiness checklist IDs this canon note covers (D-07); written by `/pfs:promote`, counted by `readiness.mjs` only when `status: canon` |
 | `system_version` | optional | System version this realm was defined under |
 | `realm_stage_count` | optional | Number of sub-stages |
 | `path` | optional | Pathway or class line, when the ladder differs per path |
@@ -46,7 +47,7 @@ A realm note describes one rung of the series power ladder: a cultivation realm,
 type: realm
 version: 1
 required: [type, status, schema_version, series, progression_model, realm, realm_tier]
-optional: [display_name, native_name, aliases, tags, cssclasses, sources, affects, system_version, realm_stage_count, path, needs_review, review_reason]
+optional: [display_name, native_name, aliases, tags, cssclasses, sources, affects, covers, system_version, realm_stage_count, path, needs_review, review_reason]
 ```
 
 ```yaml pfs-example

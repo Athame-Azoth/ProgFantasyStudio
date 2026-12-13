@@ -46,6 +46,7 @@ A character note is the **head sheet** for one member of the cast: who they are 
 | `native_name`, `aliases` | optional | True names |
 | `tags`, `cssclasses` | optional | Obsidian defaults |
 | `sources` | optional | Decisions this sheet rests on |
+| `covers` | optional | Readiness checklist IDs this canon note covers (D-07); written by `/pfs:promote`, counted by `readiness.mjs` only when `status: canon` |
 | `organization` | optional | Sect / guild / academy membership when distinct from faction |
 | `realm_stage`, `realm_stage_label` | optional | Sub-stage (integer) and its label |
 | `path`, `level` | optional | Class or pathway; level only if the system shows levels |
@@ -82,7 +83,7 @@ type: character
 version: 1
 required: [type, status, schema_version, series, role, sheet_detail, realm, realm_tier, t_sort]
 required_full: [display_name, species, faction, progression_model]
-optional: [native_name, aliases, tags, cssclasses, sources, organization, realm_stage, realm_stage_label, path, level, physique, bloodline, comprehension, affiliations, allies, rivals, enemies, mentors, family, bonds, as_of, t_year, t_day, t_label, system_version, power_rating, needs_review, review_reason]
+optional: [native_name, aliases, tags, cssclasses, sources, covers, organization, realm_stage, realm_stage_label, path, level, physique, bloodline, comprehension, affiliations, allies, rivals, enemies, mentors, family, bonds, as_of, t_year, t_day, t_label, system_version, power_rating, needs_review, review_reason]
 patterns: ["stat_[a-z][a-z0-9_]*"]
 ```
 

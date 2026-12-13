@@ -23,6 +23,7 @@ A faction note describes one organized power: a sect, clan, guild, empire, acade
 | `display_name`, `native_name`, `aliases` | optional | True names |
 | `tags`, `cssclasses` | optional | Obsidian defaults |
 | `sources`, `affects` | optional | Decisions and constrained notes |
+| `covers` | optional | Readiness checklist IDs this canon note covers (D-07); written by `/pfs:promote`, counted by `readiness.mjs` only when `status: canon` |
 | `parent_faction` | optional | Faction this one belongs to |
 | `allies`, `rivals`, `enemies` | optional | Quoted wikilinks to other factions |
 | `realm_tier` | optional | Apex tier the faction fields (its strongest members) |
@@ -46,7 +47,7 @@ A faction note describes one organized power: a sect, clan, guild, empire, acade
 type: faction
 version: 1
 required: [type, status, schema_version, series, faction_kind]
-optional: [display_name, native_name, aliases, tags, cssclasses, sources, affects, parent_faction, allies, rivals, enemies, realm_tier, power_rating, t_year, t_day, t_sort, t_label, needs_review, review_reason]
+optional: [display_name, native_name, aliases, tags, cssclasses, sources, affects, covers, parent_faction, allies, rivals, enemies, realm_tier, power_rating, t_year, t_day, t_sort, t_label, needs_review, review_reason]
 ```
 
 ```yaml pfs-example
