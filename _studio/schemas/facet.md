@@ -76,7 +76,7 @@ Regex: `^- \[ \] ([A-Z]{2,3}-\d{2}) \[(G[1-6])\] (.+)$`
 
 - Numbered from 01. IDs never renumber.
 - A retired item keeps its line, with ` (retired)` appended.
-- Gate tags: progression and interface items are mostly `[G2]` System; skin and world-structure items `[G1]` World; reader-path items `[G3]` Reader-playability; relationship items `[G4]` Cast.
+- Gate tags: progression and interface items are mostly `[G2]` System; skin and world-structure items `[G1]` World; reader-path items `[G3]` Reader-playability; relationship items are `[G4]` Cast (gacha-roster and `relationship.none`), except the harem heroine items, which are `[G5]` Protagonist/Conflict; harem progression coupling (HM-07) stays `[G2]`.
 - Phase 4 `readiness.mjs` consumes these items.
 
 ## MODULE.md body sections
