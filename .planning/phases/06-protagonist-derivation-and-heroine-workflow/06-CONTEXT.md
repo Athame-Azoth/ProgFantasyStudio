@@ -42,6 +42,13 @@ Not in this phase: series arc, book outlines, power curve and planned snapshots 
 - **D-17:** A deliberate overlap (twins, a mirror rival) is waived with a short decision, after which that pair stops being flagged.
 - Already fixed by HER-08: when G5 is incomplete, planning skills offer fill the gap, continue as draft, or record an override.
 
+### Decided after research (author, during plan-phase)
+- **D-18:** Heroine-pacing preset defaults, editable, with per-heroine overrides. `slow-burn`: at most 1 new heroine per book, meet to commitment about 3 or more books. `steady`: about 1 per book, about 2 books. `fast`: 2 or more per book allowed, within about 1 book.
+- **D-19:** `faction` becomes optional on a full character sheet for `role: mc` only, so an unaffiliated MC passes lint. Heroines and love interests still require one (HER-04).
+- **D-20:** Add a `love-interest` character role. It uses the same note, audition, promote and bond-placement path as a heroine; harem checklist items and roster checks still apply only when the facet is declared. G5's anchor item (D-13) stays about the anchor heroine.
+- **D-21:** Using the `love-interest` role shows an advisory warning that ProgFantasyStudio is built around markets dominated by straight male readers. It never blocks. The future OtomeFantasyStudio fork is recorded in `.planning/seeds/SEED-001-otome-fantasy-studio.md` and is out of scope here.
+- **D-22:** The premise promote sets STATE `phase: protagonist`.
+
 ### Claude's Discretion
 - Premise note type, filename and folder; heroine note folder (`SKELETON.md` says later phases add `heroines/`).
 - Form of the roadmap view (Bases or DataviewJS), with a plain-text fallback.
