@@ -2,7 +2,7 @@
 // check-foundation.mjs - structural assertions for every Phase 1 convention.
 //
 // Usage: node scripts/check-foundation.mjs [--only group1,group2,...]
-// Groups: layout, git, obsidian, rules, claudemd, style, plugin, hooks, canon, world
+// Groups: layout, git, obsidian, rules, claudemd, style, plugin, hooks, canon, world, cast
 //
 // Each check prints one line:
 //   PASS [group] <description>
@@ -199,6 +199,12 @@ function groupObsidian() {
     const errs = Object.entries(expect).filter(([k, v]) => t[k] !== v).map(([k, v]) => `${k}=${JSON.stringify(t[k])} (want ${v})`);
     return want(errs.length === 0, errs.join(', '));
   });
+  const dv = '.obsidian/plugins/dataview/data.json';
+  // Only this key: Dataview rewrites the full settings object later.
+  check(g, `${dv} enables DataviewJS`, () => {
+    const v = readJson(dv).enableDataviewJs;
+    return want(v === true, `enableDataviewJs=${JSON.stringify(v)}`);
+  });
   const tracked = (() => {
     try {
       return new Set(git(['-c', 'core.quotePath=false', 'ls-files', '.obsidian']).split('\n').filter(Boolean));
@@ -206,7 +212,7 @@ function groupObsidian() {
       return new Set();
     }
   })();
-  for (const f of [core, comm, types, tpl, '.obsidian/plugins/templater-obsidian/main.js', '.obsidian/plugins/dataview/main.js']) {
+  for (const f of [core, comm, types, tpl, '.obsidian/plugins/templater-obsidian/main.js', '.obsidian/plugins/dataview/main.js', dv]) {
     check(g, `${f} is tracked in git`, () => want(tracked.has(f), 'not tracked'));
   }
   check(g, '.obsidian/workspace.json is not tracked in git', () => want(!tracked.has('.obsidian/workspace.json'), 'workspace.json is tracked'));
@@ -675,6 +681,92 @@ function groupWorld() {
   });
 }
 
+function groupCast() {
+  const g = 'cast';
+  const skills = '.claude/skills/pfs/skills';
+  const snapshot = `${skills}/snapshot/SKILL.md`;
+  const interview = `${skills}/interview/SKILL.md`;
+  const status = `${skills}/status/SKILL.md`;
+  const promote = `${skills}/promote/SKILL.md`;
+  const promoteCast = `${skills}/promote/cast.md`;
+  const checklist = '_studio/checklists/core-cast.md';
+  const core = '.claude/rules/pfs-core.md';
+
+  const lacks = (t, needles) => needles.filter((n) => !t.includes(n));
+  const has = (rel, needles) => {
+    const missing = lacks(read(rel), needles);
+    return want(missing.length === 0, `missing ${missing.join(', ')}`);
+  };
+  const realSkill = (rel, max, needles) => () => {
+    const t = read(rel);
+    if (t.includes('Not built yet')) return 'still says Not built yet';
+    const missing = lacks(t, needles);
+    if (missing.length) return `missing ${missing.join(', ')}`;
+    const n = lineCount(t);
+    return want(n < max, `${n} lines`);
+  };
+
+  // 1. Phase 5 artifacts exist
+  for (const f of [
+    'scripts/lib/cast.mjs',
+    'scripts/test/cast.test.mjs',
+    'scripts/guard-snapshot.mjs',
+    'scripts/test/templates.test.mjs',
+    checklist,
+    '_studio/schemas/query.md',
+    '_studio/templates/character-full.md',
+    '_studio/templates/character-line.md',
+    promoteCast,
+    `${skills}/interview/grounding.md`,
+  ]) {
+    check(g, `${f} exists`, () => want(isFile(f), 'missing file'));
+  }
+
+  // 2-3. snapshot and interview skills are real
+  check(g, `${snapshot} is the real skill under 120 lines`, realSkill(snapshot, 120,
+    ['$ARGUMENTS', 'canon-query.mjs snapshot-name', 'canon-query.mjs as-of', 'canon-query.mjs cast', '--correction', '## Snapshot history']));
+  check(g, `${interview} is the real skill under 110 lines`, realSkill(interview, 110,
+    ['$ARGUMENTS', '--roleplay', '((', 'OOC:', 'end interview', '(grounding.md)', 'Phase 6']));
+
+  // 4. promote writes the cast
+  check(g, `${promote} links (cast.md) and keeps open_questions`, () => has(promote, ['(cast.md)', 'open_questions']));
+  check(g, `${promoteCast} documents baselines, mirrors and template sheets`, () =>
+    has(promoteCast, ['canon-query.mjs snapshot-name', 'mirror, can decline', 'make <Name> canon']));
+
+  // 5. core-cast checklist
+  check(g, `${checklist} is a gate-checklist with prefix CA and 5 G4 items`, () => {
+    const f = fm(checklist);
+    if (f.type !== 'gate-checklist') return `type=${JSON.stringify(f.type)}`;
+    if (f.checklist_prefix !== 'CA') return `checklist_prefix=${JSON.stringify(f.checklist_prefix)}`;
+    const n = (body(checklist).match(/^- \[ \] CA-0[1-5] \[G4\] /gm) || []).length;
+    return want(n === 5, `${n} CA-0x [G4] lines`);
+  });
+
+  // 6-7. status report and router
+  check(g, `${status} shows G1-G4 with cast hints`, () => has(status, ['canon-query.mjs cast', 'G1-G4']));
+  for (const f of [status, core]) {
+    check(g, `${f} no longer says G1-G3`, () => want(!read(f).includes('G1-G3'), 'stale G1-G3 present'));
+  }
+  check(g, `${core} routes Phase 5 work`, () => has(core, ['/pfs:snapshot <character>', 'promote/cast.md', 'canon-query.mjs as-of']));
+  check(g, `${core} has no route still marked Phase 5`, () =>
+    want(!/\|\s*Phase 5\s*\|\s*$/m.test(read(core)), 'a table row ends in Phase 5'));
+
+  // 8. schemas
+  for (const [f, needle] of [
+    ['_studio/schemas/session.md', 'character, characters'],
+    ['_studio/schemas/snapshot.md', "## Knows / doesn't know"],
+    ['_studio/schemas/state.md', 'open_questions'],
+  ]) {
+    check(g, `${f} contains ${needle}`, () => has(f, [needle]));
+  }
+
+  // 9. only the two character templates (D-24); .gitkeep belongs to the layout group
+  check(g, '_studio/templates/ holds exactly character-full.md and character-line.md', () => {
+    const md = fs.readdirSync(abs('_studio/templates')).filter((n) => n.endsWith('.md')).sort();
+    return want(md.join(',') === 'character-full.md,character-line.md', `found ${md.join(', ')}`);
+  });
+}
+
 const GROUPS = {
   layout: groupLayout,
   git: groupGit,
@@ -686,6 +778,7 @@ const GROUPS = {
   hooks: groupHooks,
   canon: groupCanon,
   world: groupWorld,
+  cast: groupCast,
 };
 
 // ---------------------------------------------------------------- main
