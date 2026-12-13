@@ -108,6 +108,11 @@ export function loadCast(root, slug) {
   return { characters, snapshots };
 }
 
+// Snapshot rank at equal t_sort: actual over baseline/planned, then higher revision (default 1).
+const snapRank = (s) => (s.fm.track === 'baseline' ? 0 : 1) * 1000 + (Number.isInteger(s.fm.revision) ? s.fm.revision : 1);
+/** True when snapshot s outranks b: later t_sort, then snapRank. */
+const isNewer = (s, b) => s.fm.t_sort > b.fm.t_sort || (s.fm.t_sort === b.fm.t_sort && snapRank(s) > snapRank(b));
+
 // Mirrored by the dataviewjs block in _studio/skeleton/SKELETON.md (queries/as-of.md); change both together.
 export function resolveAsOf({ characters, snapshots, cutoff, track = 'canon', realmTier = null, character = null }) {
   const planned = track === 'planned';
@@ -119,13 +124,12 @@ export function resolveAsOf({ characters, snapshots, cutoff, track = 'canon', re
     && !['rejected', 'superseded'].includes(s.fm.status)
     && (planned || s.fm.status === 'canon'));
   const gone = new Set(snaps.map((s) => linkTarget(s.fm.supersedes)).filter((x) => x !== null));
-  const rank = (s) => (s.fm.track === 'baseline' ? 0 : 1) * 1000 + (Number.isInteger(s.fm.revision) ? s.fm.revision : 1);
   const best = new Map();
   for (const s of snaps) {
     if (gone.has(s.basename) || s.fm.t_sort > cutoff) continue;
     const key = linkTarget(s.fm.character);
     const b = best.get(key);
-    if (!b || s.fm.t_sort > b.fm.t_sort || (s.fm.t_sort === b.fm.t_sort && rank(s) > rank(b))) best.set(key, s);
+    if (!b || isNewer(s, b)) best.set(key, s);
   }
   const rows = [];
   for (const c of characters) {
@@ -163,4 +167,46 @@ export function resolveAsOf({ characters, snapshots, cutoff, track = 'canon', re
 export function formatAsOf(rows) {
   if (!rows.length) return ['ASOF none'];
   return rows.map((r) => `ASOF ${r.character} tier=${r.realm_tier} realm="${r.realm}" t=${r.t_sort} ${r.t_label} <- ${r.snapshot ?? '(head sheet)'}`);
+}
+
+// Head-sheet keys owned by the as_of snapshot (D-02); every stat_* key on the snapshot is added dynamically.
+// Relationships, wants and voice live on the head sheet only and are never compared.
+export const SNAPSHOT_OWNED_KEYS = [
+  'realm', 'realm_tier', 'realm_stage', 'realm_stage_label', 't_year', 't_day', 't_sort', 't_label',
+  'level', 'path', 'physique', 'bloodline', 'grade', 'grade_tier', 'spirit_root', 'profession_rank',
+  'digestion', 'floor', 'element', 'corruption', 'bond_stage', 'bond_stage_rank',
+];
+
+/** Head-sheet sync findings [{ kind: 'SYNC'|'BASELINE', character, detail }] for canon characters, in input order. */
+export function headSync({ characters, snapshots }) {
+  const findings = [];
+  for (const c of characters) {
+    if (c.fm.type !== 'character' || c.fm.status !== 'canon') continue;
+    const own = snapshots.filter((s) => s.fm.type === 'snapshot'
+      && linkTarget(s.fm.character) === c.name
+      && s.fm.status === 'canon'
+      && ['baseline', 'actual'].includes(s.fm.track));
+    const gone = new Set(own.map((s) => linkTarget(s.fm.supersedes)).filter((x) => x !== null));
+    const canonSnaps = own.filter((s) => Number.isInteger(s.fm.t_sort) && !gone.has(s.basename));
+    if (!canonSnaps.length) {
+      if (c.fm.sheet_detail === 'full') findings.push({ kind: 'BASELINE', character: c.name, detail: 'full sheet has no canon baseline' });
+      continue;
+    }
+    let newest = canonSnaps[0];
+    for (const s of canonSnaps.slice(1)) if (isNewer(s, newest)) newest = s;
+    const current = linkTarget(c.fm.as_of);
+    if (current !== newest.basename) {
+      findings.push({ kind: 'SYNC', character: c.name, detail: `as_of -> ${current ?? 'none'} but newest baseline/actual is ${newest.basename}` });
+      continue;
+    }
+    const keys = [...SNAPSHOT_OWNED_KEYS, ...Object.keys(newest.fm).filter((k) => k.startsWith('stat_') && !SNAPSHOT_OWNED_KEYS.includes(k))];
+    for (const k of keys) {
+      const sv = newest.fm[k];
+      if (sv === null || sv === undefined) continue;
+      if (JSON.stringify(c.fm[k]) !== JSON.stringify(sv)) {
+        findings.push({ kind: 'SYNC', character: c.name, detail: `${k} ${JSON.stringify(c.fm[k] ?? null)} != ${JSON.stringify(sv)} (as_of ${newest.basename})` });
+      }
+    }
+  }
+  return findings;
 }
