@@ -165,8 +165,8 @@ describe('real registry per-doc', () => {
 describe('real registry complete', () => {
   const ALL = ['world', 'faction', 'system', 'realm', 'technique', 'character', 'snapshot',
     'heroine', 'decision', 'session', 'outline', 'schema', 'parking', 'state', 'facet', 'facet-part', 'tone',
-    'location', 'item', 'glossary', 'gate-checklist', 'query'];
-  it('loads all 22 types', () => {
+    'location', 'item', 'glossary', 'gate-checklist', 'query', 'premise'];
+  it('loads all 23 types', () => {
     const r = loadRegistry(repoRoot);
     assert.deepEqual(Object.keys(r.types).sort(), [...ALL].sort());
   });
@@ -192,7 +192,7 @@ describe('real registry complete', () => {
   });
   it('every schema doc except _fields and filenames has one example block', () => {
     const docs = fs.readdirSync(schemaDir).filter((f) => f.endsWith('.md') && f !== '_fields.md' && f !== 'filenames.md');
-    assert.equal(docs.length, 22);
+    assert.equal(docs.length, 23);
     for (const f of docs) {
       const text = fs.readFileSync(path.join(schemaDir, f), 'utf8');
       assert.equal(countBlocks(text, 'pfs-example'), 1, f);
@@ -201,7 +201,7 @@ describe('real registry complete', () => {
   it('phase 3 facet and tone fields', () => {
     const r = loadRegistry(repoRoot);
     assert.deepEqual(r.errors, []);
-    assert.equal(Object.keys(r.types).length, 22);
+    assert.equal(Object.keys(r.types).length, 23);
     for (const t of ['facet', 'facet-part', 'tone']) assert.ok(r.types[t], `no ${t} type`);
     assert.deepEqual([...r.fields.type.enum].sort(), Object.keys(r.types).sort());
     assert.equal(r.fields.facet_id?.format, '^(_core-progression|(progression|interface|relationship|skin)\\.[a-z0-9-]+)$');
@@ -212,15 +212,15 @@ describe('real registry complete', () => {
     assert.equal(r.fields.tone_id?.format, '^[a-z0-9][a-z0-9-]*$');
     for (const t of ['facet', 'facet-part', 'tone']) assert.deepEqual(r.types[t]?.statuses, ['draft', 'canon'], t);
     const docs = fs.readdirSync(schemaDir).filter((f) => f.endsWith('.md') && f !== '_fields.md' && f !== 'filenames.md');
-    assert.equal(docs.length, 22);
+    assert.equal(docs.length, 23);
   });
 });
 
 describe('phase 2 registry', () => {
   const r = loadRegistry(repoRoot);
-  it('loads 22 types with no errors', () => {
+  it('loads 23 types with no errors', () => {
     assert.deepEqual(r.errors, []);
-    assert.equal(Object.keys(r.types).length, 22);
+    assert.equal(Object.keys(r.types).length, 23);
     assert.ok(r.types.parking && r.types.state);
   });
   it('type enum equals the loaded type set', () => {
@@ -247,15 +247,15 @@ describe('phase 2 registry', () => {
     assert.ok(t, 'no state type');
     for (const k of [...t.required, ...t.optional]) assert.ok(flat.includes(r.fields[k]?.kind), k);
   });
-  it('has 22 schema docs besides _fields and filenames', () => {
+  it('has 23 schema docs besides _fields and filenames', () => {
     const docs = fs.readdirSync(schemaDir).filter((f) => f.endsWith('.md') && f !== '_fields.md' && f !== 'filenames.md');
-    assert.equal(docs.length, 22);
+    assert.equal(docs.length, 23);
   });
 });
 
 describe('review fields and statuses', () => {
   const r = loadRegistry(repoRoot);
-  const CONTENT = ['world', 'faction', 'system', 'realm', 'technique', 'character', 'snapshot', 'heroine', 'outline', 'parking', 'location', 'item', 'glossary'];
+  const CONTENT = ['world', 'faction', 'system', 'realm', 'technique', 'character', 'snapshot', 'heroine', 'outline', 'parking', 'location', 'item', 'glossary', 'premise'];
   it('every content type accepts needs_review and review_reason', () => {
     for (const t of CONTENT) {
       assert.ok(r.types[t].optional.includes('needs_review'), `${t} lacks needs_review`);
@@ -283,9 +283,9 @@ describe('review fields and statuses', () => {
 
 describe('phase 4 registry', () => {
   const r = loadRegistry(repoRoot);
-  it('loads 22 types with no errors', () => {
+  it('loads 23 types with no errors', () => {
     assert.deepEqual(r.errors, []);
-    assert.equal(Object.keys(r.types).length, 22);
+    assert.equal(Object.keys(r.types).length, 23);
     for (const t of ['location', 'item', 'glossary', 'gate-checklist']) assert.ok(r.types[t], `no ${t} type`);
   });
   it('registers the phase 4 fields with flat kinds', () => {
@@ -305,8 +305,8 @@ describe('phase 4 registry', () => {
     for (const t of ['location', 'item', 'glossary', 'gate-checklist']) assert.equal(r.types[t].version, 1, t);
   });
   it('canon content types accept covers', () => {
-    for (const t of ['world', 'faction', 'system', 'realm', 'technique', 'character', 'location', 'item', 'glossary']) {
-      assert.ok(r.types[t].optional.includes('covers'), `${t} lacks covers`);
+    for (const t of ['world', 'faction', 'system', 'realm', 'technique', 'character', 'location', 'item', 'glossary', 'premise']) {
+      assert.ok(r.types[t]?.optional.includes('covers'), `${t} lacks covers`);
     }
   });
   it('state accepts gate_waived', () => {
@@ -316,9 +316,9 @@ describe('phase 4 registry', () => {
 
 describe('phase 5 registry', () => {
   const r = loadRegistry(repoRoot);
-  it('loads 22 types with no errors', () => {
+  it('loads 23 types with no errors', () => {
     assert.deepEqual(r.errors, []);
-    assert.equal(Object.keys(r.types).length, 22);
+    assert.equal(Object.keys(r.types).length, 23);
     assert.ok(r.types.query, 'no query type');
   });
   it('registers the facet sheet-fields with flat kinds', () => {
