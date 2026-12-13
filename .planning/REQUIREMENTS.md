@@ -61,15 +61,15 @@
 ### Characters & Snapshots (CHR)
 
 - [ ] **CHR-01**: Author can create statted character sheets (MC, heroines, and supporting cast: rivals, mentors, villains) that use the facet sheet-fields of the series
-- [ ] **CHR-02**: With `/pfs:snapshot`, the author can freeze a character's state as an immutable snapshot keyed by in-world time, book/chapter, and track (`baseline | planned | actual`)
-- [ ] **CHR-03**: Planned snapshots can be revised as numbered revisions, while baseline and actual snapshots are write-once
+- [x] **CHR-02**: With `/pfs:snapshot`, the author can freeze a character's state as an immutable snapshot keyed by in-world time, book/chapter, and track (`baseline | planned | actual`)
+- [x] **CHR-03**: Planned snapshots can be revised as numbered revisions, while baseline and actual snapshots are write-once
 - [ ] **CHR-04**: Each character's current sheet records which snapshot it reflects (`as_of`) and links to its snapshot history
 - [ ] **CHR-05**: Relationships between characters and with factions are recorded in queryable fields
 - [ ] **CHR-06**: A per-series dashboard (Bases) shows the cast by realm/tier, latest snapshots, open questions, and gate status
-- [ ] **CHR-07**: An as-of query (DataviewJS) answers "everyone at realm X as of Year N" using each character's latest snapshot at that time
+- [x] **CHR-07**: An as-of query (DataviewJS) answers "everyone at realm X as of Year N" using each character's latest snapshot at that time
 - [ ] **CHR-08**: With `/pfs:interview`, the author can interview or roleplay a character as of a named snapshot. The character only knows what that snapshot allows, and the author can step out of character at any time
 - [ ] **CHR-09**: Templater templates exist for author-created notes and match the canonical schemas
-- [ ] **CHR-10**: Readiness gate G4 (Cast) has a checklist, including that a cast exists independently of the MC
+- [x] **CHR-10**: Readiness gate G4 (Cast) has a checklist, including that a cast exists independently of the MC
 
 ### Protagonist & Heroines (HER)
 
@@ -181,15 +181,15 @@ Which phases cover which requirements. Updated during roadmap creation.
 | WLD-08 | Phase 4 | Complete |
 | WLD-09 | Phase 4 | Complete |
 | CHR-01 | Phase 5 | Pending |
-| CHR-02 | Phase 5 | Pending |
-| CHR-03 | Phase 5 | Pending |
+| CHR-02 | Phase 5 | Complete |
+| CHR-03 | Phase 5 | Complete |
 | CHR-04 | Phase 5 | Pending |
 | CHR-05 | Phase 5 | Pending |
 | CHR-06 | Phase 5 | Pending |
-| CHR-07 | Phase 5 | Pending |
+| CHR-07 | Phase 5 | Complete |
 | CHR-08 | Phase 5 | Pending |
 | CHR-09 | Phase 5 | Pending |
-| CHR-10 | Phase 5 | Pending |
+| CHR-10 | Phase 5 | Complete |
 | HER-01 | Phase 6 | Pending |
 | HER-02 | Phase 6 | Pending |
 | HER-03 | Phase 6 | Pending |
