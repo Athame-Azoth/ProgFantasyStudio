@@ -66,6 +66,11 @@ Facet folder names are the dotted facet IDs (`progression.cultivation-realms`), 
 | Studio checklist | `_studio/checklists/<name>.md` | `core-world.md` |
 | Query note | `series/<slug>/queries/<name>.md` | `as-of.md` |
 | Character template | `_studio/templates/character-full.md`, `character-line.md` | `character-full.md` |
+| Series outline | `series/<slug>/plans/<slug>-series-outline.md` | `demo-series-outline.md` |
+| Book outline | `series/<slug>/plans/<slug>-b<BB>-outline.md` | `demo-b01-outline.md` |
+| Arc outline | `series/<slug>/plans/<slug>-b<BB>-a<AA>-<arc-words>.md` | `demo-b01-a01-entry-trial.md` |
+
+Check each outline name with `node scripts/canon-query.mjs check-name --name <basename>`.
 
 Session topics are 2-5 lowercase ASCII words joined by hyphens; a same-day collision gets `-2`.
 

@@ -87,6 +87,8 @@ Two-sentence proposal text...
 - A revision appends a letter (`P3a`, `P3b`). The original keeps its text with `Ruling: revised -> P3a` (D-07).
 - Ruling values: `open`, `accepted -> [[<decision>]]`, `rejected -> [[<decision>]]`, `parked -> [[<decision>]]`, `revised -> P<n><letter>`.
 - "Unpromoted" means `Ruling: open`.
+- An outline session ends in one consolidated proposal `### P<n>: Outline: <series|book N>`; beat proposals folded into it get `Ruling: revised -> P<n>` and create no decision (D-19).
+- Never put a line starting `## ` inside a proposal (it ends the `## Proposals` section): write the embedded note's section headings as `#### `; `/pfs:promote` raises them to `## ` when it writes the note.
 - An optional `Covers:` line directly after the `Ruling:` line lists the readiness checklist IDs (from `node scripts/readiness.mjs`) the proposal would cover if accepted. Single colon, so it is not a Dataview inline field. `/pfs:promote` copies these IDs into the canon note's `covers` list.
 - Playtest OCs and their sheets live only in the session note body (`## Playtest OC`); they never become canon and never count toward gates (D-11).
 - `/pfs:promote` updates the Ruling line, appends each new decision to `decisions:` and fills `## Outcomes`. The note stays `status: draft` (the lint allows only draft).

@@ -36,6 +36,14 @@ Each snapshot sits on three axes:
 
 The baseline is the character's state at the series' story start: `book: 1`, `chapter: 0`, `story_sort: 1000`, `precision: book`. A character who enters later gets the baseline at their first appearance.
 
+## Planned snapshots from outlines
+
+- Planned snapshots are written with their outline by `/pfs:promote`. Only detailed books get them (D-10), and only characters with a canon head sheet and baseline, never earlier than that baseline.
+- Each milestone of one character has its own in-world date and its own chapter. Mid-book milestones use `precision: arc`. `t_sort` order matches `story_sort` order.
+- Book exit state: `chapter: 999`, `precision: book`, `story_sort = book * 1000 + 999` (D-18). It sorts after every beat of that book and before the next book.
+- Retiring a planned point: set `status: rejected` on every revision in its chain and add the decision to `sources`. Retiring only the newest revision makes the one before it current again.
+- A moved point (new date, book or chapter) gets a new filename; set `supersedes` to the old planned note by hand.
+
 ## Location
 
 `series/<slug>/cast/<Name>/snapshots/<filename>`. Build the filename with `node scripts/canon-query.mjs snapshot-name`, never by hand. Snapshots are written only by `/pfs:snapshot` and by `/pfs:promote` (the baseline that comes with a new character). There is no snapshot template (D-24).
