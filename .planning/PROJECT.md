@@ -33,17 +33,15 @@ The author can build a complete, progression-first world and system with Claude 
 - [x] Worldbuilding workflow: `/pfs:worldbuild` builds the world (core fantasy, geography, history, factions, economy, calendar, naming) and the progression system (ceiling first) through staged, checkpointed dialogue to design-doc rigor, with G1-G3 readiness gates reported by `/pfs:status` and `readiness.mjs`. Validated in Phase 4: World and System Workflows with Readiness Gates (live UAT approved 2026-12-12).
 - [x] "Reader-playability" checks: playtest (build-an-OC), a read-only playability reviewer subagent, and devil's advocate. Validated in Phase 4 (live UAT approved 2026-12-12).
 - [x] Characters: statted sheets made canon through `/pfs:promote` (with Templater templates), a snapshot archive by in-world time, book/chapter and track (baseline and actual are write-once, hook-enforced), a Bases dashboard and DataviewJS as-of query, `/pfs:interview` grounded in a snapshot, and the G4 Cast gate. Validated in Phase 5: Characters, Snapshot Archive and Interviews (live UAT approved 2026-12-13).
+- [x] Protagonist and heroines: `/pfs:protagonist` derives MC, conflict and stakes from the finished world; heroines are captured in plain language, auditioned through `/pfs:interview` and made canon with a sheet and snapshot; introductions and bond stages are placed by per-series heat and pacing settings; a roster check and the G5 gate. Validated in Phase 6: Protagonist Derivation and Heroine Workflow (live UAT approved 2026-12-13).
 
 ### Active
 
 - [ ] Obsidian vault structure: one studio at the root, holding many series. Each series has its own folder for world, system, cast, plans, and drafts. (Phase 1 laid the studio layer and `series/` root; Phase 2's `/pfs:new-series` creates per-series sessions, decisions, world, system, cast and parking folders; plans and drafts folders come with later phases.)
 - [ ] A small set of slash commands/skills for structured workflows (e.g. starting a series, worldbuilding pass, character interview, snapshotting a character sheet). Everything else stays conversational.
-- [ ] Heroine workflow: introduce heroine concepts and structure the plot around meeting and bonding with the MMC
-- [ ] Protagonist, conflict, and stakes derived from the finished world
 - [ ] Book/arc outline planning that follows from the world, cast, and progression milestones
 - [ ] Helper scripts where useful (e.g. snapshot diffing, timeline/progression-pacing reports, vault validation)
 - [ ] Canvas visual maps (factions, relationships, realm ladders)
-- [ ] Per-series heat level and heroine-pacing settings that shape planning
 
 ### Out of Scope (v1)
 
@@ -110,4 +108,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-13 after Phase 5 (Characters, Snapshot Archive and Interviews) complete*
+*Last updated: 2026-12-13 after Phase 6 (Protagonist Derivation and Heroine Workflow) complete*

@@ -73,14 +73,14 @@
 
 ### Protagonist & Heroines (HER)
 
-- [ ] **HER-01**: `/pfs:protagonist` derives proposals for the MC, the central conflict, and the stakes from the world's fault lines and system exploits. It warns, but does not refuse, when G1–G4 are incomplete
-- [ ] **HER-02**: The author can capture heroine concepts at any phase through a plain-language request that the router sends to the parking lot (no dedicated command); auditions run through `/pfs:interview`
-- [ ] **HER-03**: A heroine can be developed through audition/interview into a statted sheet with her own snapshots and progression path
-- [ ] **HER-04**: Each heroine has her own want, wound, and goal, plus a faction tie, independent of the MC
-- [ ] **HER-05**: The author can place heroine introductions and bond stages within the planned story structure
-- [ ] **HER-06**: A roster check flags heroines who overlap in role, personality, or arc, and heroines who lose agency after bonding
-- [ ] **HER-07**: A per-series heat level and heroine-pacing settings in `STATE.md` shape planning
-- [ ] **HER-08**: Readiness gate G5 (Protagonist/Conflict) has a checklist, and planning skills warn with the options fill gap / continue as draft / record override
+- [x] **HER-01**: `/pfs:protagonist` derives proposals for the MC, the central conflict, and the stakes from the world's fault lines and system exploits. It warns, but does not refuse, when G1–G4 are incomplete
+- [x] **HER-02**: The author can capture heroine concepts at any phase through a plain-language request that the router sends to the parking lot (no dedicated command); auditions run through `/pfs:interview`
+- [x] **HER-03**: A heroine can be developed through audition/interview into a statted sheet with her own snapshots and progression path
+- [x] **HER-04**: Each heroine has her own want, wound, and goal, plus a faction tie, independent of the MC
+- [x] **HER-05**: The author can place heroine introductions and bond stages within the planned story structure
+- [x] **HER-06**: A roster check flags heroines who overlap in role, personality, or arc, and heroines who lose agency after bonding
+- [x] **HER-07**: A per-series heat level and heroine-pacing settings in `STATE.md` shape planning
+- [x] **HER-08**: Readiness gate G5 (Protagonist/Conflict) has a checklist, and planning skills warn with the options fill gap / continue as draft / record override
 
 ### Planning (PLN)
 
@@ -190,14 +190,14 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CHR-08 | Phase 5 | Complete |
 | CHR-09 | Phase 5 | Complete |
 | CHR-10 | Phase 5 | Complete |
-| HER-01 | Phase 6 | Pending |
-| HER-02 | Phase 6 | Pending |
-| HER-03 | Phase 6 | Pending |
-| HER-04 | Phase 6 | Pending |
-| HER-05 | Phase 6 | Pending |
-| HER-06 | Phase 6 | Pending |
-| HER-07 | Phase 6 | Pending |
-| HER-08 | Phase 6 | Pending |
+| HER-01 | Phase 6 | Complete |
+| HER-02 | Phase 6 | Complete |
+| HER-03 | Phase 6 | Complete |
+| HER-04 | Phase 6 | Complete |
+| HER-05 | Phase 6 | Complete |
+| HER-06 | Phase 6 | Complete |
+| HER-07 | Phase 6 | Complete |
+| HER-08 | Phase 6 | Complete |
 | PLN-01 | Phase 7 | Pending |
 | PLN-02 | Phase 7 | Pending |
 | PLN-03 | Phase 7 | Pending |
