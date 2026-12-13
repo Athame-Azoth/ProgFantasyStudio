@@ -138,9 +138,9 @@ Plans:
 - [ ] 05-06-PLAN.md — Skeleton dashboard.base and queries/as-of.md with mock-dv equivalence tests; backfill (Wave 2)
 - [ ] 05-07-PLAN.md — Templater character templates (full, line) with render-and-lint test (Wave 2)
 - [ ] 05-08-PLAN.md — promote/cast.md: head + baseline, mirrors, template sheets, calendar override (Wave 3)
-- [ ] 05-09-PLAN.md — Real /pfs:snapshot and /pfs:interview (+ grounding.md) (Wave 3)
-- [ ] 05-10-PLAN.md — Router rows, /pfs:status G4 report, check-foundation cast group (Wave 4)
-- [ ] 05-11-PLAN.md — Live UAT on a throwaway series, cleanup (Wave 5, checkpoint)
+- [ ] 05-09-PLAN.md — Real /pfs:snapshot and /pfs:interview (+ grounding.md) (Wave 4)
+- [ ] 05-10-PLAN.md — Router rows, /pfs:status G4 report, check-foundation cast group (Wave 5)
+- [ ] 05-11-PLAN.md — Live UAT on a throwaway series, cleanup (Wave 6, checkpoint)
 **Research**: Likely needed (DataviewJS groupBy/sort/first for latest-snapshot-per-character on the installed version; Bases formulas and `.base` syntax)
 **UI hint**: yes (note: the "UI" here is an Obsidian Bases dashboard, not a web frontend; `/gsd:ui-phase` may be skipped if it doesn't apply)
 
