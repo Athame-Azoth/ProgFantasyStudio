@@ -42,16 +42,16 @@ Task IDs are assigned by the plans; each task inherits the row for its requireme
 
 | Requirement | Behavior | Test Type | Automated Command | File Exists | Status |
 |-------------|----------|-----------|-------------------|-------------|--------|
-| HER-01 | Protagonist skill warns on incomplete gates, inventories fault lines and exploits, does not refuse | structural | `node scripts/check-foundation.mjs --only hero` | ❌ W0 | ⬜ pending |
+| HER-01 | Protagonist skill warns on incomplete gates, inventories fault lines and exploits, does not refuse | structural | `node scripts/check-foundation.mjs --only hero` | ❌ built in 06-08 (Wave 4) | ⬜ pending |
 | HER-01 | Premise type registers and lints | unit | `node --test scripts/test/schemas.test.mjs scripts/test/frontmatter.test.mjs` | ✅ | ⬜ pending |
-| HER-02 | Router routes capture and audition; interview no longer refuses parked heroines | structural | `node scripts/check-foundation.mjs --only hero,rules,cast` | ❌ W0 | ⬜ pending |
+| HER-02 | Router routes capture and audition; interview no longer refuses parked heroines | structural | `node scripts/check-foundation.mjs --only hero,rules,cast` | ❌ built in 06-08 (Wave 4) | ⬜ pending |
 | HER-03 | Heroine fields and bond patterns lint; a wrong kind is reported | unit | `node --test scripts/test/schemas.test.mjs scripts/test/frontmatter.test.mjs` | ✅ | ⬜ pending |
-| HER-04 | Gap lines for missing want, wound, goal, faction, path | unit + CLI | `node --test scripts/test/roster.test.mjs` | ❌ W0 | ⬜ pending |
-| HER-05 | Roadmap ordering, placement fields, Bases view and folders | unit + CLI | `node --test scripts/test/roster.test.mjs scripts/test/skeleton.test.mjs` | ❌ W0 | ⬜ pending |
-| HER-06 | Overlap, waiver suppression, superseded waiver, non-harem skip | unit + CLI | `node --test scripts/test/roster.test.mjs` | ❌ W0 | ⬜ pending |
+| HER-04 | Gap lines for missing want, wound, goal, faction, path | unit + CLI | `node --test scripts/test/roster.test.mjs` | ❌ built in 06-04 (Wave 1) | ⬜ pending |
+| HER-05 | Roadmap ordering, placement fields, Bases view and folders | unit + CLI | `node --test scripts/test/roster.test.mjs scripts/test/skeleton.test.mjs` | ❌ built in 06-04 (Wave 1) | ⬜ pending |
+| HER-06 | Overlap, waiver suppression, superseded waiver, non-harem skip | unit + CLI | `node --test scripts/test/roster.test.mjs` | ❌ built in 06-04 (Wave 1) | ⬜ pending |
 | HER-07 | `heat` and `heroine_pacing` enums; skeleton STATE lints; old STATE stays valid | unit | `node --test scripts/test/skeleton.test.mjs scripts/test/frontmatter.test.mjs` | ✅ | ⬜ pending |
 | HER-08 | PC-01..07 are G5; harem tags moved, HM-07 stays G2; default report includes G5 | unit + CLI | `node --test scripts/test/readiness.test.mjs scripts/test/facets.test.mjs` | ✅ | ⬜ pending |
-| HER-08 | Three-choice procedure exists and is linked from the outline stub | structural | `node scripts/check-foundation.mjs --only hero` | ❌ W0 | ⬜ pending |
+| HER-08 | Three-choice procedure exists and is linked from the outline stub | structural | `node scripts/check-foundation.mjs --only hero` | ❌ built in 06-08 (Wave 4) | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -59,8 +59,10 @@ Task IDs are assigned by the plans; each task inherits the row for its requireme
 
 ## Wave 0 Requirements
 
-- [ ] `scripts/test/roster.test.mjs` — inline fixtures, `tmpVault` style from `readiness.test.mjs` (HER-04, 05, 06)
-- [ ] `hero` group in `scripts/check-foundation.mjs`, plus the header group list (HER-01, 02, 08)
+No separate Wave 0 plan. The test assets below are created inside the plans:
+
+- [ ] `scripts/test/roster.test.mjs` — test-first in 06-04 (Wave 1), inline fixtures, `tmpVault` style from `readiness.test.mjs` (HER-04, 05, 06)
+- [ ] `hero` group in `scripts/check-foundation.mjs`, plus the header group list — built in 06-08 (Wave 4), after the files it checks exist (HER-01, 02, 08); earlier plans use their own automated checks
 
 No framework install needed.
 
@@ -85,7 +87,7 @@ Use a throwaway series and remove it afterward.
 
 - [ ] All tasks have `<automated>` verify or Wave 0 dependencies
 - [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
+- [ ] Every test asset listed above exists (06-04, 06-08)
 - [ ] No watch-mode flags
 - [ ] Feedback latency < 60s
 - [ ] `nyquist_compliant: true` set in frontmatter
