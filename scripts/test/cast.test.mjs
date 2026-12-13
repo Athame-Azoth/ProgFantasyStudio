@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {
   TRACKS, charSlug, snapshotFileName, parseSnapshotName, snapshotFolder, nextRevision,
-  linkTarget, cutoffFor, loadCast, resolveAsOf, formatAsOf,
+  linkTarget, cutoffFor, loadCast, resolveAsOf, formatAsOf, activeSnapshots,
   SNAPSHOT_OWNED_KEYS, headSync, MIRROR_FIELDS, mirrorReport, castHints, openQuestionsDrift, loadFactions, formatCast,
 } from '../lib/cast.mjs';
 
@@ -557,5 +557,44 @@ describe('canon-query cast', () => {
     const out = JSON.parse(r.stdout);
     assert.equal(out.series, 'demo');
     for (const k of ['sync', 'mirrors', 'hints', 'drift']) assert.ok(k in out, k);
+  });
+});
+
+describe('activeSnapshots', () => {
+  const names = (list) => list.map((s) => s.basename);
+  const planned = (basename, fm = {}) => snap(basename, { track: 'planned', status: 'proposed', t_sort: 1000, ...fm });
+  const both = ['baseline', 'planned'];
+
+  it('drops rejected, superseded, wrong-track, non-integer t_sort and replaced snapshots', () => {
+    const list = [
+      planned('keep'),
+      planned('rejected', { status: 'rejected' }),
+      planned('superseded', { status: 'superseded' }),
+      planned('wrong-track', { track: 'actual' }),
+      planned('no-time', { t_sort: '1000' }),
+      planned('old'),
+      planned('new', { supersedes: '[[old]]' }),
+      { ...planned('not-a-snapshot'), fm: { type: 'character', track: 'planned', t_sort: 1 } },
+    ];
+    assert.deepEqual(names(activeSnapshots(list, both)), ['keep', 'new']);
+  });
+
+  it('drops proposed snapshots before building the supersedes set when canonOnly', () => {
+    const list = [
+      snap('canon-old', { t_sort: 0 }),
+      snap('proposed-new', { t_sort: 0, status: 'proposed', supersedes: 'canon-old' }),
+    ];
+    assert.deepEqual(names(activeSnapshots(list, ['baseline'], { canonOnly: true })), ['canon-old']);
+    assert.deepEqual(names(activeSnapshots(list, ['baseline'])), ['proposed-new']);
+  });
+
+  it('a rejected _r2 leaves _r1 live', () => {
+    const list = [planned('a'), planned('a_r2', { status: 'rejected', supersedes: 'a' })];
+    assert.deepEqual(names(activeSnapshots(list, both)), ['a']);
+  });
+
+  it('keeps only the newest of a planned revision chain', () => {
+    const list = [planned('a'), planned('a_r2', { supersedes: 'a' }), planned('a_r3', { supersedes: 'a_r2' })];
+    assert.deepEqual(names(activeSnapshots(list, both)), ['a_r3']);
   });
 });
