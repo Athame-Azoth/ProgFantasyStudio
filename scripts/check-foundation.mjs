@@ -2,7 +2,7 @@
 // check-foundation.mjs - structural assertions for every Phase 1 convention.
 //
 // Usage: node scripts/check-foundation.mjs [--only group1,group2,...]
-// Groups: layout, git, obsidian, rules, claudemd, style, plugin, hooks, canon
+// Groups: layout, git, obsidian, rules, claudemd, style, plugin, hooks, canon, world
 //
 // Each check prints one line:
 //   PASS [group] <description>
@@ -550,6 +550,116 @@ function groupCanon() {
   });
 }
 
+function groupWorld() {
+  const g = 'world';
+  const wb = '.claude/skills/pfs/skills/worldbuild';
+  const skill = `${wb}/SKILL.md`;
+  const worldStages = `${wb}/world-stages.md`;
+  const systemStages = `${wb}/system-stages.md`;
+  const status = '.claude/skills/pfs/skills/status/SKILL.md';
+  const promote = '.claude/skills/pfs/skills/promote/SKILL.md';
+  const gates = '.claude/skills/pfs/skills/promote/gates.md';
+  const agent = '.claude/agents/pfs-playability-reviewer.md';
+  const checklist = '_studio/checklists/core-world.md';
+  const core = '.claude/rules/pfs-core.md';
+
+  const lacks = (t, needles) => needles.filter((n) => !t.includes(n));
+
+  // 1. Phase 4 artifacts exist
+  for (const f of [
+    'scripts/lib/readiness.mjs',
+    'scripts/readiness.mjs',
+    'scripts/lib/calendar.mjs',
+    'scripts/lib/names.mjs',
+    'scripts/test/readiness.test.mjs',
+    'scripts/test/calendar.test.mjs',
+    'scripts/test/names.test.mjs',
+    checklist,
+    '_studio/naming/BANNED-NAMES.md',
+    '_studio/schemas/location.md',
+    '_studio/schemas/item.md',
+    '_studio/schemas/glossary.md',
+    '_studio/schemas/gate-checklist.md',
+    worldStages,
+    systemStages,
+    `${wb}/checkpoint.md`,
+    `${wb}/naming.md`,
+    `${wb}/playtest.md`,
+    `${wb}/devils-advocate.md`,
+    gates,
+    agent,
+  ]) {
+    check(g, `${f} exists`, () => want(isFile(f), 'missing file'));
+  }
+
+  // 2. worldbuild skill is real
+  check(g, `${skill} is the real skill under 100 lines`, () => {
+    const t = read(skill);
+    if (t.includes('Not built yet')) return 'still says Not built yet';
+    const missing = lacks(t, ['$ARGUMENTS', 'readiness.mjs', '(world-stages.md)', '(system-stages.md)', '(checkpoint.md)', '(naming.md)', '/pfs:promote']);
+    if (missing.length) return `missing ${missing.join(', ')}`;
+    const n = lineCount(t);
+    return want(n < 100, `${n} lines`);
+  });
+
+  // 3. stage headings
+  const stageHeads = (rel, stages) => {
+    for (const s of stages) {
+      check(g, `${rel} has a ## ${s} stage heading`, () => {
+        const re = new RegExp(`^## ${s}\\b`, 'm');
+        return want(re.test(read(rel)), `no ## ${s} line`);
+      });
+    }
+  };
+  stageHeads(worldStages, ['core-fantasy', 'geography', 'history', 'factions', 'economy', 'calendar', 'naming']);
+  stageHeads(systemStages, ['ceiling', 'ladder', 'costs', 'paths', 'resources', 'cross-tier']);
+
+  // 4. status skill runs the gate report
+  check(g, `${status} runs readiness.mjs and no longer defers to Phase 4`, () => {
+    const t = read(status);
+    if (t.includes('Arrives in Phase 4')) return 'still says Arrives in Phase 4';
+    return want(t.includes('readiness.mjs'), 'missing readiness.mjs');
+  });
+
+  // 5. promote gate actions
+  check(g, `${promote} links (gates.md)`, () => want(read(promote).includes('(gates.md)'), 'missing (gates.md)'));
+  check(g, `${gates} documents waivers, passes and overrides`, () => {
+    const missing = lacks(read(gates), ['gate_waived', 'pass gate', 'override gate', '## Overrides', 'readiness.mjs']);
+    return want(missing.length === 0, `missing ${missing.join(', ')}`);
+  });
+
+  // 6. reviewer agent is read-only
+  check(g, `${agent} name is pfs-playability-reviewer`, () => {
+    const n = fm(agent).name;
+    return want(n === 'pfs-playability-reviewer', `name=${JSON.stringify(n)}`);
+  });
+  check(g, `${agent} tools are a non-empty subset of Read, Grep, Glob`, () => {
+    const raw = fm(agent).tools;
+    const list = Array.isArray(raw) ? raw.map(String) : typeof raw === 'string' ? raw.split(',') : [];
+    const tools = list.map((s) => s.trim()).filter(Boolean);
+    if (tools.length === 0) return `tools=${JSON.stringify(raw)}`;
+    const bad = tools.filter((x) => !['Read', 'Grep', 'Glob'].includes(x));
+    return want(bad.length === 0, `disallowed tools ${bad.join(', ')}`);
+  });
+  check(g, `${agent} body cites status: canon, CP-13, CP-14`, () => {
+    const missing = lacks(body(agent), ['status: canon', 'CP-13', 'CP-14']);
+    return want(missing.length === 0, `missing ${missing.join(', ')}`);
+  });
+
+  // 7. core-world checklist frontmatter
+  check(g, `${checklist} is a gate-checklist with prefix CW`, () => {
+    const f = fm(checklist);
+    if (f.type !== 'gate-checklist') return `type=${JSON.stringify(f.type)}`;
+    return want(f.checklist_prefix === 'CW', `checklist_prefix=${JSON.stringify(f.checklist_prefix)}`);
+  });
+
+  // 8. router points to Phase 4 procedures
+  check(g, `${core} points to worldbuild playtest, devils-advocate and naming procedures`, () => {
+    const missing = lacks(read(core), ['worldbuild/playtest.md', 'worldbuild/devils-advocate.md', 'worldbuild/naming.md']);
+    return want(missing.length === 0, `missing ${missing.join(', ')}`);
+  });
+}
+
 const GROUPS = {
   layout: groupLayout,
   git: groupGit,
@@ -560,6 +670,7 @@ const GROUPS = {
   plugin: groupPlugin,
   hooks: groupHooks,
   canon: groupCanon,
+  world: groupWorld,
 };
 
 // ---------------------------------------------------------------- main
