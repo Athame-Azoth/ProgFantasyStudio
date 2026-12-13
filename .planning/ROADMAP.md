@@ -157,7 +157,7 @@ Plans:
 **Plans**: 9 plans
 
 Plans:
-- [ ] 06-01-PLAN.md — Registry: premise type, heroine fields and bond patterns, heat and pacing enums, love-interest role (Wave 1)
+- [x] 06-01-PLAN.md — Registry: premise type, heroine fields and bond patterns, heat and pacing enums, love-interest role (Wave 1)
 - [x] 06-02-PLAN.md — Faction optional for the MC, love-interest in templates and docs (Wave 2)
 - [x] 06-03-PLAN.md — G5 core checklist, harem retag, G5 in gate defaults (Wave 1)
 - [x] 06-04-PLAN.md — roster.mjs, canon-query roster and roadmap (Wave 1)
