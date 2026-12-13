@@ -65,7 +65,7 @@ This is the single list of every frontmatter property the studio uses. Each note
 | `grade_tier` | int | | Integer ordering of grades |
 | `technique_kind` | text | | Kind of technique (movement, attack, refinement...) |
 | `power_rating` | int | meta | AUTHOR-ONLY meta planning number; never in-world |
-| `role` | text | mc, heroine, rival, mentor, villain, supporting, minor | Story role |
+| `role` | text | mc, heroine, love-interest, rival, mentor, villain, supporting, minor | Story role |
 | `sheet_detail` | text | full, line | Full sheet or stat line |
 | `species` | text | | Species or race |
 | `faction` | link | | Primary faction |
@@ -100,6 +100,10 @@ This is the single list of every frontmatter property the studio uses. Each note
 | `realizes` | link | | Planned snapshot an actual snapshot realizes |
 | `bond_stage` | text | | Heroine bond stage label |
 | `bond_stage_rank` | int | | Integer ordering of bond stages |
+| `heroine_pacing` | text | unset, slow-burn, steady, fast | Heroine pacing preset (STATE) or per-heroine override |
+| `archetype` | text | | Heroine archetype, a roster comparison field |
+| `party_role` | text | | Heroine role in a fight or party, a roster comparison field |
+| `meet_type` | text | | How the heroine is introduced, a roster comparison field |
 | `spirit_root` | text | | Cultivation facet: spirit root type and grade, e.g. Heavenly Fire Root |
 | `profession_rank` | text | | Crafting facet: the crafter's association rank label |
 | `digestion` | text | | Custom cultivation facet: acting or digestion progress toward the next rung, in words; never a number |
@@ -124,7 +128,7 @@ This is the single list of every frontmatter property the studio uses. Each note
 | `phase` | text | premise, world, system, cast, protagonist, outline, drafting | Where the series is in the world-first order |
 | `facets` | list | | Declared genre facet IDs as plain text (e.g. progression.levels-classes); empty = unset; _core-progression is implicit and never listed |
 | `tone` | text | | Tone profile; literal `unset` until Phase 3 |
-| `heat` | text | | Heat level; literal `unset` until Phase 3/6 |
+| `heat` | text | unset, none, sweet, steamy, explicit | Heat level: none, sweet (romance, nothing on page), steamy (fade or brief), explicit (on-page scenes planned as beats); unset until the author sets it |
 | `primary_axis` | text | | Primary progression axis when facets mix; literal `unset` until Phase 3 |
 | `gate_g1`..`gate_g6` | text | not-started, in-progress, passed, overridden | Readiness gates G1 World, G2 System, G3 Reader-playability, G4 Cast, G5 Protagonist/Conflict, G6 Outline |
 | `last_decision` | text | format `D-####` or empty | Most recent decision ID, maintained by promote |
@@ -151,6 +155,8 @@ Pattern fields:
 | Pattern | Kind | Meaning |
 |---------|------|---------|
 | `stat_<name>` | int | Series-declared numeric stat; only when the series system shows numbers on the page |
+| `bond_at_<n>` | int | Planned `story_sort` (book*1000+chapter) for bond stage rank n (1-9) |
+| `bond_arc_<n>` | text | Planned arc for bond stage rank n (1-9) |
 
 ## Ordering fields (FND-05)
 
@@ -197,7 +203,7 @@ fields:
   technique_kind: { kind: text, desc: "Kind of technique, e.g. movement, attack, refinement" }
   power_rating: { kind: int, meta: true, desc: "AUTHOR-ONLY meta planning number for cross-genre comparison; never shown or referenced in-world (D-08)" }
   # Identity
-  role: { kind: text, enum: [mc, heroine, rival, mentor, villain, supporting, minor], desc: "Story role" }
+  role: { kind: text, enum: [mc, heroine, love-interest, rival, mentor, villain, supporting, minor], desc: "Story role" }
   sheet_detail: { kind: text, enum: [full, line], desc: "Full sheet or stat line (D-09)" }
   species: { kind: text, desc: "Species or race" }
   faction: { kind: link, desc: "Primary faction" }
@@ -234,6 +240,10 @@ fields:
   # Heroine
   bond_stage: { kind: text, desc: "Bond stage label; stages defined by the relationship facet (Phase 3)" }
   bond_stage_rank: { kind: int, desc: "Integer ordering of bond stages" }
+  heroine_pacing: { kind: text, enum: [unset, slow-burn, steady, fast], desc: "Heroine pacing preset (STATE) or per-heroine override (D-12)" }
+  archetype: { kind: text, desc: "Heroine archetype, a roster comparison field" }
+  party_role: { kind: text, desc: "Heroine role in a fight or party, a roster comparison field" }
+  meet_type: { kind: text, desc: "How the heroine is introduced, a roster comparison field" }
   # Facet sheet-fields (Phase 5)
   spirit_root: { kind: text, desc: "Cultivation: spirit root type and grade, e.g. Heavenly Fire Root" }
   profession_rank: { kind: text, desc: "Crafting: the crafter's association rank label" }
@@ -261,7 +271,7 @@ fields:
   phase: { kind: text, enum: [premise, world, system, cast, protagonist, outline, drafting], desc: "Where the series is in the world-first order" }
   facets: { kind: list, desc: "Declared genre facet IDs (plain text, not links); empty = unset; _core-progression is implicit" }
   tone: { kind: text, desc: "Tone profile; literal 'unset' until Phase 3" }
-  heat: { kind: text, desc: "Heat level; literal 'unset' until Phase 3/6" }
+  heat: { kind: text, enum: [unset, none, sweet, steamy, explicit], desc: "Heat level (D-11): none, sweet (romance, nothing on page), steamy (fade or brief), explicit (on-page scenes planned as beats); unset until the author sets it" }
   primary_axis: { kind: text, desc: "Primary progression axis when facets mix; literal 'unset' until Phase 3" }
   gate_g1: { kind: text, enum: [not-started, in-progress, passed, overridden], desc: "Readiness gate G1 World" }
   gate_g2: { kind: text, enum: [not-started, in-progress, passed, overridden], desc: "Readiness gate G2 System" }
@@ -289,4 +299,6 @@ fields:
   query_track: { kind: text, enum: [canon, planned], desc: "Query note input: canon = baseline + actual snapshots; planned = baseline + planned snapshots" }
 patterns:
   "stat_[a-z][a-z0-9_]*": { kind: int, desc: "series-declared numeric stat; exists ONLY when the series system quantifies stats on the page (LitRPG/gamelike). Never invent numbers for cultivation characters (D-07)" }
+  "bond_at_[1-9]": { kind: int, desc: "Planned story_sort (book*1000+chapter) for bond stage rank N" }
+  "bond_arc_[1-9]": { kind: text, desc: "Planned arc for bond stage rank N" }
 ```

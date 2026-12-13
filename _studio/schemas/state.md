@@ -13,7 +13,7 @@ schema_for: state
 
 It is `status: canon` (D-25). Facets, tone and heat are binding and change only through `/pfs:promote`. Promote also updates the bookkeeping fields (`last_decision`, `## Established`, `## Open questions`) as part of its single canon confirmation.
 
-`/pfs:new-series` writes it from `_studio/skeleton/SKELETON.md` with `facets: []` and `tone`, `heat` and `primary_axis` set to `unset`. Its optional composition step, or later `/pfs:promote --direct set composition`, fills `facets`, `tone` and `primary_axis`, always decision first. `facets` holds plain facet IDs from `_studio/facets/` (never links; `_core-progression` is implicit). Heat stays `unset` until Phase 6.
+`/pfs:new-series` writes it from `_studio/skeleton/SKELETON.md` with `facets: []` and `tone`, `heat` and `primary_axis` set to `unset`. Its optional composition step, or later `/pfs:promote --direct set composition`, fills `facets`, `tone` and `primary_axis`, always decision first. `facets` holds plain facet IDs from `_studio/facets/` (never links; `_core-progression` is implicit). `heat` and `heroine_pacing` are set with `/pfs:promote --direct set composition`, decision first.
 
 Link it by path (`[[series/<slug>/STATE|STATE]]`), never by bare basename.
 
@@ -46,6 +46,7 @@ Gate states move `not-started` -> `in-progress` (first covered item) -> `passed`
 | `created` | required | Real-world date the series was created |
 | `aliases`, `tags`, `cssclasses` | optional | Obsidian defaults |
 | `facets` | optional | Declared genre facets; `[]` until Phase 3 |
+| `heroine_pacing` | optional | Heroine pacing preset or `unset`; added by promote when absent |
 | `last_decision` | optional | Most recent decision ID (`D-####`), or empty |
 | `gate_waived` | optional | Checklist IDs waived as not applicable (D-10), e.g. `[XR-04]`; each has a D-#### decision |
 | `open_questions` | optional | Count of unchecked `- [ ]` items under `## Open questions`; set by /pfs:promote in its STATE bookkeeping so the Bases dashboard can show it (D-21); `canon-query cast` prints a DRIFT line when it differs from the body |
@@ -57,7 +58,7 @@ None; there is one STATE.md per series.
 ## Body sections
 
 - `# <Title>: series state` (H1)
-- `## Composition`: facets, tone (path link to the tone file), primary axis, heat, and series tone tweaks (D-12)
+- `## Composition`: facets, tone (path link to the tone file), primary axis, heat, heroine pacing, and series tone tweaks (D-12)
 - `## Established`: one line per accepted decision, `- [[<decision basename>]]: <one-line summary>`
 - `## Open questions`: `- [ ] OQ-01 <question> (from [[<decision>]])`; the SessionStart hook counts unchecked items
 - `## Parking lot`: pointer to `[[series/<slug>/parking/PARKING|PARKING]]`
@@ -68,7 +69,7 @@ None; there is one STATE.md per series.
 type: state
 version: 1
 required: [type, status, schema_version, series, display_name, logline, phase, tone, heat, primary_axis, gate_g1, gate_g2, gate_g3, gate_g4, gate_g5, gate_g6, created]
-optional: [aliases, tags, cssclasses, facets, last_decision, gate_waived, open_questions]
+optional: [aliases, tags, cssclasses, facets, last_decision, gate_waived, open_questions, heroine_pacing]
 statuses: [canon]
 ```
 
@@ -83,6 +84,7 @@ phase: premise
 facets: []
 tone: unset
 heat: unset
+heroine_pacing: unset
 primary_axis: unset
 gate_g1: not-started
 gate_g2: not-started
