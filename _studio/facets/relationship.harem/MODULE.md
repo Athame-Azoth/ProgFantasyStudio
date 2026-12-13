@@ -14,7 +14,7 @@ requires: []
 
 ## Summary
 
-The plot can be structured around each heroine meeting and bonding with the MMC (principle 7). Each heroine is a distinct, statted person with her own want, wound, goal, faction and progression path, and she keeps her agency after the bond forms. Heroines enter on a staggered schedule, each runs her own bonding arc up a shared bond-stage ladder, and the group relates internally, not only through the MMC. Heat and heroine pacing live in STATE and are set in Phase 6.
+The plot can be structured around each heroine meeting and bonding with the MMC (principle 7). Each heroine is a distinct, statted person with her own want, wound, goal, faction and progression path, and she keeps her agency after the bond forms. Heroines enter on a staggered schedule, each runs her own bonding arc up a shared bond-stage ladder, and the group relates internally, not only through the MMC. Heat and heroine pacing live in STATE (`heat`, `heroine_pacing`) and are set with `/pfs:promote --direct set composition`.
 
 ## What it adds
 
@@ -22,7 +22,7 @@ The plot can be structured around each heroine meeting and bonding with the MMC 
 - Heroine roster conventions: anchor heroine, staggered introductions, group integration
 - A distinctness matrix and check against interchangeable heroines
 - Progression coupling options (party roles, dual cultivation, contracts, shared skills)
-- Audition-ready interview questions for Phase 6
+- Audition-ready interview questions
 
 ## Combines with
 
