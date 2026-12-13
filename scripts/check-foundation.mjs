@@ -553,7 +553,7 @@ function groupCanon() {
     const allowed = ['demo', '_probe'];
     const bad = [];
     for (const root of ['.claude', '_studio', 'scripts']) {
-      for (const f of walk(root, ['scripts/test'])) {
+      for (const f of walk(root, ['scripts/test', '.claude/worktrees'])) { // worktrees are git copies, not harness source
         if (!/\.(md|mjs|json)$/.test(f)) continue;
         const t = read(f);
         for (const m of t.matchAll(/series\/([A-Za-z0-9_-]+)\//g)) {
