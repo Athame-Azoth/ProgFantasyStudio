@@ -14,7 +14,7 @@ Create a new series folder from the skeleton and make it the active series. Clau
 1. Arguments: $ARGUMENTS. If a working title was given, use it as the proposed title.
 2. Ask only for the basics, in one turn (D-15): title, slug, and a one-line logline.
    - Propose a slug from the title: lowercase ASCII, digits and hyphens; pinyin without tone marks.
-   - Say that composition (facets, tone, primary axis) can be set in the next step or left unset; heat stays unset until Phase 6 (D-17).
+   - Say that composition (facets, tone, primary axis) can be set in the next step or left unset; heat and heroine pacing stay unset at creation; set them later with `/pfs:promote --direct set composition`.
    - Do not ask about magic or plot here.
 3. Composition (optional, D-14). Offer once: "Set facets, tone and primary axis now, or leave them unset?" Show the menu from `_studio/STUDIO.md` (Facets and Tones tables), one line per facet grouped by family; do not load deeper facet files. Rules to state: one or more progression facets, exactly one interface, one or more relationship facets (`relationship.none` for no relationship structure, and `relationship.gacha-roster` paired with `relationship.harem` or `relationship.none` rather than alone), one or more skins (two at most recommended), exactly one tone.
    - If the author skips: values stay unset and no decision is written (D-20). Say: "Composition left unset; no decision written. Set it later with /pfs:promote --direct set composition."
@@ -47,7 +47,7 @@ Create a new series folder from the skeleton and make it the active series. Clau
 
 ## Never
 
-- Write heat values (Phase 6, D-17).
+- Write heat values or heroine_pacing values (set later through `/pfs:promote`, D-12).
 - Write facets, tone or primary_axis without the composition decision written first (D-15).
 - Create world, system or cast notes.
 - Copy STATE content into the series CLAUDE.md.

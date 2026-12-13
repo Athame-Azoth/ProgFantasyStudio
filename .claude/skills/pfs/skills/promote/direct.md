@@ -18,7 +18,9 @@ No session note is needed, and the decision trail is never skipped.
 
 ## Composition changes
 
-`/pfs:promote --direct set composition <facets, tone, primary axis>`, for example `set composition facets=progression.levels-classes,interface.system-ui,relationship.none,skin.sci-fi tone=cinematic`:
+`/pfs:promote --direct set composition <facets, tone, primary axis, heat, heroine pacing>`, for example `set composition facets=progression.levels-classes,interface.system-ui,relationship.none,skin.sci-fi tone=cinematic` or `set composition heat=steamy heroine_pacing=steady`:
+
+- Allowed `heat` and `heroine_pacing` values are in [composition.md](composition.md) § Heat and heroine pacing.
 
 - Run [composition.md](composition.md) on the resulting values at step 4 and show its findings with the planned decision.
 - The decision topic is `set-composition` (`<slug>-D-####-set-composition.md`), with `area: composition` and `affects: ["[[series/<slug>/STATE|STATE]]"]`.

@@ -20,6 +20,21 @@ Composition is canon in `series/<slug>/STATE.md` and changes only decision first
 - `WARN unknown <id>` / `WARN unknown-tone <id>`: no such facet or tone file. Show the menu and ask for a valid ID. A new tone is added by writing a file in the format of `_studio/schemas/tone.md` first (D-11).
 - `UNSET facets` / `UNSET tone`: composition is not set yet.
 
+## Heat and heroine pacing
+
+Both live in STATE beside composition and change the same way, decision first (D-11, D-12).
+
+- `heat` values: `unset, none, sweet, steamy, explicit`, as defined in `_studio/schemas/heroine.md`:
+  - `none`: no romantic beats
+  - `sweet`: romance, nothing on page
+  - `steamy`: scenes that fade or stay brief
+  - `explicit`: on-page scenes planned as beats
+- `heroine_pacing` values: `unset, slow-burn, steady, fast` (preset table in `_studio/schemas/heroine.md`).
+- Changing only these needs no composition command.
+- Decision note: `area: composition`, with the author's words quoted under `## Decision`.
+- STATE frontmatter: set `heat` and `heroine_pacing` (add the `heroine_pacing` key if absent).
+- Any romance arc involves adults only.
+
 ## Record
 
 - Decision note: quote the author's words for every kept warning under `## Decision`, and list each as `Override: <finding line>` under `## Consequences`.
@@ -28,7 +43,8 @@ Composition is canon in `series/<slug>/STATE.md` and changes only decision first
   - `Facets: <ids>`
   - `Tone: [[_studio/tones/<tone>|<Display>]]`
   - `Primary axis: <id>`
-  - `Heat: unset (Phase 6)`
+  - `Heat: <heat>`
+  - `Heroine pacing: <heroine_pacing>`
   - `Tweaks: <series adjustments or none>` (D-12)
 - For each override, add `- <YYYY-MM-DD> [[<decision basename>]]: kept <finding line> (override)` under `## Overrides` (replace `(none)`).
 - Update `last_decision` and the `## Established` line as usual.
@@ -40,7 +56,6 @@ When facets change after canon notes exist, add an open question `- [ ] OQ-NN Fa
 
 ## Never
 
-- Write `heat` (Phase 6, D-17).
 - Write composition without a decision.
 - Add facets as wikilinks.
 - Hard-block a combination.
