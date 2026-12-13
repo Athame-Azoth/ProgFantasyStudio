@@ -2,7 +2,7 @@
 // check-foundation.mjs - structural assertions for every Phase 1 convention.
 //
 // Usage: node scripts/check-foundation.mjs [--only group1,group2,...]
-// Groups: layout, git, obsidian, rules, claudemd, style, plugin, hooks, canon, world, cast, hero
+// Groups: layout, git, obsidian, rules, claudemd, style, plugin, hooks, canon, world, cast, hero, outline
 //
 // Each check prints one line:
 //   PASS [group] <description>
@@ -743,7 +743,7 @@ function groupCast() {
   });
 
   // 6-7. status report and router
-  check(g, `${status} shows G1-G5 with cast hints`, () => has(status, ['canon-query.mjs cast', 'G1-G5']));
+  check(g, `${status} shows G1-G6 with cast hints`, () => has(status, ['canon-query.mjs cast', 'G1-G6']));
   for (const f of [status, core]) {
     check(g, `${f} no longer says G1-G3`, () => want(!read(f).includes('G1-G3'), 'stale G1-G3 present'));
   }
@@ -821,7 +821,7 @@ function groupHero() {
   }
 
   // 5-6. status report and router
-  check(g, `${status} reports G5 and the roster`, () => has(status, ['canon-query.mjs roster', 'G1-G5']));
+  check(g, `${status} reports G1-G6 and the roster`, () => has(status, ['canon-query.mjs roster', 'G1-G6']));
   check(g, `${core} routes audition and roster check`, () => has(core, ['interview/audition.md', 'canon-query.mjs roster']));
   check(g, `${core} has no route still marked Phase 6`, () =>
     want(!/\|\s*Phase 6\s*\|\s*$/m.test(read(core)), 'a table row ends in Phase 6'));
@@ -837,6 +837,98 @@ function groupHero() {
   }
 }
 
+function groupOutline() {
+  const g = 'outline';
+  const skills = '.claude/skills/pfs/skills';
+  const skill = `${skills}/outline/SKILL.md`;
+  const curve = `${skills}/outline/power-curve.md`;
+  const book = `${skills}/outline/book.md`;
+  const promote = `${skills}/promote/SKILL.md`;
+  const promoteOutline = `${skills}/promote/outline.md`;
+  const status = `${skills}/status/SKILL.md`;
+  const agent = '.claude/agents/pfs-continuity-auditor.md';
+  const checklist = '_studio/checklists/core-outline.md';
+  const skeleton = '_studio/skeleton/SKELETON.md';
+  const schema = '_studio/schemas/outline.md';
+  const core = '.claude/rules/pfs-core.md';
+
+  const lacks = (t, needles) => needles.filter((n) => !t.includes(n));
+  const has = (rel, needles) => {
+    const missing = lacks(read(rel), needles);
+    return want(missing.length === 0, `missing ${missing.join(', ')}`);
+  };
+
+  // 1. Phase 7 artifacts exist
+  for (const f of [
+    'scripts/pacing.mjs',
+    'scripts/lib/pacing.mjs',
+    'scripts/test/pacing.test.mjs',
+    curve,
+    book,
+    promoteOutline,
+    agent,
+    checklist,
+  ]) {
+    check(g, `${f} exists`, () => want(isFile(f), 'missing file'));
+  }
+
+  // 2. outline skill and procedures
+  check(g, `${skill} is the real skill under 100 lines`, () => {
+    const t = read(skill);
+    if (t.includes('Not built yet')) return 'still says Not built yet';
+    const missing = lacks(t, ['$ARGUMENTS', '(power-curve.md)', '(book.md)', 'readiness.mjs', 'gates.md', '/pfs:promote']);
+    if (missing.length) return `missing ${missing.join(', ')}`;
+    const n = lineCount(t);
+    return want(n < 100, `${n} lines`);
+  });
+  check(g, `${curve} writes the pfs-power-curve block`, () => has(curve, ['pfs-power-curve']));
+  check(g, `${book} writes conflicts and milestones and covers re-outlining`, () =>
+    has(book, ['pfs-conflicts', 'pfs-milestones', 'exit_tier', '## Re-outlining a book', 'Outline: book', 'chapter: 999']));
+
+  // 3. promote path
+  check(g, `${promote} links (outline.md)`, () => has(promote, ['(outline.md)']));
+  check(g, `${promoteOutline} audits, runs pacing and writes proposed snapshots`, () =>
+    has(promoteOutline, ['pfs-continuity-auditor', 'pacing.mjs', 'status: proposed']));
+
+  // 4. auditor agent is read-only
+  check(g, `${agent} name is pfs-continuity-auditor`, () => {
+    const n = fm(agent).name;
+    return want(n === 'pfs-continuity-auditor', `name=${JSON.stringify(n)}`);
+  });
+  check(g, `${agent} tools are a non-empty subset of Read, Grep, Glob`, () => {
+    const raw = fm(agent).tools;
+    const list = Array.isArray(raw) ? raw.map(String) : typeof raw === 'string' ? raw.split(',') : [];
+    const tools = list.map((s) => s.trim()).filter(Boolean);
+    if (tools.length === 0) return `tools=${JSON.stringify(raw)}`;
+    const bad = tools.filter((x) => !['Read', 'Grep', 'Glob'].includes(x));
+    return want(bad.length === 0, `disallowed tools ${bad.join(', ')}`);
+  });
+  check(g, `${agent} body cites status: canon and NOT CHECKED`, () => {
+    const missing = lacks(body(agent), ['status: canon', 'NOT CHECKED']);
+    return want(missing.length === 0, `missing ${missing.join(', ')}`);
+  });
+
+  // 5. core-outline checklist
+  check(g, `${checklist} is a gate-checklist with prefix OL and 7 G6 items`, () => {
+    const f = fm(checklist);
+    if (f.type !== 'gate-checklist') return `type=${JSON.stringify(f.type)}`;
+    if (f.checklist_prefix !== 'OL') return `checklist_prefix=${JSON.stringify(f.checklist_prefix)}`;
+    const n = (body(checklist).match(/^- \[ \] OL-0[1-7] \[G6\] /gm) || []).length;
+    return want(n === 7, `${n} OL-0x [G6] lines`);
+  });
+
+  // 6. status report and router
+  check(g, `${status} runs pacing.mjs`, () => has(status, ['pacing.mjs']));
+  check(g, `${core} routes the continuity auditor`, () => has(core, ['pfs-continuity-auditor']));
+  check(g, `${core} has no route still marked Phase 7`, () =>
+    want(!/\|\s*Phase 7\s*\|\s*$/m.test(read(core)), 'a table row ends in Phase 7'));
+
+  // 7. skeleton view and schema blocks
+  check(g, `${skeleton} has the Outlines view`, () => has(skeleton, ['name: Outlines']));
+  check(g, `${schema} documents the three planning blocks`, () =>
+    has(schema, ['yaml pfs-power-curve', 'yaml pfs-conflicts', 'yaml pfs-milestones']));
+}
+
 const GROUPS = {
   layout: groupLayout,
   git: groupGit,
@@ -850,6 +942,7 @@ const GROUPS = {
   world: groupWorld,
   cast: groupCast,
   hero: groupHero,
+  outline: groupOutline,
 };
 
 // ---------------------------------------------------------------- main
