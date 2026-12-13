@@ -474,10 +474,10 @@ function groupCanon() {
   });
 
   // 6. skeleton blocks
-  check(g, `${skeleton} has exactly 3 series-file blocks and a CLAUDE.md block under 60 lines`, () => {
+  check(g, `${skeleton} has exactly 5 series-file blocks and a CLAUDE.md block under 60 lines`, () => {
     const lines = read(skeleton).replace(/\r\n/g, '\n').split('\n');
     const opens = lines.filter((l) => l.startsWith('````md series-file '));
-    if (opens.length !== 3) return `found ${opens.length} series-file blocks`;
+    if (opens.length !== 5) return `found ${opens.length} series-file blocks`;
     const start = lines.findIndex((l) => l.trim() === '````md series-file CLAUDE.md');
     if (start === -1) return 'no ````md series-file CLAUDE.md block';
     let end = -1;
@@ -492,6 +492,13 @@ function groupCanon() {
     const t = read(skeleton);
     if (!t.includes('file.inFolder("series/{{slug}}/parking")')) return 'missing file.inFolder("series/{{slug}}/parking")';
     return want(t.includes('type == "parking"'), 'missing type == "parking"');
+  });
+
+  // 7b. skeleton dashboard and as-of query
+  check(g, `${skeleton} has the dashboard and as-of query blocks`, () => {
+    const t = read(skeleton);
+    const missing = ['````md series-file dashboard.base', '````md series-file queries/as-of.md', '```dataviewjs', "'type == \"state\"'"].filter((n) => !t.includes(n));
+    return want(missing.length === 0, `missing ${missing.join(', ')}`);
   });
 
   // 8. new-series skill
