@@ -91,6 +91,8 @@ A game-style status window may appear in prose as a quoted illustration of what 
 - `sheet_detail: line` characters get a baseline only on request (D-07) and may have no `as_of`.
 - `node scripts/canon-query.mjs cast --series <slug>` reports drift between a head sheet and its `as_of` snapshot as SYNC lines.
 
+Author-side templates: `_studio/templates/character-full.md` and `_studio/templates/character-line.md` (Templater, run with 'Create new note from template' inside `series/<slug>/cast/`). They write a `status: draft` sheet at `series/<slug>/cast/<Name>/<Name>.md`. Claude never runs them; it writes sheets directly. A template sheet becomes canon only through `/pfs:promote --direct make <Name> canon`. There is no snapshot template: snapshots go through `/pfs:snapshot` (D-24).
+
 ```yaml pfs-schema
 type: character
 version: 1
