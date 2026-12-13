@@ -743,7 +743,7 @@ function groupCast() {
   });
 
   // 6-7. status report and router
-  check(g, `${status} shows G1-G4 with cast hints`, () => has(status, ['canon-query.mjs cast', 'G1-G4']));
+  check(g, `${status} shows G1-G5 with cast hints`, () => has(status, ['canon-query.mjs cast', 'G1-G5']));
   for (const f of [status, core]) {
     check(g, `${f} no longer says G1-G3`, () => want(!read(f).includes('G1-G3'), 'stale G1-G3 present'));
   }

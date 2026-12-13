@@ -32,7 +32,7 @@ Readiness is computed by `node scripts/readiness.mjs` (read-only); only `status:
   - Decision topic `pass-gate-g<n>`, `area: gates`, `affects: ["[[series/<slug>/STATE|STATE]]"]`.
   - STATE: `gate_g<n>: passed`, the `## Established` line, `last_decision`.
 - If below 100%: list the MISSING IDs with their text and offer three choices:
-  - fill the gap (point to `/pfs:worldbuild <stage>` or `/pfs:worldbuild system <stage>`; `node scripts/readiness.mjs --series <slug> --stages` names the next stage),
+  - fill the gap (point to `/pfs:worldbuild <stage>` or `/pfs:worldbuild system <stage>`; `node scripts/readiness.mjs --series <slug> --stages` names the next stage; for G5, `/pfs:protagonist` and the heroine audition path),
   - waive items (above),
   - override the gate (below).
 
@@ -44,6 +44,18 @@ Readiness is computed by `node scripts/readiness.mjs` (read-only); only `status:
 - Decision topic `override-gate-g<n>`, `area: gates`, `affects: ["[[series/<slug>/STATE|STATE]]"]`, the author's words quoted under `## Decision`, the MISSING IDs listed under `## Consequences`.
 - STATE: `gate_g<n>: overridden`; in `## Overrides`, replace the `(none)` placeholder (or append) with `- G<n> overridden at <resolved>/<total> ([[<decision basename>]]): "<author's words>"`; the `## Established` line; `last_decision`.
 - An overridden gate still reports its MISSING items in `/pfs:status`.
+
+## Planning past an incomplete G5
+
+Use when work that consumes G5 is requested (series arc, book outline, bond or plot beats beyond placement) and `node scripts/readiness.mjs --series <slug> --gate G5 --json` shows `pct` below 100 and the state is not `passed` or `overridden`.
+
+Show the MISSING IDs with their text and offer exactly three choices:
+
+- **fill the gap**: PC-01 and PC-04..07 through `/pfs:protagonist`; PC-02 and PC-03 through the MC promote; HM items through an audition with `/pfs:interview`, then `/pfs:promote`.
+- **continue as draft**: the output stays in a session note or at `draft`/`proposed`; no gate changes.
+- **record override**: `/pfs:promote --direct override gate G5 <reason>` (Override a gate, above).
+
+Not used for `/pfs:protagonist`, auditions, heroine promote or placement; those fill G5.
 
 ## Worldbuild ordering overrides
 
