@@ -174,7 +174,7 @@ describe('rollup', () => {
   it('splits covered, waived and missing per gate', () => {
     const coverage = new Map([['CW-01', [{ rel: 'series/demo/world/A.md', needsReview: false }]]]);
     const r = rollup({ items: ITEMS, coverage, malformed: [], waived: ['CW-03'], stateFm: { gate_g1: 'in-progress' } });
-    assert.deepEqual(Object.keys(r.gates), ['G1', 'G2', 'G3']);
+    assert.deepEqual(Object.keys(r.gates), ['G1', 'G2', 'G3', 'G4']);
     const g1 = r.gates.G1;
     assert.equal(g1.label, 'World');
     assert.equal(g1.state, 'in-progress');
@@ -342,6 +342,29 @@ describe('readiness CLI', () => {
     assert.match(r.stdout, /G1 World: 1\/3 resolved .*\| gate_g1=unknown/);
   });
 
+  it('reports G4 by default from core-cast plus facet [G4] items', () => {
+    const root = tmpVault({
+      'series/ACTIVE.md': note('active: "demo"', '# Active\n'),
+      '_studio/checklists/core-cast.md': [
+        '# Core cast checklist',
+        '',
+        '## Independence',
+        '- [ ] CA-01 [G4] Non-MC characters have their own goals.',
+        '- [ ] CA-02 [G4] A non-MC figure tops the ladder.',
+        '',
+      ].join('\n'),
+      '_studio/facets/_core-progression/checklist.md': CORE_PROG,
+      '_studio/facets/relationship.harem/checklist.md': note('type: facet-part\nstatus: canon', '# Harem: checklist\n\n- [ ] HM-01 [G4] Each heroine has a want of her own.\n'),
+      'series/demo/STATE.md': note('type: state\nstatus: canon\nfacets: [relationship.harem]\ngate_g1: not-started\ngate_g2: not-started\ngate_g3: not-started\ngate_g4: not-started', '# State\n'),
+      'series/demo/cast/rival.md': note('type: character\nstatus: canon\ncovers: [CA-01]'),
+    });
+    const r = run(root, '--series', 'demo');
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(r.stdout.includes('G4 Cast: 1/3 resolved (1 covered, 0 waived, 2 missing) | gate_g4=not-started'), r.stdout);
+    assert.match(r.stdout, /COVERED CA-01/);
+    assert.match(r.stdout, /MISSING HM-01/);
+  });
+
   it('exits 2 on bad gate, bad slug, missing folder and unknown flag', () => {
     const root = cliVault();
     assert.equal(run(root, '--series', 'demo', '--gate', 'G9').status, 2);
@@ -377,6 +400,16 @@ describe('real checklists', () => {
   it('core-world sections equal the world stages', () => {
     const sections = new Set(parseChecklist(coreText, coreRel).map((it) => it.section));
     assert.deepEqual([...sections].sort(), [...WORLD_STAGES].sort());
+  });
+
+  it('core-cast.md has exactly CA-01..CA-05, all G4, in the expected sections', () => {
+    const rel = '_studio/checklists/core-cast.md';
+    const text = fs.readFileSync(path.join(repoRoot, ...rel.split('/')), 'utf8');
+    assert.equal(readNote(text).fm.checklist_prefix, 'CA');
+    const items = parseChecklist(text, rel);
+    assert.deepEqual(items.map((it) => it.id), ['CA-01', 'CA-02', 'CA-03', 'CA-04', 'CA-05']);
+    assert.ok(items.every((it) => it.gate === 'G4'));
+    assert.deepEqual(items.map((it) => it.section), ['independence', 'independence', 'factions', 'relationships', 'archive']);
   });
 
   it('IDs are unique across studio and facet checklists', () => {
