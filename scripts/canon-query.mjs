@@ -6,6 +6,7 @@
 //   node scripts/canon-query.mjs check-name --name <basename>
 //   node scripts/canon-query.mjs summary    [--series <slug>]
 //   node scripts/canon-query.mjs composition (--facets <id,id,...> [--primary <facet-id>] [--tone <tone-id>] | --series <slug>) [--json]
+//   node scripts/canon-query.mjs date --series <slug> [--calendar <vault-rel path>] (--year <Y> --month <name|n> --day <d> | --t-sort <n>)   (negative years: --year=-12)
 // Global: --root <dir> (default: the repo root containing this script). Exit 0 on success, 2 on usage errors.
 
 import fs from 'node:fs';
@@ -16,10 +17,11 @@ import {
   SLUG_RE, readNote, nextDecisionId, parseRuling, readActive, loadSeries,
   seriesSummary, formatStatusLine, findImpact, findNameCollisions, walkMarkdown,
 } from './lib/canon.mjs';
+import { parseCalendar, toSort, fromSort } from './lib/calendar.mjs';
 import { loadFacets, loadTones, parseFacetList, checkComposition, formatFindings } from './lib/facets.mjs';
 
 const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const COMMANDS = ['next-id', 'open', 'impact', 'check-name', 'summary', 'composition'];
+const COMMANDS = ['next-id', 'open', 'impact', 'check-name', 'summary', 'composition', 'date'];
 
 function fail(msg) {
   process.stderr.write(`canon-query: ${msg}\n`);
@@ -39,6 +41,11 @@ try {
       facets: { type: 'string' },
       primary: { type: 'string' },
       tone: { type: 'string' },
+      calendar: { type: 'string' },
+      year: { type: 'string' },
+      month: { type: 'string' },
+      day: { type: 'string' },
+      't-sort': { type: 'string' },
       json: { type: 'boolean', default: false },
     },
   });
@@ -170,6 +177,48 @@ switch (cmd) {
     const lines = formatFindings(result);
     if (values.json) console.log(JSON.stringify({ ...result, lines }, null, 2));
     else for (const l of lines) console.log(l);
+    break;
+  }
+
+  case 'date': {
+    const slug = requireSeries();
+    let calRel;
+    if (values.calendar) {
+      calRel = values.calendar.replace(/\\/g, '/').replace(/^\.\//, '');
+      if (!fs.existsSync(absOf(calRel))) fail(`calendar note not found: ${calRel}`);
+    } else {
+      const worldDir = `series/${slug}/world`;
+      const found = walkMarkdown(root, worldDir).filter((rel) => {
+        const { fm } = readNote(fs.readFileSync(absOf(rel), 'utf8'));
+        return fm.type === 'world' && fm.area === 'calendar' && fm.status === 'canon';
+      });
+      if (found.length === 0) fail(`no canon calendar note (type: world, area: calendar) in ${worldDir}; pass --calendar <path> to use a draft`);
+      if (found.length > 1) fail(`more than one canon calendar note in ${worldDir}: ${found.join(', ')}; pass --calendar <path>`);
+      calRel = found[0];
+    }
+    const INT = /^-?\d+$/;
+    const int = (flag) => {
+      const v = values[flag];
+      if (v === undefined) fail(`date needs --${flag}`);
+      if (!INT.test(v)) fail(`--${flag} must be an integer: ${v}`);
+      return Number(v);
+    };
+    try {
+      const cal = parseCalendar(fs.readFileSync(absOf(calRel), 'utf8'));
+      if (values['t-sort'] !== undefined) {
+        const r = fromSort(cal, int('t-sort'));
+        console.log(`t_year=${r.t_year} t_day=${r.t_day} t_sort=${r.t_year * 1000 + r.t_day} month="${r.month}" day=${r.day} t_label="${r.t_label}"`);
+      } else {
+        const year = int('year');
+        if (values.month === undefined) fail('date needs --month');
+        const month = /^\d+$/.test(values.month) ? Number(values.month) : values.month;
+        const day = int('day');
+        const r = toSort(cal, { year, month, day });
+        console.log(`t_year=${r.t_year} t_day=${r.t_day} t_sort=${r.t_sort} t_label="${r.t_label}"`);
+      }
+    } catch (err) {
+      fail(`${calRel}: ${err.message}`);
+    }
     break;
   }
 }
