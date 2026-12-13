@@ -50,7 +50,7 @@ If the command is not built yet, say which phase delivers it and offer to do the
 
 | Author says (examples) | Route | Available |
 |---|---|---|
-| "what can you do?", "list commands", "where are we?" | `/pfs:status` | now (command list and G1-G5 gate report) |
+| "what can you do?", "list commands", "where are we?" | `/pfs:status` | now (command list and G1-G6 gate report) |
 | "start a new series", "new project" | `/pfs:new-series` | now |
 | "switch to <slug>", "work on <slug>" | Series switch (below) | now |
 | "let's brainstorm a sect", "spitball ideas for X" | Brainstorm procedure (below) | now (logged to a session note) |
@@ -80,7 +80,9 @@ If the command is not built yet, say which phase delivers it and offer to do the
 | "these two are meant to mirror each other" | `/pfs:promote --direct allow overlap A, B <reason>` | now |
 | "who's at tier 3 in Year 5?", "where was X as of book 2?" | As-of query (below) | now |
 | "who's the MC?", "derive the conflict", "what are the stakes?" | `/pfs:protagonist` | now |
-| "outline book 1", "series arc", "power curve" | `/pfs:outline` | Phase 7 |
+| "outline book 1", "series arc", "power curve", "plan the resets" | `/pfs:outline` (`/pfs:outline curve`, `/pfs:outline book <n>`) | now |
+| "check continuity", "does this contradict canon?" | Continuity and pacing (below) | now |
+| "pacing report", "is the pacing off?", "conflict mix" | Continuity and pacing (below) | now |
 | "fix the harness", any `/gsd:` command | Harness development (GSD) | now |
 
 **Brainstorm.** Use the editor-stance turn shape, framed by the active tone (below). Nothing becomes canon during a brainstorm. Number every proposal so the author can accept or reject by number, and run the re-proposal check first.
@@ -119,6 +121,8 @@ For a heroine concept, capture the concept, want, wound, goal, and faction tie i
 **Roster check.** Run `node scripts/canon-query.mjs roster --series <slug>`, then judge voice, arc and post-bond agency and offer 1-2 fixes per flag. Advisory only.
 
 **As-of.** Answer "who stands where as of <time>" with `node scripts/canon-query.mjs as-of --series <slug> --year <Y> [--day <D>] [--realm-tier <n>] [--track planned]`, or point to `series/<slug>/queries/as-of.md` and the dashboard `series/<slug>/dashboard.base`. Canon answers use baseline and actual snapshots only.
+
+**Continuity and pacing.** Run `node scripts/pacing.mjs --series <slug>` (read-only) for pacing and conflict mix. For continuity also delegate to the pfs-continuity-auditor subagent per `promote/outline.md` § Audit. Report and write nothing; flags never block.
 
 **Command set.** There are exactly 8 `/pfs:` commands; everything else is a procedure or a mode, not a command.
 
