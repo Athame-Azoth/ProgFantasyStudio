@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { extractBlock, extractBlocks } from '../lib/schemas.mjs';
 import { loadCast } from '../lib/cast.mjs';
 import { RESOLVERS, parseBlock, loadPlans, applyDraftMilestones, pacingReport, formatPacing } from '../lib/pacing.mjs';
@@ -364,5 +366,62 @@ describe('applyDraftMilestones', () => {
     assert.ok(out.includes('WARN draft milestone 1 in book 1: missing realm_tier'));
     assert.ok(out.includes('WARN draft milestone character "Nobody" has no head sheet'));
     assert.ok(out.includes('WARN draft milestone replaces unknown snapshot "gone"'));
+  });
+});
+
+const CLI = fileURLToPath(new URL('../pacing.mjs', import.meta.url));
+const cli = (root, ...args) => spawnSync(process.execPath, [CLI, '--root', root, ...args], { encoding: 'utf8' });
+const snapshotOf = (root) => fs.readdirSync(root, { recursive: true }).map(String).sort()
+  .map((rel) => [rel, fs.statSync(path.join(root, rel)).isFile() ? fs.readFileSync(path.join(root, rel), 'utf8') : null]);
+
+describe('pacing.mjs CLI', () => {
+  const vault = (extra = {}) => tmpVault({ 'series/ACTIVE.md': note('active: "demo"'), ...planFiles, ...extra });
+
+  it('prints BOOK lines and the summary for the active series', () => {
+    const r = cli(vault());
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /^BOOK 1 Lin Wei entry=1 exit=2 gained=1 grid=1->3$/m);
+    assert.match(r.stdout, /^PACING \d+ flag\(s\), 0 warning\(s\)$/m);
+  });
+  it('prints JSON with --json', () => {
+    const r = cli(vault(), '--series', 'demo', '--book', '1', '--json');
+    assert.equal(r.status, 0, r.stderr);
+    const out = JSON.parse(r.stdout);
+    assert.deepEqual(Object.keys(out), ['series', 'books', 'breakthroughs', 'mix', 'flags', 'warnings']);
+    assert.ok(out.flags.some((f) => f.code === 'STALL'));
+  });
+  it('--draft checks a power curve block against the ceiling', () => {
+    const root = vault({ [DRAFT]: session(jblock('pfs-power-curve', curve([gridBook(1, 1, 12)]))) });
+    const r = cli(root, '--draft', DRAFT);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /^ABOVE grid book 1: exit_tier 12 above the declared ceiling 9$/m);
+  });
+  it('--draft checks milestones before any snapshot file exists', () => {
+    const files = { ...planFiles, [DRAFT]: session(jblock('pfs-milestones', { book: 1, milestones: [milestone({ realm_tier: 4 })] })) };
+    delete files['series/demo/cast/Lin Wei/snapshots/exit.md'];
+    const root = tmpVault(files);
+    const r = cli(root, '--series', 'demo', '--draft', DRAFT);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /^ABOVE book 1 Lin Wei: tier 4 above the grid exit 3 \(draft:lin-wei_b01c012\)$/m);
+  });
+  it('says so when there is no active series', () => {
+    const r = cli(tmpVault({ 'series/ACTIVE.md': note('active: ""') }));
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stdout.trim(), 'No active series.');
+  });
+  it('exits 2 on usage errors', () => {
+    const root = vault();
+    for (const args of [['--bogus'], ['--series', 'Bad Slug'], ['--series', 'nope'], ['--book', '0'], ['--book', '1.5'], ['--book', 'x'], ['--draft', 'series/demo/sessions/none.md']]) {
+      const r = cli(root, ...args);
+      assert.equal(r.status, 2, args.join(' '));
+      assert.match(r.stderr, /^pacing: /, args.join(' '));
+    }
+  });
+  it('writes nothing', () => {
+    const root = vault({ [DRAFT]: session(jblock('pfs-milestones', { book: 1, milestones: [milestone()] })) });
+    const before = snapshotOf(root);
+    assert.equal(cli(root, '--draft', DRAFT).status, 0);
+    assert.equal(cli(root, '--json').status, 0);
+    assert.deepEqual(snapshotOf(root), before);
   });
 });
