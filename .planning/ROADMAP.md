@@ -185,7 +185,7 @@ Plans:
 - [x] 07-03-PLAN.md — G6 checklist OL-01..OL-07 and readiness defaults (Wave 1)
 - [x] 07-04-PLAN.md — Continuity auditor and outline promote path with planned snapshots (Wave 2)
 - [x] 07-05-PLAN.md — Real /pfs:outline: power curve and book workshop (Wave 2)
-- [ ] 07-06-PLAN.md — Router, /pfs:status G6 and outline check group (Wave 3)
+- [x] 07-06-PLAN.md — Router, /pfs:status G6 and outline check group (Wave 3)
 - [ ] 07-07-PLAN.md — Live UAT on a throwaway series, cleanup (Wave 4, checkpoint)
 
 ### Phase 8: Vault Integrity Tooling
@@ -212,5 +212,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 4. World and System Workflows with Readiness Gates | 0/TBD | Not started | - |
 | 5. Characters, Snapshot Archive, and Interviews | 0/TBD | Not started | - |
 | 6. Protagonist Derivation and Heroine Workflow | 5/9 | In Progress|  |
-| 7. Progression Planning and Outline Workshop | 0/7 | Not started | - |
+| 7. Progression Planning and Outline Workshop | 6/7 | In Progress |  |
 | 8. Vault Integrity Tooling | 0/TBD | Not started | - |
