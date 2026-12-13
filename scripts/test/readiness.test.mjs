@@ -412,6 +412,33 @@ describe('real checklists', () => {
     assert.deepEqual(items.map((it) => it.section), ['independence', 'independence', 'factions', 'relationships', 'archive']);
   });
 
+  const realItems = (rel) => parseChecklist(fs.readFileSync(path.join(repoRoot, ...rel.split('/')), 'utf8'), rel);
+
+  it('core-protagonist.md has exactly PC-01..PC-07, all G5', () => {
+    const rel = '_studio/checklists/core-protagonist.md';
+    const text = fs.readFileSync(path.join(repoRoot, ...rel.split('/')), 'utf8');
+    assert.equal(readNote(text).fm.checklist_prefix, 'PC');
+    const items = parseChecklist(text, rel);
+    assert.deepEqual(items.map((it) => it.id), ['PC-01', 'PC-02', 'PC-03', 'PC-04', 'PC-05', 'PC-06', 'PC-07']);
+    assert.ok(items.every((it) => it.gate === 'G5'));
+  });
+
+  it('harem heroine items are G5, HM-07 stays G2 and none are G4', () => {
+    const items = realItems('_studio/facets/relationship.harem/checklist.md');
+    const gates = Object.fromEntries(items.map((it) => [it.id, it.gate]));
+    for (const id of ['HM-01', 'HM-02', 'HM-03', 'HM-04', 'HM-05', 'HM-06', 'HM-08', 'HM-09', 'HM-10']) {
+      assert.equal(gates[id], 'G5', id);
+    }
+    assert.equal(gates['HM-07'], 'G2');
+    assert.ok(!items.some((it) => it.gate === 'G4'));
+  });
+
+  it('gacha-roster unit items stay at G4', () => {
+    const items = realItems('_studio/facets/relationship.gacha-roster/checklist.md');
+    const gates = Object.fromEntries(items.map((it) => [it.id, it.gate]));
+    for (const id of ['GR-05', 'GR-07', 'GR-08', 'GR-09']) assert.equal(gates[id], 'G4', id);
+  });
+
   it('IDs are unique across studio and facet checklists', () => {
     const files = fs.readdirSync(path.join(repoRoot, '_studio', 'checklists'))
       .filter((n) => n.endsWith('.md')).map((n) => `_studio/checklists/${n}`);
