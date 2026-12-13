@@ -52,8 +52,8 @@ function walk(dir, acc = []) {
 }
 
 describe('series skeleton', () => {
-  it('lists exactly the six series folders', () => {
-    assert.deepEqual(folders(skeletonText()), ['sessions', 'decisions', 'parking', 'world', 'system', 'cast']);
+  it('lists exactly the eight series folders', () => {
+    assert.deepEqual(folders(skeletonText()), ['sessions', 'decisions', 'parking', 'world', 'system', 'cast', 'heroines', 'story']);
   });
 
   it('has exactly the five series-file targets', () => {
@@ -69,7 +69,7 @@ describe('series skeleton', () => {
   it('STATE body lints clean and has unset placeholders', () => {
     const state = substitute(seriesFiles(skeletonText())['STATE.md']);
     assert.deepEqual(lintNote(state, 'series/demo/STATE.md', registry), []);
-    for (const needle of ['status: canon', 'facets: []', 'tone: unset', 'heat: unset', 'primary_axis: unset', 'open_questions: 0', '[[series/demo/parking/PARKING|PARKING]]', '/pfs:promote --direct set composition']) {
+    for (const needle of ['status: canon', 'facets: []', 'tone: unset', 'heat: unset', 'heroine_pacing: unset', 'primary_axis: unset', 'open_questions: 0', '[[series/demo/parking/PARKING|PARKING]]', '/pfs:promote --direct set composition']) {
       assert.ok(state.includes(needle), `STATE missing ${needle}`);
     }
   });
@@ -105,9 +105,9 @@ describe('series skeleton', () => {
 describe('series dashboard (CHR-06)', () => {
   const dash = () => YAML.parse(substitute(seriesFiles(skeletonText())['dashboard.base']));
 
-  it('parses as Bases YAML with the five views', () => {
+  it('parses as Bases YAML with the six views', () => {
     const d = dash();
-    assert.deepEqual(d.views.map((v) => v.name), ['Cast by tier', 'Latest snapshots', 'Snapshot archive', 'Relationships', 'Gates and open questions']);
+    assert.deepEqual(d.views.map((v) => v.name), ['Cast by tier', 'Latest snapshots', 'Snapshot archive', 'Relationships', 'Gates and open questions', 'Heroine roadmap']);
     assert.ok(d.filters.and.includes('file.inFolder("series/demo")'));
   });
 
@@ -116,6 +116,16 @@ describe('series dashboard (CHR-06)', () => {
     assert.ok(gates.filters.and.includes('type == "state"'));
     for (const col of ['open_questions', 'gate_g1', 'gate_g2', 'gate_g3', 'gate_g4', 'gate_g5', 'gate_g6']) {
       assert.ok(gates.order.includes(col), `gates view missing ${col}`);
+    }
+  });
+
+  it('roadmap view lists heroines in story order (D-09)', () => {
+    const roadmap = dash().views.find((v) => v.name === 'Heroine roadmap');
+    assert.ok(roadmap, 'Heroine roadmap view missing');
+    assert.ok(roadmap.filters.and.includes('type == "heroine"'));
+    assert.deepEqual(roadmap.sort, [{ property: 'story_sort', direction: 'ASC' }]);
+    for (const col of ['book', 'chapter', 'bond_at_1', 'bond_at_2', 'bond_at_3', 'bond_at_4', 'bond_at_5', 'heroine_pacing']) {
+      assert.ok(roadmap.order.includes(col), `roadmap view missing ${col}`);
     }
   });
 
