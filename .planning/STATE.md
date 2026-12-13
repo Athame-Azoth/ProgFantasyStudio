@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 06-07-PLAN.md
-last_updated: "2026-12-13T17:45:49.398Z"
+stopped_at: Completed 06-08-PLAN.md
+last_updated: "2026-12-13T17:47:46.574Z"
 last_activity: 2026-12-13
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 57
-  completed_plans: 54
+  completed_plans: 55
   percent: 91
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-12-11)
 ## Current Position
 
 Phase: 06 (protagonist-derivation-and-heroine-workflow) — EXECUTING
-Plan: 7 of 9
+Plan: 8 of 9
 Status: Ready to execute
 Last activity: 2026-12-13
 
@@ -61,6 +61,7 @@ Progress: [█████████░] 91%
 | Phase 06 P05 | 2min | 3 tasks | 8 files |
 | Phase 06 P06 | 1min | 2 tasks | 2 files |
 | Phase 06 P07 | 2min | 3 tasks | 8 files |
+| Phase 06 P08 | 2min | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -86,6 +87,7 @@ Recent decisions affecting current work:
 - [Phase 06]: 06-06: a premise promoted with G1-G4 incomplete records an author override and never sets a gate to overridden
 - [Phase 06]: 06-07: removing a roster waiver uses a superseding decision with area cast, never roster-waiver
 - [Phase 06]: 06-07: a replacement baseline for a moved introduction sets supersedes by hand when the filename changes
+- [Phase 06]: 06-08: G5 is never applied to protagonist derivation, audition, heroine promote or placement, because those fill it
 
 ### Pending Todos
 
@@ -107,6 +109,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-12-13T17:45:49.394Z
-Stopped at: Completed 06-07-PLAN.md
+Last session: 2026-12-13T17:47:46.570Z
+Stopped at: Completed 06-08-PLAN.md
 Resume file: None
