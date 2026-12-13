@@ -162,7 +162,7 @@ Plans:
 - [x] 06-03-PLAN.md — G5 core checklist, harem retag, G5 in gate defaults (Wave 1)
 - [x] 06-04-PLAN.md — roster.mjs, canon-query roster and roadmap (Wave 1)
 - [x] 06-05-PLAN.md — Heat and pacing through promote, skeleton folders and roadmap view, session context (Wave 2)
-- [ ] 06-06-PLAN.md — /pfs:protagonist and premise promote (Wave 3)
+- [x] 06-06-PLAN.md — /pfs:protagonist and premise promote (Wave 3)
 - [ ] 06-07-PLAN.md — Heroine audition, promote, placement and overlap waiver (Wave 3)
 - [ ] 06-08-PLAN.md — Three-choice G5 behavior, status, router, hero check group (Wave 4)
 - [ ] 06-09-PLAN.md — Live UAT on a throwaway series, cleanup (Wave 5, checkpoint)
@@ -202,6 +202,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 3. Genre Facets and Tone Profiles | 13/13 | Complete | 2026-12-12 |
 | 4. World and System Workflows with Readiness Gates | 0/TBD | Not started | - |
 | 5. Characters, Snapshot Archive, and Interviews | 0/TBD | Not started | - |
-| 6. Protagonist Derivation and Heroine Workflow | 3/9 | In Progress|  |
+| 6. Protagonist Derivation and Heroine Workflow | 5/9 | In Progress|  |
 | 7. Progression Planning and Outline Workshop | 0/TBD | Not started | - |
 | 8. Vault Integrity Tooling | 0/TBD | Not started | - |
