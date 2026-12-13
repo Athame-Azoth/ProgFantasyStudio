@@ -1,9 +1,9 @@
 ---
 phase: 6
 slug: protagonist-derivation-and-heroine-workflow
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: complete
+nyquist_compliant: true
+wave_0_complete: true
 created: 2026-12-13
 ---
 
@@ -83,13 +83,32 @@ Use a throwaway series and remove it afterward.
 
 ---
 
+### Results (live run on throwaway series uat-hero, 2026-12-13)
+
+| Manual row | Result |
+|------------|--------|
+| HER-01 bundles differ and cite canon | ✅ passed (author approved) |
+| HER-02 audition stays in character | ✅ passed (author approved) |
+| HER-03 one confirmation writes note, sheet, baseline | ✅ passed (author approved) |
+| HER-06 voice, arc and agency flags | ✅ passed (author approved) |
+| HER-07 placements follow pacing and heat | ✅ passed (author approved) |
+| HER-08 three choices past incomplete G5 | ✅ passed (author approved) |
+
+Pacing preset table: no change requested.
+
+Found during the run: the new-series facet menu printed literal HTML line breaks in the terminal. Fixed in commit dfce1f4; not re-run live.
+
+The throwaway series was deleted after the run.
+
+---
+
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
 - [x] Every test asset listed above exists (06-04, 06-08)
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 60s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] No watch-mode flags
+- [x] Feedback latency < 60s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** approved by the author, 2026-12-13

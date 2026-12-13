@@ -165,7 +165,7 @@ Plans:
 - [x] 06-06-PLAN.md — /pfs:protagonist and premise promote (Wave 3)
 - [x] 06-07-PLAN.md — Heroine audition, promote, placement and overlap waiver (Wave 3)
 - [x] 06-08-PLAN.md — Three-choice G5 behavior, status, router, hero check group (Wave 4)
-- [ ] 06-09-PLAN.md — Live UAT on a throwaway series, cleanup (Wave 5, checkpoint)
+- [x] 06-09-PLAN.md — Live UAT on a throwaway series, cleanup (Wave 5, checkpoint)
 **Research**: Likely needed (heroine route and bonding beat structure from VN/gacha design; sources were thin)
 
 ### Phase 7: Progression Planning and Outline Workshop
