@@ -269,3 +269,90 @@ describe('formatAsOf', () => {
     assert.deepEqual(formatAsOf([]), ['ASOF none']);
   });
 });
+
+// ---- CLI ----
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const CLI = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'canon-query.mjs');
+const run = (root, ...args) => spawnSync(process.execPath, [CLI, ...args, '--root', root], { encoding: 'utf8' });
+
+const LW = 'series/demo/cast/Lin Wei';
+const LW_BASE = 'lin-wei_y0003d000_b01c000_baseline';
+function linWeiVault(extra = {}) {
+  return tmpVault({
+    'series/demo/STATE.md': note('type: state\nstatus: canon', '# State\n'),
+    [`${LW}/Lin Wei.md`]: note('type: character\nstatus: canon\nrealm: Mortal\nrealm_tier: 1\nt_sort: 0\nt_label: Y0', '# Lin Wei\n'),
+    [`${LW}/snapshots/lin-wei_y0001d000_b01c000_baseline.md`]: note(
+      'type: snapshot\ncharacter: "[[Lin Wei]]"\ntrack: baseline\nstatus: canon\nt_sort: 1000\nt_label: Y1\nrealm: Qi Gathering\nrealm_tier: 2', '# s1\n'),
+    [`${LW}/snapshots/lin-wei_y0002d100_b01c010_actual.md`]: note(
+      'type: snapshot\ncharacter: "[[Lin Wei]]"\ntrack: actual\nstatus: canon\nt_sort: 2100\nt_label: Y2\nrealm: Foundation\nrealm_tier: 3', '# s2\n'),
+    ...extra,
+  });
+}
+
+describe('canon-query as-of', () => {
+  it('prints the latest canon snapshot at the cutoff', () => {
+    const root = linWeiVault();
+    const r = run(root, 'as-of', '--series', 'demo', '--year', '3');
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /^ASOF Lin Wei tier=3 realm="Foundation" t=2100 Y2 <- lin-wei_y0002d100_b01c010_actual$/m);
+    const early = run(root, 'as-of', '--series', 'demo', '--t-sort', '1500');
+    assert.match(early.stdout, /tier=2 .*<- lin-wei_y0001d000_b01c000_baseline/);
+  });
+  it('prints JSON with --json', () => {
+    const r = run(linWeiVault(), 'as-of', '--series', 'demo', '--year', '3', '--realm-tier', '3', '--json');
+    assert.equal(r.status, 0, r.stderr);
+    const out = JSON.parse(r.stdout);
+    assert.equal(out.series, 'demo');
+    assert.equal(out.cutoff, 3999);
+    assert.equal(out.track, 'canon');
+    assert.equal(out.rows.length, 1);
+  });
+  it('exits 2 with no time', () => {
+    assert.equal(run(linWeiVault(), 'as-of', '--series', 'demo').status, 2);
+  });
+  it('exits 2 on a bad track or non-integer', () => {
+    assert.equal(run(linWeiVault(), 'as-of', '--series', 'demo', '--year', '3', '--track', 'actual').status, 2);
+    assert.equal(run(linWeiVault(), 'as-of', '--series', 'demo', '--year', '3.5').status, 2);
+  });
+});
+
+describe('canon-query snapshot-name', () => {
+  const base = ['snapshot-name', '--series', 'demo', '--name', 'Lin Wei', '--year', '3', '--day', '0', '--book', '1', '--chapter', '0'];
+  it('prints a fresh path', () => {
+    const r = run(linWeiVault(), ...base, '--track', 'baseline');
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, new RegExp(`^PATH ${LW}/snapshots/${LW_BASE}\\.md$`, 'm'));
+    assert.match(r.stdout, /^REVISION 1$/m);
+    assert.match(r.stdout, /^SUPERSEDES none$/m);
+  });
+  it('refuses to rewrite an existing baseline without --correction', () => {
+    const root = linWeiVault({ [`${LW}/snapshots/${LW_BASE}.md`]: note('type: snapshot', '# x\n') });
+    const r = run(root, ...base, '--track', 'baseline');
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, new RegExp(`^EXISTS ${LW}/snapshots/${LW_BASE}\\.md$`, 'm'));
+    assert.match(r.stdout, /WRITE-ONCE/);
+    const c = run(root, ...base, '--track', 'baseline', '--correction');
+    assert.equal(c.status, 0, c.stderr);
+    assert.match(c.stdout, /^REVISION 2$/m);
+    assert.match(c.stdout, new RegExp(`^SUPERSEDES ${LW_BASE}$`, 'm'));
+  });
+  it('numbers a planned snapshot after an existing _r2', () => {
+    const p = 'lin-wei_y0003d000_b01c000_planned';
+    const root = linWeiVault({
+      [`${LW}/snapshots/${p}.md`]: note('type: snapshot', '# x\n'),
+      [`${LW}/snapshots/${p}_r2.md`]: note('type: snapshot', '# x\n'),
+    });
+    const r = run(root, ...base, '--track', 'planned');
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, new RegExp(`^PATH ${LW}/snapshots/${p}_r3\\.md$`, 'm'));
+    assert.match(r.stdout, /^REVISION 3$/m);
+    assert.match(r.stdout, new RegExp(`^SUPERSEDES ${p}_r2$`, 'm'));
+  });
+  it('exits 2 on a bad track, a missing arg or an out-of-range part', () => {
+    assert.equal(run(linWeiVault(), ...base, '--track', 'bogus').status, 2);
+    assert.equal(run(linWeiVault(), 'snapshot-name', '--series', 'demo', '--name', 'Lin Wei', '--track', 'planned').status, 2);
+    assert.equal(run(linWeiVault(), ...base.slice(0, -2), '--chapter', '1000', '--track', 'planned').status, 2);
+  });
+});
