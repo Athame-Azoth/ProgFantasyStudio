@@ -114,7 +114,7 @@ Plans:
 - [x] 04-05-PLAN.md — /pfs:worldbuild dispatcher, checkpoint, world stages, naming, system stages (Wave 3)
 - [x] 04-06-PLAN.md — Playtest, playability review + read-only reviewer subagent, devil's advocate (Wave 2)
 - [x] 04-07-PLAN.md — /pfs:status gate report; promote covers, waive, pass and override gates (Wave 3)
-- [ ] 04-08-PLAN.md — pfs-core router wiring and check-foundation world group (Wave 4)
+- [x] 04-08-PLAN.md — pfs-core router wiring and check-foundation world group (Wave 4)
 - [ ] 04-09-PLAN.md — Live UAT on a throwaway series, cleanup (Wave 5, checkpoint)
 
 ### Phase 5: Characters, Snapshot Archive, and Interviews
