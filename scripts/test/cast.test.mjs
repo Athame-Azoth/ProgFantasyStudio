@@ -6,6 +6,7 @@ import path from 'node:path';
 import {
   TRACKS, charSlug, snapshotFileName, parseSnapshotName, snapshotFolder, nextRevision,
   linkTarget, cutoffFor, loadCast, resolveAsOf, formatAsOf,
+  SNAPSHOT_OWNED_KEYS, headSync,
 } from '../lib/cast.mjs';
 
 // Temp vault built from INLINE string fixtures (never .md files in the repo).
@@ -354,5 +355,89 @@ describe('canon-query snapshot-name', () => {
     assert.equal(run(linWeiVault(), ...base, '--track', 'bogus').status, 2);
     assert.equal(run(linWeiVault(), 'snapshot-name', '--series', 'demo', '--name', 'Lin Wei', '--track', 'planned').status, 2);
     assert.equal(run(linWeiVault(), ...base.slice(0, -2), '--chapter', '1000', '--track', 'planned').status, 2);
+  });
+});
+
+// ---- headSync (D-02, D-18) ----
+const MO = 'mo_y0001d000_b01c000_baseline';
+const MO2 = 'mo_y0002d000_b01c010_actual';
+const moSnaps = () => [
+  snap(MO, { character: '[[Mo]]', t_sort: 1000, realm: 'Qi', realm_tier: 2, t_label: 'Y1' }),
+  snap(MO2, { character: '[[Mo]]', track: 'actual', t_sort: 2000, realm: 'Core', realm_tier: 4, t_label: 'Y2' }),
+];
+const moHead = (fm = {}) => head('Mo', {
+  sheet_detail: 'full', as_of: `[[${MO2}]]`, realm: 'Core', realm_tier: 4, t_sort: 2000, t_label: 'Y2', ...fm,
+});
+
+describe('SNAPSHOT_OWNED_KEYS', () => {
+  it('lists realm and time keys but no relationship, wants or voice keys', () => {
+    for (const k of ['realm', 'realm_tier', 't_sort', 'level', 'bond_stage_rank']) assert.ok(SNAPSHOT_OWNED_KEYS.includes(k), k);
+    for (const k of ['allies', 'faction', 'wants', 'voice']) assert.ok(!SNAPSHOT_OWNED_KEYS.includes(k), k);
+  });
+});
+
+describe('headSync', () => {
+  it('returns [] when the head is in sync', () => {
+    assert.deepEqual(headSync({ characters: [moHead()], snapshots: moSnaps() }), []);
+  });
+  it('reports as_of pointing at an older snapshot', () => {
+    const f = headSync({ characters: [moHead({ as_of: `[[${MO}]]` })], snapshots: moSnaps() });
+    assert.deepEqual(f, [{ kind: 'SYNC', character: 'Mo', detail: `as_of -> ${MO} but newest baseline/actual is ${MO2}` }]);
+  });
+  it('reports as_of none when missing', () => {
+    const f = headSync({ characters: [moHead({ as_of: undefined })], snapshots: moSnaps() });
+    assert.equal(f.length, 1);
+    assert.match(f[0].detail, /^as_of -> none but newest/);
+  });
+  it('reports a differing realm_tier', () => {
+    const f = headSync({ characters: [moHead({ realm_tier: 3 })], snapshots: moSnaps() });
+    assert.deepEqual(f, [{ kind: 'SYNC', character: 'Mo', detail: `realm_tier 3 != 4 (as_of ${MO2})` }]);
+  });
+  it('compares stat_* keys present on the snapshot', () => {
+    const s = moSnaps();
+    s[1].fm.stat_str = 12;
+    const f = headSync({ characters: [moHead({ stat_str: 10 })], snapshots: s });
+    assert.deepEqual(f.map((x) => x.detail), [`stat_str 10 != 12 (as_of ${MO2})`]);
+  });
+  it('never compares allies or faction', () => {
+    const s = moSnaps();
+    s[1].fm.allies = ['[[A]]'];
+    s[1].fm.faction = '[[Sect]]';
+    assert.deepEqual(headSync({ characters: [moHead({ allies: ['[[B]]'], faction: '[[Other]]' })], snapshots: s }), []);
+  });
+  it('ignores a backfilled actual with a lower t_sort', () => {
+    const s = [...moSnaps(), snap('mo_y0001d200_b01c005_actual', { character: '[[Mo]]', track: 'actual', t_sort: 1200, realm_tier: 3 })];
+    assert.deepEqual(headSync({ characters: [moHead()], snapshots: s }), []);
+  });
+  it('accepts as_of -> a baseline _r2 that supersedes the original', () => {
+    const s = [
+      snap(MO, { character: '[[Mo]]', t_sort: 1000, realm_tier: 2 }),
+      snap(`${MO}_r2`, { character: '[[Mo]]', t_sort: 1000, realm_tier: 2, revision: 2, supersedes: `[[${MO}]]` }),
+    ];
+    const c = head('Mo', { sheet_detail: 'full', as_of: `[[${MO}_r2]]`, realm_tier: 2, t_sort: 1000 });
+    assert.deepEqual(headSync({ characters: [c], snapshots: s }), []);
+  });
+  it('reports as_of -> the superseded original', () => {
+    const s = [
+      snap(MO, { character: '[[Mo]]', t_sort: 1000, realm_tier: 2 }),
+      snap(`${MO}_r2`, { character: '[[Mo]]', t_sort: 1000, realm_tier: 2, revision: 2, supersedes: `[[${MO}]]` }),
+    ];
+    const c = head('Mo', { sheet_detail: 'full', as_of: `[[${MO}]]`, realm_tier: 2, t_sort: 1000 });
+    assert.deepEqual(headSync({ characters: [c], snapshots: s }).map((x) => x.detail),
+      [`as_of -> ${MO} but newest baseline/actual is ${MO}_r2`]);
+  });
+  it('ignores a newer planned snapshot', () => {
+    const s = [...moSnaps(), snap('mo_y0005d000_b02c000_planned', { character: '[[Mo]]', track: 'planned', t_sort: 5000, realm_tier: 7 })];
+    assert.deepEqual(headSync({ characters: [moHead()], snapshots: s }), []);
+  });
+  it('reports BASELINE for a full sheet without snapshots', () => {
+    assert.deepEqual(headSync({ characters: [moHead()], snapshots: [] }),
+      [{ kind: 'BASELINE', character: 'Mo', detail: 'full sheet has no canon baseline' }]);
+  });
+  it('returns [] for a line sheet without snapshots', () => {
+    assert.deepEqual(headSync({ characters: [head('Mo', { sheet_detail: 'line' })], snapshots: [] }), []);
+  });
+  it('skips non-canon heads', () => {
+    assert.deepEqual(headSync({ characters: [moHead({ status: 'draft' })], snapshots: [] }), []);
   });
 });
