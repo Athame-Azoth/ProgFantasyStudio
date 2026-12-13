@@ -44,6 +44,11 @@ Turn the world, cast, premise and heroines into a series arc and book outlines w
 - Gate coverage is declared by `covers` on canon notes; items can be waived; gates pass at 100% with the author's confirmation or are overridden with a decision (Phase 4 D-07..D-10).
 - Exactly 8 `/pfs:` commands. Everything here is `/pfs:outline`, a mode of it, or a router procedure.
 
+### Settled after research (author, 2026-12-13)
+- **D-17:** Add `Bash(node scripts/pacing.mjs *)` to the `.claude/settings.json` allow list and update the exact-match permissions check in `check-foundation.mjs`. Only this entry is approved.
+- **D-18:** A book exit-state snapshot uses `chapter: 999`, `precision: book`. Record the convention in `snapshot.md`.
+- **D-19:** One consolidated decision per outline; accepted beats fold into it. Standalone changes (heroine placement move, grid change on re-outline) keep separate decisions.
+
 ### Claude's Discretion
 - Outline note filenames, folders, and how arcs relate to their book note (separate `outline_level: arc` notes per D-01, linking scheme to be chosen).
 - Format of the grid and threat ladder in the body, and what goes in flat frontmatter so `pacing.mjs` and Bases can read it.
