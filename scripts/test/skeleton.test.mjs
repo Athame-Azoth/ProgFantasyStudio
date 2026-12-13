@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 import { loadRegistry } from '../lib/schemas.mjs';
 import { splitFrontmatter, inScope, lintNote } from '../lib/frontmatter.mjs';
+import { resolveAsOf, linkTarget, cutoffFor } from '../lib/cast.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const registry = loadRegistry(repoRoot);
@@ -55,8 +56,8 @@ describe('series skeleton', () => {
     assert.deepEqual(folders(skeletonText()), ['sessions', 'decisions', 'parking', 'world', 'system', 'cast']);
   });
 
-  it('has exactly the three series-file targets', () => {
-    assert.deepEqual(Object.keys(seriesFiles(skeletonText())).sort(), ['CLAUDE.md', 'STATE.md', 'parking/PARKING.md']);
+  it('has exactly the five series-file targets', () => {
+    assert.deepEqual(Object.keys(seriesFiles(skeletonText())).sort(), ['CLAUDE.md', 'STATE.md', 'dashboard.base', 'parking/PARKING.md', 'queries/as-of.md']);
   });
 
   it('leaves no placeholder after substitution', () => {
@@ -68,7 +69,7 @@ describe('series skeleton', () => {
   it('STATE body lints clean and has unset placeholders', () => {
     const state = substitute(seriesFiles(skeletonText())['STATE.md']);
     assert.deepEqual(lintNote(state, 'series/demo/STATE.md', registry), []);
-    for (const needle of ['status: canon', 'facets: []', 'tone: unset', 'heat: unset', 'primary_axis: unset', '[[series/demo/parking/PARKING|PARKING]]', '/pfs:promote --direct set composition']) {
+    for (const needle of ['status: canon', 'facets: []', 'tone: unset', 'heat: unset', 'primary_axis: unset', 'open_questions: 0', '[[series/demo/parking/PARKING|PARKING]]', '/pfs:promote --direct set composition']) {
       assert.ok(state.includes(needle), `STATE missing ${needle}`);
     }
   });
@@ -98,6 +99,154 @@ describe('series skeleton', () => {
   it('no CLAUDE.md exists under _studio/', () => {
     const hits = walk(path.join(repoRoot, '_studio')).filter((p) => path.basename(p) === 'CLAUDE.md');
     assert.deepEqual(hits, []);
+  });
+});
+
+describe('series dashboard (CHR-06)', () => {
+  const dash = () => YAML.parse(substitute(seriesFiles(skeletonText())['dashboard.base']));
+
+  it('parses as Bases YAML with the five views', () => {
+    const d = dash();
+    assert.deepEqual(d.views.map((v) => v.name), ['Cast by tier', 'Latest snapshots', 'Snapshot archive', 'Relationships', 'Gates and open questions']);
+    assert.ok(d.filters.and.includes('file.inFolder("series/demo")'));
+  });
+
+  it('gates view shows open_questions and every gate', () => {
+    const gates = dash().views.find((v) => v.name === 'Gates and open questions');
+    assert.ok(gates.filters.and.includes('type == "state"'));
+    for (const col of ['open_questions', 'gate_g1', 'gate_g2', 'gate_g3', 'gate_g4', 'gate_g5', 'gate_g6']) {
+      assert.ok(gates.order.includes(col), `gates view missing ${col}`);
+    }
+  });
+
+  it('is out of lint scope (not a .md note)', () => {
+    assert.equal(inScope('series/demo/dashboard.base'), false);
+  });
+});
+
+// Shared fixtures for the Node resolver and the DataviewJS block (CHR-07, D-22, D-23).
+const CAST = 'series/demo/cast';
+const FIXTURES = [
+  { rel: `${CAST}/aria/aria.md`, fm: { type: 'character', status: 'canon', realm: 'Core Formation', realm_tier: 3, t_sort: 5000, t_label: 'Year 5' } },
+  { rel: `${CAST}/aria/snapshots/aria_y0001d000_b01c001_baseline.md`, fm: { type: 'snapshot', status: 'canon', character: '[[aria]]', track: 'baseline', realm: 'Qi Condensation', realm_tier: 1, t_sort: 1000, t_label: 'Year 1', revision: 1 } },
+  { rel: `${CAST}/aria/snapshots/aria_y0003d100_b02c010_actual.md`, fm: { type: 'snapshot', status: 'canon', character: '[[aria]]', track: 'actual', realm: 'Foundation', realm_tier: 2, t_sort: 3100, t_label: 'Year 3, day 100', revision: 1 } },
+  { rel: `${CAST}/aria/snapshots/aria_y0003d200_b02c020_planned.md`, fm: { type: 'snapshot', status: 'draft', character: '[[aria]]', track: 'planned', realm: 'Core Formation', realm_tier: 3, t_sort: 3200, t_label: 'Year 3, day 200', revision: 1 } },
+  { rel: `${CAST}/bran/bran.md`, fm: { type: 'character', status: 'canon', realm: 'Core Formation', realm_tier: 3, t_sort: 4000, t_label: 'Year 4' } },
+  { rel: `${CAST}/bran/snapshots/bran_y0002d000_b01c005_baseline.md`, fm: { type: 'snapshot', status: 'canon', character: '[[bran]]', track: 'baseline', realm: 'Foundation', realm_tier: 2, t_sort: 2000, t_label: 'Year 2', revision: 1 } },
+  { rel: `${CAST}/bran/snapshots/bran_y0002d000_b01c005_baseline_r2.md`, fm: { type: 'snapshot', status: 'canon', character: '[[bran]]', track: 'baseline', realm: 'Core Formation', realm_tier: 3, t_sort: 2000, t_label: 'Year 2', revision: 2, supersedes: '[[bran_y0002d000_b01c005_baseline]]' } },
+  { rel: `${CAST}/cole/cole.md`, fm: { type: 'character', status: 'canon', sheet_detail: 'line', realm: 'Mortal', realm_tier: 0, t_sort: 1500, t_label: 'Year 1, day 500' } },
+  { rel: `${CAST}/dara/dara.md`, fm: { type: 'character', status: 'draft', realm: 'Foundation', realm_tier: 2, t_sort: 2500, t_label: 'Year 2, day 500' } },
+  { rel: `${CAST}/eve/eve.md`, fm: { type: 'character', status: 'canon', realm: 'Nascent Soul', realm_tier: 4, t_sort: 9000, t_label: 'Year 9' } },
+];
+
+function nodeInputs() {
+  const characters = [];
+  const snapshots = [];
+  for (const { rel, fm } of FIXTURES) {
+    const base = path.posix.basename(rel, '.md');
+    if (fm.type === 'character') characters.push({ rel, name: base, fm });
+    else snapshots.push({ rel, basename: base, fm });
+  }
+  return { characters, snapshots };
+}
+
+function dvPages() {
+  const relByName = Object.fromEntries(FIXTURES.map(({ rel }) => [path.posix.basename(rel, '.md'), rel]));
+  return FIXTURES.map(({ rel, fm }) => {
+    const name = path.posix.basename(rel, '.md');
+    return {
+      ...fm,
+      character: fm.character ? { path: relByName[linkTarget(fm.character)] } : undefined,
+      supersedes: fm.supersedes ? { path: relByName[linkTarget(fm.supersedes)] } : undefined,
+      file: { path: rel, name, link: name, folder: path.posix.dirname(rel) },
+    };
+  });
+}
+
+function asOfBody() {
+  return substitute(seriesFiles(skeletonText())['queries/as-of.md']);
+}
+
+function runDv(current) {
+  const m = asOfBody().match(/```dataviewjs\n([\s\S]*?)\n```/);
+  assert.ok(m, 'as-of note needs a dataviewjs block');
+  const calls = { pages: [], tables: [], paragraphs: [] };
+  const mock = {
+    current: () => current,
+    pages: (src) => {
+      calls.pages.push(src);
+      const pages = dvPages();
+      return { array: () => pages };
+    },
+    table: (headers, rows) => calls.tables.push({ headers, rows }),
+    paragraph: (t) => calls.paragraphs.push(t),
+  };
+  new Function('dv', m[1])(mock);
+  return calls;
+}
+
+function nodeRows({ year, day, track, realmTier }) {
+  const rows = resolveAsOf({ ...nodeInputs(), cutoff: cutoffFor({ year, day }), track, realmTier: realmTier ?? null });
+  return rows.map((r) => [r.character, r.realm, r.realm_tier, r.t_label, r.snapshot ?? '(head sheet)']);
+}
+
+describe('as-of query note (CHR-07)', () => {
+  it('lints clean with query frontmatter', () => {
+    const body = asOfBody();
+    assert.deepEqual(lintNote(body, 'series/demo/queries/as-of.md', registry), []);
+    const fm = YAML.parse(splitFrontmatter(body).yaml);
+    assert.equal(fm.type, 'query');
+    assert.equal(fm.query_track, 'canon');
+    assert.ok(body.includes('canon-query.mjs as-of --series demo'));
+  });
+
+  const cases = [
+    { label: 'canon mode Year 3', input: { year: 3, track: 'canon' } },
+    { label: 'canon mode Year 3 at tier 3', input: { year: 3, track: 'canon', realmTier: 3 } },
+    { label: 'planned mode Year 3', input: { year: 3, track: 'planned' } },
+    { label: 'superseded baseline _r2 (Year 2)', input: { year: 2, track: 'canon' } },
+    { label: 'head-sheet fallback and late cutoff (Year 9)', input: { year: 9, track: 'canon' } },
+    { label: 'draft head sheet in planned mode (Year 2, day 600)', input: { year: 2, day: 600, track: 'planned' } },
+    { label: 'draft head sheet absent in canon mode (Year 2, day 600)', input: { year: 2, day: 600, track: 'canon' } },
+  ];
+
+  for (const { label, input } of cases) {
+    it(`dataviewjs matches resolveAsOf: ${label}`, () => {
+      const current = {
+        query_year: input.year,
+        query_day: input.day ?? null,
+        query_realm_tier: input.realmTier ?? null,
+        query_track: input.track,
+        file: { folder: 'series/demo/queries' },
+      };
+      const calls = runDv(current);
+      assert.deepEqual(calls.pages, ['"series/demo/cast"']);
+      assert.equal(calls.tables.length, 1);
+      const expected = nodeRows(input);
+      assert.ok(expected.length > 0, 'fixture case should produce rows');
+      assert.deepEqual(calls.tables[0].rows, expected);
+    });
+  }
+
+  it('fixture cases cover the edge rules', () => {
+    const y2 = nodeRows({ year: 2, track: 'canon' });
+    assert.ok(y2.some((r) => r[4] === 'bran_y0002d000_b01c005_baseline_r2'), 'r2 supersedes baseline');
+    assert.ok(!y2.some((r) => r[4] === 'bran_y0002d000_b01c005_baseline'));
+    assert.ok(nodeRows({ year: 9, track: 'canon' }).some((r) => r[0] === 'cole' && r[4] === '(head sheet)'));
+    assert.ok(nodeRows({ year: 2, day: 600, track: 'planned' }).some((r) => r[0] === 'dara'));
+    assert.ok(!nodeRows({ year: 2, day: 600, track: 'canon' }).some((r) => r[0] === 'dara'));
+  });
+
+  it('asks for inputs when query_year is unset', () => {
+    const calls = runDv({ file: { folder: 'series/demo/queries' } });
+    assert.equal(calls.paragraphs.length, 1);
+    assert.equal(calls.tables.length, 0);
+  });
+
+  it('asks for inputs when dv.current() is undefined', () => {
+    const calls = runDv(undefined);
+    assert.equal(calls.paragraphs.length, 1);
+    assert.equal(calls.tables.length, 0);
   });
 });
 

@@ -28,6 +28,8 @@ Create a new series folder from the skeleton and make it the active series. Clau
    - `series/<slug>/STATE.md`
    - `series/<slug>/CLAUDE.md`
    - `series/<slug>/parking/PARKING.md`
+   - `series/<slug>/dashboard.base` (Bases dashboard; written as-is after substitution)
+   - `series/<slug>/queries/as-of.md` (as-of query note)
    - an empty `.gitkeep` in each other folder from the `series-folders` block
    - the change to `series/ACTIVE.md` (old value -> `<slug>`)
    - if composition was set: `series/<slug>/decisions/<slug>-D-0001-series-composition.md` and the STATE composition edit
