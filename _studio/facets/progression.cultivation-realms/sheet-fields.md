@@ -24,6 +24,7 @@ facet_part: sheet-fields
 | `grade_tier` | int | Integer ordering of grades |
 | `technique_kind` | text | Technique notes: method, movement, attack, defense, refinement... |
 | `organization` | link | Sect membership |
+| `spirit_root` | text | Spirit root type and grade, when the series uses roots |
 
 ## Body tables
 
@@ -40,7 +41,3 @@ Treasures:
 ## Numbers
 
 None. Cultivation fiction ranks power by realm, stage and qualitative talent, so this facet defines no `stat_*` fields (Phase 1 D-07).
-
-## Proposed for Phase 5
-
-- `spirit_root`: spirit root type and grade (Phase 5 registers).

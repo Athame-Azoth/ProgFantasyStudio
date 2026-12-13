@@ -17,6 +17,7 @@ facet_part: sheet-fields
 | `path` | text | Team position or climber role |
 | `organization` | link | Team or climbing group |
 | `level` | int | Only if the series shows levels on the page |
+| `floor` | int | The floor the climber has reached |
 
 ## Body tables
 
@@ -33,7 +34,3 @@ Team:
 ## Numbers
 
 Floor numbers are in-world facts and may be recorded. Other numbers (levels, stats, rankings) only if the series shows them on the page.
-
-## Proposed for Phase 5
-
-- `floor`: the climber's current floor as an integer (Phase 5 registers).

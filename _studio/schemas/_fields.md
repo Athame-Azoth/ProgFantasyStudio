@@ -35,7 +35,7 @@ This is the single list of every frontmatter property the studio uses. Each note
 
 | Field | Kind | Values | Meaning |
 |-------|------|--------|---------|
-| `type` | text | world, faction, system, realm, technique, character, snapshot, heroine, decision, session, outline, schema, parking, state, facet, facet-part, tone, location, item, glossary, gate-checklist | Note type; selects the schema doc |
+| `type` | text | world, faction, system, realm, technique, character, snapshot, heroine, decision, session, outline, schema, parking, state, facet, facet-part, tone, location, item, glossary, gate-checklist, query | Note type; selects the schema doc |
 | `status` | text | idea, draft, proposed, canon, rejected, superseded | Canon ladder |
 | `schema_version` | int | | Version of the type schema the note was written against |
 | `schema_for` | text | | Schema docs only: the type or topic the doc defines |
@@ -100,6 +100,12 @@ This is the single list of every frontmatter property the studio uses. Each note
 | `realizes` | link | | Planned snapshot an actual snapshot realizes |
 | `bond_stage` | text | | Heroine bond stage label |
 | `bond_stage_rank` | int | | Integer ordering of bond stages |
+| `spirit_root` | text | | Cultivation facet: spirit root type and grade, e.g. Heavenly Fire Root |
+| `profession_rank` | text | | Crafting facet: the crafter's association rank label |
+| `digestion` | text | | Custom cultivation facet: acting or digestion progress toward the next rung, in words; never a number |
+| `floor` | int | | Tower climb facet: the climber's current floor |
+| `element` | text | | Gacha roster facet: the unit's element |
+| `corruption` | text | | Eldritch skin facet: qualitative label for accumulated taint, separate from `realm_stage_label` |
 | `decision_id` | text | format `D-####` | Decision identifier |
 | `outcome` | text | accepted, rejected, parked, revised | Promote verb recorded on a decision |
 | `session_date` | date | | Real-world date of the session |
@@ -123,6 +129,7 @@ This is the single list of every frontmatter property the studio uses. Each note
 | `gate_g1`..`gate_g6` | text | not-started, in-progress, passed, overridden | Readiness gates G1 World, G2 System, G3 Reader-playability, G4 Cast, G5 Protagonist/Conflict, G6 Outline |
 | `last_decision` | text | format `D-####` or empty | Most recent decision ID, maintained by promote |
 | `gate_waived` | list | | STATE: checklist IDs waived as not applicable, each backed by a D-#### decision (D-10) |
+| `open_questions` | int | | STATE: count of unchecked items under `## Open questions`, kept by /pfs:promote (Bases cannot count body items) |
 | `created` | date | | Real-world ISO date the note was created |
 | **Genre facets and tones (Phase 3)** | | | |
 | `facet_id` | text | format `_core-progression` or `<family>.<slug>` | Facet ID; equals the facet folder name under `_studio/facets/` |
@@ -133,6 +140,11 @@ This is the single list of every frontmatter property the studio uses. Each note
 | `requires` | list | | Facet IDs this facet requires (plain IDs, not links) |
 | `tone_id` | text | format `^[a-z0-9][a-z0-9-]*$` | Tone profile ID; equals the tone file basename |
 | `touchstones` | list | | Tone profile: reference works, in precedence order |
+| **Query notes (Phase 5)** | | | |
+| `query_year` | int | | Query note input: in-world year to ask about |
+| `query_day` | int | | Query note input: 0-based day of the year; empty = end of the year |
+| `query_realm_tier` | int | | Query note input: only characters at this realm_tier; empty = all tiers |
+| `query_track` | text | canon, planned | Query note input: canon = baseline + actual snapshots; planned = baseline + planned snapshots |
 
 Pattern fields:
 
@@ -153,7 +165,7 @@ Pattern fields:
 version: 1
 fields:
   # Core
-  type: { kind: text, enum: [world, faction, system, realm, technique, character, snapshot, heroine, decision, session, outline, schema, parking, state, facet, facet-part, tone, location, item, glossary, gate-checklist], desc: "Note type; selects the schema doc" }
+  type: { kind: text, enum: [world, faction, system, realm, technique, character, snapshot, heroine, decision, session, outline, schema, parking, state, facet, facet-part, tone, location, item, glossary, gate-checklist, query], desc: "Note type; selects the schema doc" }
   status: { kind: text, enum: [idea, draft, proposed, canon, rejected, superseded], desc: "Canon ladder only; reserved" }
   schema_version: { kind: int, desc: "Version of the type schema the note was written against" }
   schema_for: { kind: text, desc: "Schema docs only: the type or topic the doc defines" }
@@ -222,6 +234,13 @@ fields:
   # Heroine
   bond_stage: { kind: text, desc: "Bond stage label; stages defined by the relationship facet (Phase 3)" }
   bond_stage_rank: { kind: int, desc: "Integer ordering of bond stages" }
+  # Facet sheet-fields (Phase 5)
+  spirit_root: { kind: text, desc: "Cultivation: spirit root type and grade, e.g. Heavenly Fire Root" }
+  profession_rank: { kind: text, desc: "Crafting: the crafter's association rank label" }
+  digestion: { kind: text, desc: "Custom cultivation: acting or digestion progress toward the next rung, in words; never a number" }
+  floor: { kind: int, desc: "Tower climb: the climber's current floor" }
+  element: { kind: text, desc: "Gacha roster: the unit's element" }
+  corruption: { kind: text, desc: "Eldritch skin: qualitative label for accumulated taint, separate from realm_stage_label" }
   # Decision and session
   decision_id: { kind: text, format: "^D-\\d{4}$", desc: "Decision identifier, D-####" }
   outcome: { kind: text, enum: [accepted, rejected, parked, revised], desc: "Promote verb recorded on a decision" }
@@ -252,6 +271,7 @@ fields:
   gate_g6: { kind: text, enum: [not-started, in-progress, passed, overridden], desc: "Readiness gate G6 Outline" }
   last_decision: { kind: text, format: "^(D-\\d{4})?$", desc: "STATE: most recent decision ID, maintained by promote" }
   gate_waived: { kind: list, desc: "STATE: checklist IDs waived as not applicable, each backed by a D-#### decision (D-10)" }
+  open_questions: { kind: int, desc: "STATE: count of unchecked items under ## Open questions, kept by /pfs:promote (Bases cannot count body items)" }
   created: { kind: date, desc: "Real-world ISO date the note was created" }
   # Genre facets and tones (Phase 3)
   facet_id: { kind: text, format: "^(_core-progression|(progression|interface|relationship|skin)\\.[a-z0-9-]+)$", desc: "Facet ID; equals the facet folder name under _studio/facets/" }
@@ -262,6 +282,11 @@ fields:
   requires: { kind: list, desc: "Facet IDs this facet requires (plain IDs, not links)" }
   tone_id: { kind: text, format: "^[a-z0-9][a-z0-9-]*$", desc: "Tone profile ID; equals the tone file basename" }
   touchstones: { kind: list, desc: "Tone profile: reference works, in precedence order" }
+  # Query notes (Phase 5)
+  query_year: { kind: int, desc: "Query note input: in-world year to ask about" }
+  query_day: { kind: int, desc: "Query note input: 0-based day of the year; empty = end of the year" }
+  query_realm_tier: { kind: int, desc: "Query note input: only characters at this realm_tier; empty = all tiers" }
+  query_track: { kind: text, enum: [canon, planned], desc: "Query note input: canon = baseline + actual snapshots; planned = baseline + planned snapshots" }
 patterns:
   "stat_[a-z][a-z0-9_]*": { kind: int, desc: "series-declared numeric stat; exists ONLY when the series system quantifies stats on the page (LitRPG/gamelike). Never invent numbers for cultivation characters (D-07)" }
 ```

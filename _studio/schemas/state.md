@@ -48,6 +48,7 @@ Gate states move `not-started` -> `in-progress` (first covered item) -> `passed`
 | `facets` | optional | Declared genre facets; `[]` until Phase 3 |
 | `last_decision` | optional | Most recent decision ID (`D-####`), or empty |
 | `gate_waived` | optional | Checklist IDs waived as not applicable (D-10), e.g. `[XR-04]`; each has a D-#### decision |
+| `open_questions` | optional | Count of unchecked `- [ ]` items under `## Open questions`; set by /pfs:promote in its STATE bookkeeping so the Bases dashboard can show it (D-21); `canon-query cast` prints a DRIFT line when it differs from the body |
 
 ## Ordering fields
 
@@ -67,7 +68,7 @@ None; there is one STATE.md per series.
 type: state
 version: 1
 required: [type, status, schema_version, series, display_name, logline, phase, tone, heat, primary_axis, gate_g1, gate_g2, gate_g3, gate_g4, gate_g5, gate_g6, created]
-optional: [aliases, tags, cssclasses, facets, last_decision, gate_waived]
+optional: [aliases, tags, cssclasses, facets, last_decision, gate_waived, open_questions]
 statuses: [canon]
 ```
 

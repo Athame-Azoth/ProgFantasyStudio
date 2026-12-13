@@ -307,6 +307,78 @@ describe('lintNote', () => {
     assert.ok(has(f, 'list of text values'), f.join('\n'));
   });
 
+  const QUERY_FIELDS = [
+    'type: query',
+    'status: draft',
+    'schema_version: 1',
+    'series: demo',
+    'query_year: 3',
+    'query_track: canon',
+  ];
+  const QUERY_REL = 'series/demo/queries/as-of.md';
+
+  it('accepts a query note', () => {
+    const f = lintNote(note(QUERY_FIELDS, '# As-of query\n'), QUERY_REL, registry);
+    assert.deepEqual(f, []);
+  });
+
+  it('flags a query_track outside the enum', () => {
+    const lines = QUERY_FIELDS.filter((l) => !l.startsWith('query_track:'));
+    lines.push('query_track: maybe');
+    const f = lintNote(note(lines, '# As-of query\n'), QUERY_REL, registry);
+    assert.ok(has(f, 'query_track'), f.join('\n'));
+  });
+
+  it('accepts a full character with facet sheet-fields', () => {
+    const lines = [
+      'type: character',
+      'status: canon',
+      'schema_version: 1',
+      'series: demo',
+      'role: mc',
+      'sheet_detail: full',
+      'display_name: "Lin Wei"',
+      'species: human',
+      'faction: "[[Azure Cloud Sect]]"',
+      'progression_model: cultivation-realms',
+      'realm: "Qi Condensation"',
+      'realm_tier: 1',
+      'spirit_root: "Heavenly Fire Root"',
+      'bond_stage: "Trust"',
+      'bond_stage_rank: 2',
+      't_year: 3',
+      't_day: 120',
+      't_sort: 3120',
+    ];
+    const f = lintNote(note(lines, '# Lin Wei\n'), 'series/demo/cast/Lin Wei/Lin Wei.md', registry);
+    assert.deepEqual(f, []);
+  });
+
+  it('accepts a snapshot with a facet sheet-field', () => {
+    const lines = [
+      'type: snapshot',
+      'status: canon',
+      'schema_version: 1',
+      'series: demo',
+      'character: "[[Lin Wei]]"',
+      'track: baseline',
+      't_year: 3',
+      't_day: 120',
+      't_sort: 3120',
+      't_label: "Year 3, Frost Moon 12"',
+      'book: 1',
+      'chapter: 0',
+      'story_sort: 1000',
+      'precision: book',
+      'realm: "Qi Condensation"',
+      'realm_tier: 1',
+      'floor: 12',
+    ];
+    const rel = 'series/demo/cast/Lin Wei/snapshots/lin-wei_y0003d120_b01c000_baseline.md';
+    const f = lintNote(note(lines, '# Lin Wei, baseline\n'), rel, registry);
+    assert.deepEqual(f, []);
+  });
+
   it('every schema doc itself lints clean', () => {
     const dir = path.join(repoRoot, '_studio', 'schemas');
     for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.md')).sort()) {

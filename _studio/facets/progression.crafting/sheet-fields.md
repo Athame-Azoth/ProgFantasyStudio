@@ -18,6 +18,7 @@ facet_part: sheet-fields
 | `technique_kind` | text | Craft techniques (refining, forging, inscription) |
 | `organization` | link | Guild or association |
 | `level` | int | Only if the series shows profession levels on the page |
+| `profession_rank` | text | The crafter's association rank label |
 
 ## Body tables
 
@@ -34,7 +35,3 @@ Recipes known:
 ## Numbers
 
 Use numbers (profession levels, success rates, quality scores) only if the series shows them on the page. Otherwise keep rank, grade and quality qualitative.
-
-## Proposed for Phase 5
-
-- `profession_rank`: the crafter's association rank label (Phase 5 registers).

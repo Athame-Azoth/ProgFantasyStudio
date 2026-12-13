@@ -38,7 +38,9 @@ The default romanization is **pinyin without tone marks** ("Fang Yuan"), the com
 
 ## Fixed per-series names
 
-Each series folder has fixed files: `STATE.md`, `CLAUDE.md`, `DASHBOARD.md`, `BANNED-NAMES.md` (the series banned-name list at `series/<slug>/BANNED-NAMES.md`) and `parking/PARKING.md`. Their basenames repeat across series, so link to them by path with a display alias, for example `[[series/<slug>/STATE|STATE]]`.
+Each series folder has fixed files: `STATE.md`, `CLAUDE.md`, `DASHBOARD.md`, `BANNED-NAMES.md` (the series banned-name list at `series/<slug>/BANNED-NAMES.md`), `parking/PARKING.md`, `dashboard.base` (the series Bases dashboard, D-20) and `queries/as-of.md` (the as-of query note, D-22). Their basenames repeat across series, so link to them by path with a display alias, for example `[[series/<slug>/STATE|STATE]]`.
+
+`dashboard.base` is not Markdown and is never linted. `queries/as-of.md` is a typed note (`type: query`); its basename repeats across series and is exempt like `STATE.md`. Link both by path, e.g. `[[series/<slug>/queries/as-of|as-of]]`.
 
 The studio list `_studio/naming/BANNED-NAMES.md` shares the `BANNED-NAMES.md` basename and is exempt from the unique-basename rule like the other fixed files. Both banned-name lists are untyped, unlinted config files (no frontmatter), not canon, so an entry is added on the author's per-entry yes with no D-#### decision.
 
@@ -55,19 +57,21 @@ Facet folder names are the dotted facet IDs (`progression.cultivation-realms`), 
 | Note | Pattern | Example |
 |------|---------|---------|
 | Character head sheet | `series/<slug>/cast/<Name>/<Name>.md` | `series/demo/cast/Lin Wei/Lin Wei.md` |
-| Snapshot | `<char-slug>_y<YYYY>d<DDD>_b<BB>c<CCC>_<track>[_r<N>].md` | `elder-mo_y0003d120_b02c014_planned_r2.md` |
+| Snapshot | `series/<slug>/cast/<Name>/snapshots/<char-slug>_y<YYYY>d<DDD>_b<BB>c<CCC>_<track>[_r<N>].md` | `elder-mo_y0003d120_b02c014_planned_r2.md` |
 | Decision | `series/<slug>/decisions/<slug>-D-####-<topic>.md` | `demo-D-0007-sect-entry-exam.md` |
 | Session | `YYYY-MM-DD-<mode>-<slug>.md` | `2026-01-15-interview-elder-mo.md` |
 | Parking note | `series/<slug>/parking/<idea-slug>.md` | `tournament-arc.md` |
 | Calendar note | `series/<slug>/world/<In-world calendar name>.md` | `Reckoning of Tides.md` |
 | Naming note | `series/<slug>/world/naming-<culture>.md` | `naming-azure-coast.md` |
 | Studio checklist | `_studio/checklists/<name>.md` | `core-world.md` |
+| Query note | `series/<slug>/queries/<name>.md` | `as-of.md` |
+| Character template | `_studio/templates/character-full.md`, `character-line.md` | `character-full.md` |
 
 Session topics are 2-5 lowercase ASCII words joined by hyphens; a same-day collision gets `-2`.
 
 Snapshot name details:
 
-- `char-slug` is the character's name in lowercase ASCII with hyphens (`Elder Mo` becomes `elder-mo`).
+- `char-slug` is the head sheet basename in lowercase with every run of characters other than a-z and 0-9 turned into one `-`, trimmed (`Elder Mo` becomes `elder-mo`); build names with `node scripts/canon-query.mjs snapshot-name`.
 - `y<YYYY>` is the in-world year, zero-padded to four digits. Negative years are written `yn<YYYY>` (year -12 is `yn0012`).
 - `d<DDD>` is `t_day`, zero-padded to three digits.
 - `b<BB>c<CCC>` is book and chapter, zero-padded.

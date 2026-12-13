@@ -24,6 +24,21 @@ Each snapshot sits on three axes:
 - `baseline` and `actual` snapshots are **write-once**. A correction is a new `_rN` file whose `supersedes` links to the note it corrects. The impact pass never flags baseline or actual snapshots (write-once); it lists them in chat only.
 - `planned` snapshots are revised only as numbered revisions (`revision: 2`, file suffix `_r2`, `supersedes` the previous one).
 - An `actual` snapshot may link the `planned` snapshot it realizes with `realizes`.
+- A PreToolUse hook (`scripts/guard-snapshot.mjs`) denies Write and Edit on an existing baseline or actual snapshot; new `_rN` files and planned snapshots are allowed.
+
+## Status ladder (D-03)
+
+- `baseline` and `actual` snapshots are `status: canon` and write-once.
+- `planned` snapshots are `status: proposed` (or `draft`): intentions that bind only once an `actual` snapshot `realizes` them.
+- A superseded write-once snapshot keeps `status: canon`, because it is never edited. Readers and queries exclude any snapshot named in another snapshot's `supersedes`, never by status.
+
+## Baseline (D-04)
+
+The baseline is the character's state at the series' story start: `book: 1`, `chapter: 0`, `story_sort: 1000`, `precision: book`. A character who enters later gets the baseline at their first appearance.
+
+## Location
+
+`series/<slug>/cast/<Name>/snapshots/<filename>`. Build the filename with `node scripts/canon-query.mjs snapshot-name`, never by hand. Snapshots are written only by `/pfs:snapshot` and by `/pfs:promote` (the baseline that comes with a new character). There is no snapshot template (D-24).
 
 ## Filename
 
@@ -47,6 +62,7 @@ Each snapshot sits on three axes:
 | `role`, `sheet_detail`, `species`, `faction`, `organization`, `progression_model` | optional | Identity at this point |
 | `realm_stage`, `realm_stage_label`, `path`, `level` | optional | Detail of power |
 | `physique`, `bloodline`, `comprehension` | optional | Qualitative talents |
+| `grade`, `grade_tier`, `spirit_root`, `profession_rank`, `digestion`, `floor`, `element`, `corruption`, `bond_stage`, `bond_stage_rank` | optional | Facet sheet-fields; use only the ones the series' facets list in their sheet-fields.md |
 | `affiliations`, `allies`, `rivals`, `enemies`, `mentors`, `family`, `bonds` | optional | Relationships at this point |
 | `revision`, `supersedes`, `realizes` | optional | Revision chain |
 | `system_version` | optional | System version |
@@ -67,13 +83,14 @@ Each snapshot sits on three axes:
 - `## Equipment / Treasures`
 - `## Relationships`
 - `## Condition and goals (as of this point)`
+- `## Knows / doesn't know` (optional: secrets and blind spots at this point; when present it overrides inference in /pfs:interview, D-08)
 - `## Change notes`
 
 ```yaml pfs-schema
 type: snapshot
 version: 1
 required: [type, status, schema_version, series, character, track, t_year, t_day, t_sort, t_label, book, chapter, story_sort, precision, realm, realm_tier]
-optional: [display_name, aliases, tags, cssclasses, sources, role, sheet_detail, species, faction, organization, progression_model, realm_stage, realm_stage_label, path, level, physique, bloodline, comprehension, affiliations, allies, rivals, enemies, mentors, family, bonds, revision, supersedes, realizes, system_version, power_rating, needs_review, review_reason]
+optional: [display_name, aliases, tags, cssclasses, sources, role, sheet_detail, species, faction, organization, progression_model, realm_stage, realm_stage_label, path, level, physique, bloodline, comprehension, grade, grade_tier, spirit_root, profession_rank, digestion, floor, element, corruption, bond_stage, bond_stage_rank, affiliations, allies, rivals, enemies, mentors, family, bonds, revision, supersedes, realizes, system_version, power_rating, needs_review, review_reason]
 patterns: ["stat_[a-z][a-z0-9_]*"]
 ```
 

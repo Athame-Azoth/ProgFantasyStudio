@@ -15,6 +15,7 @@ facet_part: sheet-fields
 | `path` | link | The pathway or line of forbidden knowledge the character follows |
 | `realm_stage_label` | text | Corruption or sanity state as a qualitative label (for example "stable", "fraying", "near loss of control") |
 | `organization` | link | The secret society, church or bureau the character answers to |
+| `corruption` | text | Qualitative label for accumulated taint, separate from `realm_stage_label` |
 
 ## Body tables
 
@@ -23,7 +24,3 @@ facet_part: sheet-fields
 ## Numbers
 
 None unless the series shows a sanity count on the page. By default corruption and sanity are qualitative labels.
-
-## Proposed for Phase 5
-
-- `corruption`: a qualitative label for accumulated taint, separate from `realm_stage_label`. Phase 5 registers it.
