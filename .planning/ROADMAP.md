@@ -137,7 +137,7 @@ Plans:
 - [x] 05-05-PLAN.md — lib/cast.mjs head sync, mirrors, hints, open_questions drift; canon-query cast (TDD) (Wave 2)
 - [x] 05-06-PLAN.md — Skeleton dashboard.base and queries/as-of.md with mock-dv equivalence tests; backfill (Wave 2)
 - [x] 05-07-PLAN.md — Templater character templates (full, line) with render-and-lint test (Wave 2)
-- [ ] 05-08-PLAN.md — promote/cast.md: head + baseline, mirrors, template sheets, calendar override (Wave 3)
+- [x] 05-08-PLAN.md — promote/cast.md: head + baseline, mirrors, template sheets, calendar override (Wave 3)
 - [ ] 05-09-PLAN.md — Real /pfs:snapshot and /pfs:interview (+ grounding.md) (Wave 4)
 - [ ] 05-10-PLAN.md — Router rows, /pfs:status G4 report, check-foundation cast group (Wave 5)
 - [ ] 05-11-PLAN.md — Live UAT on a throwaway series, cleanup (Wave 6, checkpoint)
