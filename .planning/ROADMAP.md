@@ -154,7 +154,18 @@ Plans:
   3. The author can place each heroine's introduction and bond stages in the planned story structure. The pacing follows the series' heat level and heroine-pacing settings in `STATE.md`.
   4. The roster check flags heroines who overlap in role, personality, or arc, and heroines who lose agency after bonding.
   5. When G5 is incomplete, planning skills offer three choices: fill the gap, continue as draft, or record an override.
-**Plans**: TBD
+**Plans**: 9 plans
+
+Plans:
+- [ ] 06-01-PLAN.md — Registry: premise type, heroine fields and bond patterns, heat and pacing enums, love-interest role (Wave 1)
+- [ ] 06-02-PLAN.md — Faction optional for the MC, love-interest in templates and docs (Wave 2)
+- [ ] 06-03-PLAN.md — G5 core checklist, harem retag, G5 in gate defaults (Wave 1)
+- [ ] 06-04-PLAN.md — roster.mjs, canon-query roster and roadmap (Wave 1)
+- [ ] 06-05-PLAN.md — Heat and pacing through promote, skeleton folders and roadmap view, session context (Wave 2)
+- [ ] 06-06-PLAN.md — /pfs:protagonist and premise promote (Wave 3)
+- [ ] 06-07-PLAN.md — Heroine audition, promote, placement and overlap waiver (Wave 3)
+- [ ] 06-08-PLAN.md — Three-choice G5 behavior, status, router, hero check group (Wave 4)
+- [ ] 06-09-PLAN.md — Live UAT on a throwaway series, cleanup (Wave 5, checkpoint)
 **Research**: Likely needed (heroine route and bonding beat structure from VN/gacha design; sources were thin)
 
 ### Phase 7: Progression Planning and Outline Workshop
