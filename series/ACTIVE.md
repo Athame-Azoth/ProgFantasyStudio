@@ -1,5 +1,5 @@
 ---
-active: ""
+active: "uat-outline"
 ---
 # Active series
 
