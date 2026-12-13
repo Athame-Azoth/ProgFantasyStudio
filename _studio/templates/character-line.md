@@ -1,6 +1,6 @@
 <%*
 const name = await tp.system.prompt("Character name (ASCII file name, e.g. Old Tam)", "", true);
-const role = await tp.system.suggester(["minor", "supporting", "mentor", "villain", "rival", "heroine", "mc"], ["minor", "supporting", "mentor", "villain", "rival", "heroine", "mc"], true);
+const role = await tp.system.suggester(["minor", "supporting", "mentor", "villain", "rival", "heroine", "love-interest", "mc"], ["minor", "supporting", "mentor", "villain", "rival", "heroine", "love-interest", "mc"], true);
 const realm = await tp.system.prompt("Current realm or level band", "", true);
 const tier = Number(await tp.system.prompt("realm_tier (integer, 0 = mortal)", "0", true));
 const year = Number(await tp.system.prompt("In-world year (integer)", "1", true));

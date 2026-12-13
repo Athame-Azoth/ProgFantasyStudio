@@ -17,7 +17,7 @@ These add folder-specific detail to the core rules. They do not replace them.
 
 ## Character sheets
 
-- `sheet_detail: full` for the MC, heroines and major rivals; `sheet_detail: line` for minor cast.
+- `sheet_detail: full` for the MC, heroines, love interests and major rivals; `sheet_detail: line` for minor cast.
 - The full stat block lives in the body as Markdown tables, under these headings:
   - Attributes and qualities
   - Skills and techniques

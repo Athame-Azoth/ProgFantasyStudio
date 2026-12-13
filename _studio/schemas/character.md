@@ -13,8 +13,10 @@ A character note is the **head sheet** for one member of the cast: who they are 
 
 ## Sheet detail scales by role (D-09)
 
-- `sheet_detail: full` for the MC, heroines and major rivals. The keys in `required_full` are required as well as `required`.
+- `sheet_detail: full` for the MC, heroines, love interests and major rivals. The keys in `required_full` are required as well as `required`.
 - `sheet_detail: line` for minor cast: a lighter "stat line" with the **same keys, fewer of them required**. It is not a separate type, so a minor character can be promoted to a full sheet by filling in the extra keys.
+
+`love-interest` shares the heroine note, audition, promote and bond-placement path (D-20). Choosing it shows an advisory that ProgFantasyStudio is built around markets dominated by straight male readers; it never blocks (D-21).
 
 ## Numbers only when the fiction shows them (D-07)
 
@@ -34,7 +36,7 @@ A character note is the **head sheet** for one member of the cast: who they are 
 | `status` | required | Canon ladder |
 | `schema_version` | required | 1 |
 | `series` | required | Series slug |
-| `role` | required | mc, heroine, rival, mentor, villain, supporting, minor |
+| `role` | required | mc, heroine, love-interest, rival, mentor, villain, supporting, minor |
 | `sheet_detail` | required | `full` or `line` |
 | `realm` | required | Current realm or level band (text) |
 | `realm_tier` | required | Current tier (integer) |

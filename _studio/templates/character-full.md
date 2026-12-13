@@ -1,10 +1,11 @@
 <%*
 const name = await tp.system.prompt("Character name (ASCII file name, e.g. Lin Wei)", "", true);
-const role = await tp.system.suggester(["mc", "heroine", "rival", "mentor", "villain", "supporting", "minor"], ["mc", "heroine", "rival", "mentor", "villain", "supporting", "minor"], true);
+const role = await tp.system.suggester(["mc", "heroine", "love-interest", "rival", "mentor", "villain", "supporting", "minor"], ["mc", "heroine", "love-interest", "rival", "mentor", "villain", "supporting", "minor"], true);
 const display = await tp.system.prompt("Display name (may carry tone marks)", name, true);
 const species = await tp.system.prompt("Species or race", "human", true);
-const faction = await tp.system.prompt("Primary faction (note name)", "", true);
-if (!faction.trim()) throw new Error("Primary faction is required for a full sheet (note name, e.g. Azure Cloud Sect)");
+const faction = await tp.system.prompt("Primary faction (note name; may be empty for an mc)", "", true);
+if (role !== "mc" && !faction.trim()) throw new Error("Primary faction is required for a full sheet unless the role is mc (note name, e.g. Azure Cloud Sect)");
+const factionLine = faction.trim() ? `faction: "[[${faction.trim()}]]"` : "";
 const model = await tp.system.suggester(["cultivation-realms", "custom-cultivation", "levels-classes", "dungeon-core", "tower-climb", "crafting", "hybrid"], ["cultivation-realms", "custom-cultivation", "levels-classes", "dungeon-core", "tower-climb", "crafting", "hybrid"], true);
 const realm = await tp.system.prompt("Current realm or level band", "", true);
 const tier = Number(await tp.system.prompt("realm_tier (integer, 0 = mortal)", "1", true));
@@ -26,7 +27,7 @@ role: <% role %>
 sheet_detail: full
 display_name: "<% display %>"
 species: <% species %>
-faction: "[[<% faction %>]]"
+<% factionLine %>
 progression_model: <% model %>
 realm: "<% realm %>"
 realm_tier: <% tier %>
