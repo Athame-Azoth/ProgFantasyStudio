@@ -7,8 +7,9 @@ export const EXCLUDED_BASENAMES = new Set([
   'CLAUDE.md', 'README.md', 'STUDIO.md', 'AUTHOR.md', 'SERIES-INDEX.md',
   // Fixed pointer/index files with no schema type: series/ACTIVE.md (active series pointer),
   // series/<slug>/DASHBOARD.md, series/<slug>/parking/PARKING.md (Bases index).
+  // _studio/naming/BANNED-NAMES.md and series/<slug>/BANNED-NAMES.md (banned-name lists, Phase 4).
   // STATE.md is NOT excluded: it is a typed note (`type: state`, Phase 2).
-  'DASHBOARD.md', 'ACTIVE.md', 'PARKING.md',
+  'DASHBOARD.md', 'ACTIVE.md', 'PARKING.md', 'BANNED-NAMES.md',
 ]);
 
 // Decision outcome -> required status (decision.md table; D-10).

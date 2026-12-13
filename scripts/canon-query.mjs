@@ -4,6 +4,7 @@
 //   node scripts/canon-query.mjs open       --series <slug> [--json]
 //   node scripts/canon-query.mjs impact     --series <slug> --note <vault-rel path> [--decision <decision basename>] [--json]
 //   node scripts/canon-query.mjs check-name --name <basename>
+//   node scripts/canon-query.mjs check-names --series <slug> --names "<A,B,C>"
 //   node scripts/canon-query.mjs summary    [--series <slug>]
 //   node scripts/canon-query.mjs composition (--facets <id,id,...> [--primary <facet-id>] [--tone <tone-id>] | --series <slug>) [--json]
 //   node scripts/canon-query.mjs date --series <slug> [--calendar <vault-rel path>] (--year <Y> --month <name|n> --day <d> | --t-sort <n>)   (negative years: --year=-12)
@@ -18,10 +19,12 @@ import {
   seriesSummary, formatStatusLine, findImpact, findNameCollisions, walkMarkdown,
 } from './lib/canon.mjs';
 import { parseCalendar, toSort, fromSort } from './lib/calendar.mjs';
+import { parseBannedList, checkNames } from './lib/names.mjs';
+import { EXCLUDED_BASENAMES } from './lib/frontmatter.mjs';
 import { loadFacets, loadTones, parseFacetList, checkComposition, formatFindings } from './lib/facets.mjs';
 
 const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const COMMANDS = ['next-id', 'open', 'impact', 'check-name', 'summary', 'composition', 'date'];
+const COMMANDS = ['next-id', 'open', 'impact', 'check-name', 'summary', 'composition', 'date', 'check-names'];
 
 function fail(msg) {
   process.stderr.write(`canon-query: ${msg}\n`);
@@ -46,6 +49,7 @@ try {
       month: { type: 'string' },
       day: { type: 'string' },
       't-sort': { type: 'string' },
+      names: { type: 'string' },
       json: { type: 'boolean', default: false },
     },
   });
@@ -219,6 +223,46 @@ switch (cmd) {
     } catch (err) {
       fail(`${calRel}: ${err.message}`);
     }
+    break;
+  }
+
+  case 'check-names': {
+    const slug = requireSeries();
+    const seriesDir = `series/${slug}`;
+    const candidates = (values.names ?? '').split(',').map((n) => n.trim()).filter(Boolean);
+    if (!candidates.length) fail('check-names needs --names "<A,B,C>"');
+    const banned = [];
+    for (const rel of ['_studio/naming/BANNED-NAMES.md', `${seriesDir}/BANNED-NAMES.md`]) {
+      if (!fs.existsSync(absOf(rel))) continue;
+      const { entries, errors } = parseBannedList(fs.readFileSync(absOf(rel), 'utf8'), rel);
+      for (const e of errors) process.stderr.write(`canon-query: ${e}\n`);
+      banned.push(...entries);
+    }
+    const existing = [];
+    for (const rel of walkMarkdown(root, seriesDir)) {
+      if (rel.startsWith(`${seriesDir}/sessions/`) || rel.startsWith(`${seriesDir}/decisions/`)) continue;
+      const base = rel.split('/').pop();
+      if (EXCLUDED_BASENAMES.has(base) || base === 'STATE.md') continue;
+      existing.push({ name: base.replace(/\.md$/i, ''), rel });
+      const { fm } = readNote(fs.readFileSync(absOf(rel), 'utf8'));
+      for (const n of [...toList(fm.display_name), ...toList(fm.aliases)]) {
+        if (typeof n === 'string' && n.trim()) existing.push({ name: n, rel });
+      }
+    }
+    const results = checkNames(candidates, { banned, existing });
+    const counts = { free: 0, banned: 0, taken: 0, near: 0 };
+    for (const r of results) {
+      counts[r.status]++;
+      if (r.status === 'free') {
+        console.log(`free: ${r.name}`);
+        continue;
+      }
+      const sep = (k) => (k === 'taken' ? ', ' : '; ');
+      const also = ['banned', 'taken', 'near'].filter((k) => k !== r.status && r[k].length)
+        .map((k) => ` | also ${k}: ${r[k].join(sep(k))}`).join('');
+      console.log(`${r.status}: ${r.name} -> ${r[r.status].join(sep(r.status))}${also}`);
+    }
+    console.log(`${results.length} candidate(s): ${counts.free} free, ${counts.banned} banned, ${counts.taken} taken, ${counts.near} near`);
     break;
   }
 }
