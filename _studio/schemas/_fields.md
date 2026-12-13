@@ -35,7 +35,7 @@ This is the single list of every frontmatter property the studio uses. Each note
 
 | Field | Kind | Values | Meaning |
 |-------|------|--------|---------|
-| `type` | text | world, faction, system, realm, technique, character, snapshot, heroine, decision, session, outline, schema, parking, state, facet, facet-part, tone, location, item, glossary, gate-checklist, query | Note type; selects the schema doc |
+| `type` | text | world, faction, system, realm, technique, character, snapshot, heroine, decision, session, outline, schema, parking, state, facet, facet-part, tone, location, item, glossary, gate-checklist, query, premise | Note type; selects the schema doc |
 | `status` | text | idea, draft, proposed, canon, rejected, superseded | Canon ladder |
 | `schema_version` | int | | Version of the type schema the note was written against |
 | `schema_for` | text | | Schema docs only: the type or topic the doc defines |
@@ -171,7 +171,7 @@ Pattern fields:
 version: 1
 fields:
   # Core
-  type: { kind: text, enum: [world, faction, system, realm, technique, character, snapshot, heroine, decision, session, outline, schema, parking, state, facet, facet-part, tone, location, item, glossary, gate-checklist, query], desc: "Note type; selects the schema doc" }
+  type: { kind: text, enum: [world, faction, system, realm, technique, character, snapshot, heroine, decision, session, outline, schema, parking, state, facet, facet-part, tone, location, item, glossary, gate-checklist, query, premise], desc: "Note type; selects the schema doc" }
   status: { kind: text, enum: [idea, draft, proposed, canon, rejected, superseded], desc: "Canon ladder only; reserved" }
   schema_version: { kind: int, desc: "Version of the type schema the note was written against" }
   schema_for: { kind: text, desc: "Schema docs only: the type or topic the doc defines" }
