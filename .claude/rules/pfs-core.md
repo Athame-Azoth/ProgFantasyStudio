@@ -50,12 +50,12 @@ If the command is not built yet, say which phase delivers it and offer to do the
 
 | Author says (examples) | Route | Available |
 |---|---|---|
-| "what can you do?", "list commands", "where are we?" | `/pfs:status` | now (command list and G1-G3 gate report) |
+| "what can you do?", "list commands", "where are we?" | `/pfs:status` | now (command list and G1-G4 gate report) |
 | "start a new series", "new project" | `/pfs:new-series` | now |
 | "switch to <slug>", "work on <slug>" | Series switch (below) | now |
 | "let's brainstorm a sect", "spitball ideas for X" | Brainstorm procedure (below) | now (logged to a session note) |
 | "accept 2 and 4", "make that canon", "reject that", "park it" | `/pfs:promote` | now |
-| "just make Elder Mo tier 5" (small edit, no session) | `/pfs:promote --direct <change>` | now |
+| "just add Lin Wei to Mo's allies" (small edit, no session) | `/pfs:promote --direct <change>` | now |
 | "set the facets", "change the tone", "make it a harem series" | `/pfs:promote --direct set composition <change>` | now |
 | "what facets are there?", "list the tones" | Read `_studio/STUDIO.md` (Facets and Tones tables) | now |
 | "save this plot idea for later" (world not finished) | Parking lot capture (below) | now (logged to the parking lot) |
@@ -70,8 +70,11 @@ If the command is not built yet, say which phase delivers it and offer to do the
 | "roll up an OC", "playtest the system" | Playtest procedure (below) | now (logged to a session note) |
 | "could a reader play this?", "playability review" | Playability review (below) | now (logged to a review session note) |
 | "name some people from X", "is this name ok?", "ban that name" | Naming procedure (below) | now |
-| "make a character", "freeze her at book 2", "snapshot" | `/pfs:snapshot` | Phase 5 |
-| "interview this character", "roleplay as X", "audition this heroine" | `/pfs:interview` | Phase 5 (heroine auditions Phase 6) |
+| "make a character", "new rival", "add a mentor" | Character creation (below) | now (session, then `/pfs:promote`) |
+| "freeze her at book 2", "snapshot", "record what changed" | `/pfs:snapshot <character>` | now |
+| "interview this character", "roleplay as X", "ensemble interview" | `/pfs:interview <character> [--roleplay] [--with ...]` | now |
+| "audition this heroine" | `/pfs:interview` (heroine audition) | Phase 6 |
+| "who's at tier 3 in Year 5?", "where was X as of book 2?" | As-of query (below) | now |
 | "who's the MC?", "derive the conflict", "what are the stakes?" | `/pfs:protagonist` | Phase 6 |
 | "outline book 1", "series arc", "power curve" | `/pfs:outline` | Phase 7 |
 | "fix the harness", any `/gsd:` command | Harness development (GSD) | now |
@@ -106,6 +109,10 @@ For a heroine concept, capture the concept, want, wound, goal, and faction tie i
 **Playability review.** Run `node scripts/readiness.mjs --series <slug> --gate G2,G3`, delegate to the pfs-playability-reviewer subagent (read-only), and log its findings as proposals, per `playtest.md` § Playability review.
 
 **Naming.** Before proposing any generated name, follow `.claude/skills/pfs/skills/worldbuild/naming.md`: read the culture's naming note and run `node scripts/canon-query.mjs check-names --series <slug> --names "A,B"`. Add a banned name only on the author's yes.
+
+**Character creation.** Build the character in a logged session (numbered proposals, the naming procedure for generated names, the tone and facet sheet-fields). Nothing is canon until the author types `/pfs:promote`, which writes the head sheet and its baseline snapshot together (`.claude/skills/pfs/skills/promote/cast.md`, D-01). A sheet the author made from the Templater template becomes canon with `/pfs:promote --direct make <Name> canon`. The world's cast does not need an MC (G4, D-19).
+
+**As-of.** Answer "who stands where as of <time>" with `node scripts/canon-query.mjs as-of --series <slug> --year <Y> [--day <D>] [--realm-tier <n>] [--track planned]`, or point to `series/<slug>/queries/as-of.md` and the dashboard `series/<slug>/dashboard.base`. Canon answers use baseline and actual snapshots only.
 
 **Command set.** There are exactly 8 `/pfs:` commands; everything else is a procedure or a mode, not a command.
 
