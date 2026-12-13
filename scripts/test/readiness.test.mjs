@@ -174,7 +174,7 @@ describe('rollup', () => {
   it('splits covered, waived and missing per gate', () => {
     const coverage = new Map([['CW-01', [{ rel: 'series/demo/world/A.md', needsReview: false }]]]);
     const r = rollup({ items: ITEMS, coverage, malformed: [], waived: ['CW-03'], stateFm: { gate_g1: 'in-progress' } });
-    assert.deepEqual(Object.keys(r.gates), ['G1', 'G2', 'G3', 'G4', 'G5']);
+    assert.deepEqual(Object.keys(r.gates), ['G1', 'G2', 'G3', 'G4', 'G5', 'G6']);
     const g1 = r.gates.G1;
     assert.equal(g1.label, 'World');
     assert.equal(g1.state, 'in-progress');
@@ -342,7 +342,7 @@ describe('readiness CLI', () => {
     assert.match(r.stdout, /G1 World: 1\/3 resolved .*\| gate_g1=unknown/);
   });
 
-  it('reports G4 and G5 by default', () => {
+  it('reports G4, G5 and G6 by default', () => {
     const root = tmpVault({
       'series/ACTIVE.md': note('active: "demo"', '# Active\n'),
       '_studio/checklists/core-cast.md': [
@@ -354,6 +354,7 @@ describe('readiness CLI', () => {
         '',
       ].join('\n'),
       '_studio/checklists/core-protagonist.md': '# Core protagonist checklist\n\n## Premise\n- [ ] PC-01 [G5] A premise note exists.\n',
+      '_studio/checklists/core-outline.md': '# Core outline checklist\n\n## Series arc\n- [ ] OL-01 [G6] A series arc exists.\n',
       '_studio/facets/_core-progression/checklist.md': CORE_PROG,
       '_studio/facets/relationship.harem/checklist.md': note('type: facet-part\nstatus: canon', '# Harem: checklist\n\n- [ ] HM-01 [G5] Each heroine has a want of her own.\n'),
       'series/demo/STATE.md': note('type: state\nstatus: canon\nfacets: [relationship.harem]\ngate_g1: not-started\ngate_g2: not-started\ngate_g3: not-started\ngate_g4: not-started\ngate_g5: not-started', '# State\n'),
@@ -367,6 +368,7 @@ describe('readiness CLI', () => {
     assert.match(r.stdout, /COVERED CA-01/);
     assert.match(r.stdout, /COVERED PC-01/);
     assert.match(r.stdout, /MISSING HM-01/);
+    assert.ok(r.stdout.includes('G6 Outline: 0/1 resolved'), r.stdout);
   });
 
   it('exits 2 on bad gate, bad slug, missing folder and unknown flag', () => {
@@ -425,6 +427,15 @@ describe('real checklists', () => {
     const items = parseChecklist(text, rel);
     assert.deepEqual(items.map((it) => it.id), ['PC-01', 'PC-02', 'PC-03', 'PC-04', 'PC-05', 'PC-06', 'PC-07']);
     assert.ok(items.every((it) => it.gate === 'G5'));
+  });
+
+  it('core-outline.md has exactly OL-01..OL-07, all G6', () => {
+    const rel = '_studio/checklists/core-outline.md';
+    const text = fs.readFileSync(path.join(repoRoot, ...rel.split('/')), 'utf8');
+    assert.equal(readNote(text).fm.checklist_prefix, 'OL');
+    const items = parseChecklist(text, rel);
+    assert.deepEqual(items.map((it) => it.id), ['OL-01', 'OL-02', 'OL-03', 'OL-04', 'OL-05', 'OL-06', 'OL-07']);
+    assert.ok(items.every((it) => it.gate === 'G6'));
   });
 
   it('harem heroine items are G5, HM-07 stays G2 and none are G4', () => {
