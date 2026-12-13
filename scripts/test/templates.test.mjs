@@ -18,7 +18,7 @@ const BASE_SAMPLE = {
   slug: 'demo',
   display: 'Lin Wei',
   species: 'human',
-  faction: 'Azure Cloud Sect',
+  factionLine: 'faction: "[[Azure Cloud Sect]]"',
   model: 'cultivation-realms',
   realm: 'Qi Condensation',
   tier: '1',
@@ -112,9 +112,22 @@ describe('character templates', () => {
     });
   }
 
-  it('full template rejects an empty faction', () => {
-    assert.ok(readLf(FULL_PATH).includes('if (!faction.trim()) throw new Error('));
+  it('full template rejects an empty faction unless the role is mc (D-19)', () => {
+    assert.ok(readLf(FULL_PATH).includes('if (role !== "mc" && !faction.trim()) throw new Error('));
   });
+
+  it('full render of an mc without a faction lints clean (D-19)', () => {
+    const out = render(readLf(FULL_PATH), { ...FULL_SAMPLE, role: 'mc', factionLine: '' });
+    assert.deepEqual(lintNote(out, 'series/demo/cast/Lin Wei/Lin Wei.md', registry), []);
+    assert.ok(!out.includes('faction:'));
+  });
+
+  for (const [label, p] of templates) {
+    it(`${label} offers the love-interest role (D-20)`, () => {
+      // once in the suggester labels, once in the values
+      assert.equal(readLf(p).split('"love-interest"').length - 1, 2);
+    });
+  }
 
   it('full render lints clean as a character note', () => {
     const out = render(readLf(FULL_PATH), FULL_SAMPLE);
