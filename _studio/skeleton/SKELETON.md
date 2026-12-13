@@ -11,7 +11,7 @@ schema_for: skeleton
 
 Only `/pfs:new-series` reads this doc. Claude substitutes `{{slug}}`, `{{title}}`, `{{logline}}` and `{{date}}` (the real-world ISO date, `YYYY-MM-DD`) in each body below, then Writes each file with the Write tool so the frontmatter lint checks it. The `dashboard.base` body is raw Bases YAML with no frontmatter; it is written as-is after substitution.
 
-The dashboard's `Heroine roadmap` view lists heroines in story order. Without Bases, the same view is `node scripts/canon-query.mjs roadmap --series <slug>`. An older series dashboard gets the view only if the author asks.
+The dashboard's `Heroine roadmap` view lists heroines in story order. Without Bases, the same view is `node scripts/canon-query.mjs roadmap --series <slug>`. An older series dashboard gets the view only if the author asks. The `Outlines` view lists outline notes in story order; an older series dashboard gets it only if the author asks.
 
 The double braces are placeholders, not Templater syntax. Inside YAML double quotes, a `"` in the title or logline is written as `\"`.
 
@@ -28,9 +28,10 @@ system
 cast
 heroines
 story
+plans
 ```
 
-Each folder except `parking/` gets an empty `.gitkeep` (written with Write), because git does not track empty folders. `parking/` gets `PARKING.md`. `heroines/` holds heroine notes, `story/` holds the premise note. Later phases add `plans/`.
+Each folder except `parking/` gets an empty `.gitkeep` (written with Write), because git does not track empty folders. `parking/` gets `PARKING.md`. `heroines/` holds heroine notes, `story/` holds the premise note. `plans/` holds outline notes (series, book and arc).
 
 `queries/` is not in the folder list: writing `queries/as-of.md` creates it, so it gets no `.gitkeep`. `dashboard.base` sits in the series root.
 
@@ -108,6 +109,7 @@ Series-local pointers. The always-loaded rules in `.claude/rules/pfs-core.md` st
 - `decisions/`: one decision note per ruling
 - `parking/`: early plot ideas and heroine concepts; index `parking/PARKING.md`
 - `world/`, `system/`, `cast/`, `heroines/`, `story/`: content notes
+- `plans/`: outline notes (series, book and arc)
 
 ## Links
 
@@ -196,6 +198,15 @@ views:
       - property: story_sort
         direction: ASC
     order: [file.name, character, status, story_sort, book, chapter, arc, bond_at_1, bond_at_2, bond_at_3, bond_at_4, bond_at_5, heroine_pacing]
+  - type: table
+    name: Outlines
+    filters:
+      and:
+        - 'type == "outline"'
+    sort:
+      - property: story_sort
+        direction: ASC
+    order: [file.name, outline_level, status, book, chapter, arc, story_sort, covers, needs_review]
 ````
 
 ````md series-file queries/as-of.md

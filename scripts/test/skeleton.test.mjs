@@ -52,8 +52,8 @@ function walk(dir, acc = []) {
 }
 
 describe('series skeleton', () => {
-  it('lists exactly the eight series folders', () => {
-    assert.deepEqual(folders(skeletonText()), ['sessions', 'decisions', 'parking', 'world', 'system', 'cast', 'heroines', 'story']);
+  it('lists exactly the nine series folders', () => {
+    assert.deepEqual(folders(skeletonText()), ['sessions', 'decisions', 'parking', 'world', 'system', 'cast', 'heroines', 'story', 'plans']);
   });
 
   it('has exactly the five series-file targets', () => {
@@ -78,6 +78,7 @@ describe('series skeleton', () => {
     const claude = substitute(seriesFiles(skeletonText())['CLAUDE.md']);
     assert.equal(inScope('series/demo/CLAUDE.md'), false);
     assert.ok(claude.split('\n').length < 60, 'series CLAUDE.md must stay under 60 lines');
+    assert.ok(claude.includes('plans/'), 'series CLAUDE.md must list plans/');
   });
 
   it('PARKING body is a frontmatter-free Bases index', () => {
@@ -105,9 +106,9 @@ describe('series skeleton', () => {
 describe('series dashboard (CHR-06)', () => {
   const dash = () => YAML.parse(substitute(seriesFiles(skeletonText())['dashboard.base']));
 
-  it('parses as Bases YAML with the six views', () => {
+  it('parses as Bases YAML with the seven views', () => {
     const d = dash();
-    assert.deepEqual(d.views.map((v) => v.name), ['Cast by tier', 'Latest snapshots', 'Snapshot archive', 'Relationships', 'Gates and open questions', 'Heroine roadmap']);
+    assert.deepEqual(d.views.map((v) => v.name), ['Cast by tier', 'Latest snapshots', 'Snapshot archive', 'Relationships', 'Gates and open questions', 'Heroine roadmap', 'Outlines']);
     assert.ok(d.filters.and.includes('file.inFolder("series/demo")'));
   });
 
@@ -126,6 +127,16 @@ describe('series dashboard (CHR-06)', () => {
     assert.deepEqual(roadmap.sort, [{ property: 'story_sort', direction: 'ASC' }]);
     for (const col of ['book', 'chapter', 'bond_at_1', 'bond_at_2', 'bond_at_3', 'bond_at_4', 'bond_at_5', 'heroine_pacing']) {
       assert.ok(roadmap.order.includes(col), `roadmap view missing ${col}`);
+    }
+  });
+
+  it('outlines view lists outline notes in story order', () => {
+    const outlines = dash().views.find((v) => v.name === 'Outlines');
+    assert.ok(outlines, 'Outlines view missing');
+    assert.ok(outlines.filters.and.includes('type == "outline"'));
+    assert.deepEqual(outlines.sort, [{ property: 'story_sort', direction: 'ASC' }]);
+    for (const col of ['outline_level', 'book', 'covers']) {
+      assert.ok(outlines.order.includes(col), `outlines view missing ${col}`);
     }
   });
 
