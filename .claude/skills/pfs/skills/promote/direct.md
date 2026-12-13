@@ -1,6 +1,6 @@
 # /pfs:promote --direct
 
-Use this for a small canon edit outside any session, for example `/pfs:promote --direct make Elder Mo tier 5` (D-08).
+Use this for a small canon edit outside any session, for example `/pfs:promote --direct add Lin Wei to Elder Mo's allies` (D-08).
 No session note is needed, and the decision trail is never skipped.
 
 ## Steps
@@ -23,6 +23,12 @@ No session note is needed, and the decision trail is never skipped.
 - Run [composition.md](composition.md) on the resulting values at step 4 and show its findings with the planned decision.
 - The decision topic is `set-composition` (`<slug>-D-####-set-composition.md`), with `area: composition` and `affects: ["[[series/<slug>/STATE|STATE]]"]`.
 - There is no separate canon note, so step 6 is the STATE edit described in composition.md.
+
+## Cast
+
+- `make <Name> canon`: promote a draft sheet in `series/<slug>/cast/<Name>/` (template-made) following [cast.md](cast.md), which writes the baseline snapshot too.
+- A direct change to a snapshot-owned key (realm, realm_tier, stats, facet power fields) of a character that has snapshots is redirected: "That changes <Name>'s power state; use `/pfs:snapshot <Name>` so the snapshot archive stays the source (D-02)."
+- A direct relationship change follows the mirror rule in [cast.md](cast.md): the mirror is offered in the step-4 confirmation and can be declined on its own.
 
 ## Reject or park directly
 

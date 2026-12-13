@@ -11,6 +11,7 @@ Arguments: $ARGUMENTS
 
 If the arguments start with `--direct`, follow [direct.md](direct.md) instead of the steps below.
 If the arguments are `--direct waive`, `--direct unwaive`, `--direct pass gate` or `--direct override gate`, follow [gates.md](gates.md).
+If an accepted proposal creates a character or adds a relationship link, or the arguments are `--direct make <Name> canon`, also follow [cast.md](cast.md).
 To un-park an idea, the author names the parking note; treat it as one proposal (see Un-park below).
 
 This is the only path by which dialogue becomes canon. Claude proposes; the author decides.
@@ -55,7 +56,7 @@ This is the only path by which dialogue becomes canon. Claude proposes; the auth
 
 - List every canon note to create or change for the accepted decisions, one line each: path, create/change, one-line summary of the change, the decision it cites.
 - Add the checklist IDs from each accepted proposal's `Covers:` line to the canon note's `covers` list, validated as in [gates.md](gates.md); show them in the line and include any `gate_g<n>: in-progress` bump in the STATE bookkeeping line.
-- Include `series/<slug>/STATE.md` bookkeeping (`last_decision`, the `## Established` line, new open questions) and any facet, tone or primary-axis change (D-25: these change only here; heat waits for Phase 6).
+- Include `series/<slug>/STATE.md` bookkeeping (`last_decision`, the `## Established` line, new open questions, and `open_questions` set to the number of `- [ ]` items under `## Open questions` after this run; add the key if it is absent) and any facet, tone or primary-axis change (D-25: these change only here; heat waits for Phase 6).
 - If an accepted decision changes facets, tone or primary_axis, follow [composition.md](composition.md) on the resulting values before asking for confirmation, and list its WARN/ASK lines in the confirmation.
 - Ask for ONE confirmation.
 - Only after a yes, Write/Edit each note with `status: canon` where the decision makes it canon, and append `"[[<decision basename>]]"` to its `sources:` list (create the list if absent).

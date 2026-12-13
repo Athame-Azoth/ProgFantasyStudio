@@ -34,6 +34,15 @@ List these in chat only:
 
 Sessions and decisions are never scanned or flagged.
 
+## After a snapshot moves a head sheet
+
+When the changed note is a head sheet that `/pfs:snapshot` just synced, flag only:
+
+- (a) planned snapshots of that character whose `t_sort` is greater than the new snapshot's `t_sort` (their plan may be invalidated);
+- (b) notes outside `cast/<Name>/`.
+
+List the character's other snapshots in chat only. Baseline and actual snapshots are never flagged (unchanged rule).
+
 ## Clearing
 
 When the author says a note is reviewed ("I've reviewed X"), Edit its frontmatter to remove both `needs_review` and `review_reason`.
