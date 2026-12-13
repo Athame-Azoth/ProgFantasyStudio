@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 06-06-PLAN.md
-last_updated: "2026-12-13T17:43:34.687Z"
+stopped_at: Completed 06-07-PLAN.md
+last_updated: "2026-12-13T17:45:49.398Z"
 last_activity: 2026-12-13
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 57
-  completed_plans: 53
+  completed_plans: 54
   percent: 91
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-12-11)
 ## Current Position
 
 Phase: 06 (protagonist-derivation-and-heroine-workflow) — EXECUTING
-Plan: 6 of 9
+Plan: 7 of 9
 Status: Ready to execute
 Last activity: 2026-12-13
 
@@ -60,6 +60,7 @@ Progress: [█████████░] 91%
 | Phase 06 P02 | 3min | 2 tasks | 9 files |
 | Phase 06 P05 | 2min | 3 tasks | 8 files |
 | Phase 06 P06 | 1min | 2 tasks | 2 files |
+| Phase 06 P07 | 2min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -83,6 +84,8 @@ Recent decisions affecting current work:
 - [Phase 06]: 06-02: exempt_full in a pfs-schema block relaxes a required_full key per role; only role mc may omit faction on a full sheet
 - [Phase 06]: 06-05: heat and heroine_pacing change only through promote with area composition; changing only them needs no composition command
 - [Phase 06]: 06-06: a premise promoted with G1-G4 incomplete records an author override and never sets a gate to overridden
+- [Phase 06]: 06-07: removing a roster waiver uses a superseding decision with area cast, never roster-waiver
+- [Phase 06]: 06-07: a replacement baseline for a moved introduction sets supersedes by hand when the filename changes
 
 ### Pending Todos
 
@@ -104,6 +107,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-12-13T17:43:34.683Z
-Stopped at: Completed 06-06-PLAN.md
+Last session: 2026-12-13T17:45:49.394Z
+Stopped at: Completed 06-07-PLAN.md
 Resume file: None
