@@ -25,6 +25,7 @@ A system note documents one part of the series progression system to design-doc 
 | `display_name`, `native_name`, `aliases` | optional | True names |
 | `tags`, `cssclasses` | optional | Obsidian defaults |
 | `sources`, `affects` | optional | Decisions and constrained notes |
+| `covers` | optional | Readiness checklist IDs this canon note covers (D-07); written by `/pfs:promote`, counted by `readiness.mjs` only when `status: canon` |
 | `needs_review`, `review_reason` | optional | Impact-pass flag and the decisions that raised it; metadata only, cleared after the author reviews (CAN-07) |
 
 ## Ordering fields
@@ -42,7 +43,7 @@ A system note documents one part of the series progression system to design-doc 
 type: system
 version: 1
 required: [type, status, schema_version, series, area, progression_model, system_version]
-optional: [display_name, native_name, aliases, tags, cssclasses, sources, affects, needs_review, review_reason]
+optional: [display_name, native_name, aliases, tags, cssclasses, sources, affects, covers, needs_review, review_reason]
 ```
 
 ```yaml pfs-example

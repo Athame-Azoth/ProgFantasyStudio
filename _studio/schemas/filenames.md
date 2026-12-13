@@ -38,9 +38,11 @@ The default romanization is **pinyin without tone marks** ("Fang Yuan"), the com
 
 ## Fixed per-series names
 
-Each series folder has fixed files: `STATE.md`, `CLAUDE.md`, `DASHBOARD.md` and `parking/PARKING.md`. Their basenames repeat across series, so link to them by path with a display alias, for example `[[series/<slug>/STATE|STATE]]`.
+Each series folder has fixed files: `STATE.md`, `CLAUDE.md`, `DASHBOARD.md`, `BANNED-NAMES.md` (the series banned-name list at `series/<slug>/BANNED-NAMES.md`) and `parking/PARKING.md`. Their basenames repeat across series, so link to them by path with a display alias, for example `[[series/<slug>/STATE|STATE]]`.
 
-The vault-level pointer `series/ACTIVE.md` (frontmatter `active: "<slug>"`) records the active series. `ACTIVE.md`, `PARKING.md`, `DASHBOARD.md` and every `CLAUDE.md` carry no schema type and are not linted; `STATE.md` is a typed note (`type: state`).
+The studio list `_studio/naming/BANNED-NAMES.md` shares the `BANNED-NAMES.md` basename and is exempt from the unique-basename rule like the other fixed files. Both banned-name lists are untyped, unlinted config files (no frontmatter), not canon, so an entry is added on the author's per-entry yes with no D-#### decision.
+
+The vault-level pointer `series/ACTIVE.md` (frontmatter `active: "<slug>"`) records the active series. `ACTIVE.md`, `PARKING.md`, `DASHBOARD.md`, `BANNED-NAMES.md` and every `CLAUDE.md` carry no schema type and are not linted; `STATE.md` is a typed note (`type: state`).
 
 ## Fixed per-facet names
 
@@ -57,6 +59,9 @@ Facet folder names are the dotted facet IDs (`progression.cultivation-realms`), 
 | Decision | `series/<slug>/decisions/<slug>-D-####-<topic>.md` | `demo-D-0007-sect-entry-exam.md` |
 | Session | `YYYY-MM-DD-<mode>-<slug>.md` | `2026-01-15-interview-elder-mo.md` |
 | Parking note | `series/<slug>/parking/<idea-slug>.md` | `tournament-arc.md` |
+| Calendar note | `series/<slug>/world/<In-world calendar name>.md` | `Reckoning of Tides.md` |
+| Naming note | `series/<slug>/world/naming-<culture>.md` | `naming-azure-coast.md` |
+| Studio checklist | `_studio/checklists/<name>.md` | `core-world.md` |
 
 Session topics are 2-5 lowercase ASCII words joined by hyphens; a same-day collision gets `-2`.
 

@@ -278,6 +278,35 @@ describe('lintNote', () => {
     assert.ok(count >= 12, `expected at least 12 pfs-example blocks, found ${count}`);
   });
 
+  const LOCATION_FIELDS = [
+    'type: location',
+    'status: canon',
+    'schema_version: 1',
+    'series: demo',
+    'location_kind: city',
+    'display_name: "Azure Cloud City"',
+    'parent_location: "[[Eastern Reaches]]"',
+    'realm_tier: 2',
+    'covers: [CW-05]',
+  ];
+
+  it('accepts a valid location note', () => {
+    const f = lintNote(note(LOCATION_FIELDS, '# Azure Cloud City\n'), 'series/demo/world/Azure Cloud City.md', registry);
+    assert.deepEqual(f, []);
+  });
+
+  it('flags an item note missing item_kind', () => {
+    const lines = ['type: item', 'status: canon', 'schema_version: 1', 'series: demo', 'display_name: "Spirit Stone"'];
+    const f = lintNote(note(lines, '# Spirit Stone\n'), 'series/demo/world/Spirit Stone.md', registry);
+    assert.ok(has(f, 'item_kind'), f.join('\n'));
+  });
+
+  it('flags a scalar covers value', () => {
+    const lines = ['type: world', 'status: canon', 'schema_version: 1', 'series: demo', 'area: geography', 'covers: CW-01'];
+    const f = lintNote(note(lines, '# Geography\n'), 'series/demo/world/Geography.md', registry);
+    assert.ok(has(f, 'list of text values'), f.join('\n'));
+  });
+
   it('every schema doc itself lints clean', () => {
     const dir = path.join(repoRoot, '_studio', 'schemas');
     for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.md')).sort()) {

@@ -35,7 +35,7 @@ This is the single list of every frontmatter property the studio uses. Each note
 
 | Field | Kind | Values | Meaning |
 |-------|------|--------|---------|
-| `type` | text | world, faction, system, realm, technique, character, snapshot, heroine, decision, session, outline, schema, parking, state, facet, facet-part, tone | Note type; selects the schema doc |
+| `type` | text | world, faction, system, realm, technique, character, snapshot, heroine, decision, session, outline, schema, parking, state, facet, facet-part, tone, location, item, glossary, gate-checklist | Note type; selects the schema doc |
 | `status` | text | idea, draft, proposed, canon, rejected, superseded | Canon ladder |
 | `schema_version` | int | | Version of the type schema the note was written against |
 | `schema_for` | text | | Schema docs only: the type or topic the doc defines |
@@ -48,6 +48,7 @@ This is the single list of every frontmatter property the studio uses. Each note
 | `sources` | links | | Decision notes (D-####) this note rests on |
 | `area` | text | | Sub-area of a world, system or decision note (geography, economy, ladder) |
 | `affects` | links | | Notes this note changes or constrains |
+| `covers` | list | | Readiness checklist IDs (CW-03, CP-01, SX-02...) this note covers; counted only when status is canon (D-07) |
 | `progression_model` | text | | cultivation-realms, levels-classes, custom-cultivation, hybrid... |
 | `system_version` | int | | Version of the series progression system |
 | `realm` | text | | Display name of the realm or level band (text, not a link) |
@@ -70,6 +71,9 @@ This is the single list of every frontmatter property the studio uses. Each note
 | `faction` | link | | Primary faction |
 | `organization` | link | | Sect, guild, order or academy membership when distinct from faction |
 | `faction_kind` | text | | Kind of faction (sect, clan, empire, guild...) |
+| `location_kind` | text | | Kind of location (region, city, sect seat, secret realm, dungeon, planet...) |
+| `parent_location` | link | | Location this one sits inside |
+| `item_kind` | text | | Kind of item (currency, consumable, treasure, equipment, material, artifact...) |
 | `parent_faction` | link | | Faction this one belongs to |
 | `affiliations` | links | | Other affiliations |
 | `allies` | links | | Allies |
@@ -118,12 +122,13 @@ This is the single list of every frontmatter property the studio uses. Each note
 | `primary_axis` | text | | Primary progression axis when facets mix; literal `unset` until Phase 3 |
 | `gate_g1`..`gate_g6` | text | not-started, in-progress, passed, overridden | Readiness gates G1 World, G2 System, G3 Reader-playability, G4 Cast, G5 Protagonist/Conflict, G6 Outline |
 | `last_decision` | text | format `D-####` or empty | Most recent decision ID, maintained by promote |
+| `gate_waived` | list | | STATE: checklist IDs waived as not applicable, each backed by a D-#### decision (D-10) |
 | `created` | date | | Real-world ISO date the note was created |
 | **Genre facets and tones (Phase 3)** | | | |
 | `facet_id` | text | format `_core-progression` or `<family>.<slug>` | Facet ID; equals the facet folder name under `_studio/facets/` |
 | `facet_family` | text | core, progression, interface, relationship, skin | Facet family |
 | `facet_part` | text | conventions, checklist, sheet-fields, tropes, prompts | Which deeper facet file this is; equals the basename |
-| `checklist_prefix` | text | format `^[A-Z]{2,3}$` | Facet checklist ID prefix, unique across facets (CR, LC...) |
+| `checklist_prefix` | text | format `^[A-Z]{2,3}$` | Checklist ID prefix, unique across facet and studio checklists (CR, LC, CW...) |
 | `conflicts_with` | list | | Facet IDs this facet conflicts with (plain IDs, not links); symmetric |
 | `requires` | list | | Facet IDs this facet requires (plain IDs, not links) |
 | `tone_id` | text | format `^[a-z0-9][a-z0-9-]*$` | Tone profile ID; equals the tone file basename |
@@ -140,7 +145,7 @@ Pattern fields:
 - `t_sort = t_year * 1000 + t_day` (0 <= t_day <= 999; monotonic even for negative years, because `t_day` is always non-negative and added to `t_year * 1000`).
 - `story_sort = book * 1000 + chapter` (chapter 0 = start of book, use `precision: book`).
 - `realm_tier` and `grade_tier` are per-series integer ladders. The series progression system defines what tier 1, 2, 3... mean; tier 0 is mortal or unawakened.
-- The series calendar (Phase 4) defines how an in-world date maps to `t_day`.
+- The series calendar is one `world` note with `area: calendar` and a ```` ```yaml pfs-calendar ```` block (months in order, days each, at most 1000 days a year). `t_day` is the 0-based day of the year. Never compute `t_*` by hand: run `node scripts/canon-query.mjs date --series <slug> --year <Y> --month <name|n> --day <d>`.
 
 ## Machine block
 
@@ -148,7 +153,7 @@ Pattern fields:
 version: 1
 fields:
   # Core
-  type: { kind: text, enum: [world, faction, system, realm, technique, character, snapshot, heroine, decision, session, outline, schema, parking, state, facet, facet-part, tone], desc: "Note type; selects the schema doc" }
+  type: { kind: text, enum: [world, faction, system, realm, technique, character, snapshot, heroine, decision, session, outline, schema, parking, state, facet, facet-part, tone, location, item, glossary, gate-checklist], desc: "Note type; selects the schema doc" }
   status: { kind: text, enum: [idea, draft, proposed, canon, rejected, superseded], desc: "Canon ladder only; reserved" }
   schema_version: { kind: int, desc: "Version of the type schema the note was written against" }
   schema_for: { kind: text, desc: "Schema docs only: the type or topic the doc defines" }
@@ -161,6 +166,7 @@ fields:
   sources: { kind: links, desc: "Decision notes (D-####) this note rests on" }
   area: { kind: text, desc: "Sub-area of a world, system or decision note, e.g. geography, economy, ladder" }
   affects: { kind: links, desc: "Notes this note changes or constrains" }
+  covers: { kind: list, desc: "Readiness checklist IDs (CW-03, CP-01, SX-02...) this note covers; counted only when status is canon (D-07)" }
   # Progression
   progression_model: { kind: text, desc: "cultivation-realms, levels-classes, custom-cultivation, hybrid...; facets in Phase 3" }
   system_version: { kind: int, desc: "Version of the series progression system" }
@@ -185,6 +191,9 @@ fields:
   faction: { kind: link, desc: "Primary faction" }
   organization: { kind: link, desc: "Sect / guild / order / academy membership when distinct from the primary faction" }
   faction_kind: { kind: text, desc: "Kind of faction, e.g. sect, clan, empire, guild" }
+  location_kind: { kind: text, desc: "Kind of location, e.g. region, city, sect seat, secret realm, dungeon, planet" }
+  parent_location: { kind: link, desc: "Location this one sits inside" }
+  item_kind: { kind: text, desc: "Kind of item, e.g. currency, consumable, treasure, equipment, material, artifact" }
   parent_faction: { kind: link, desc: "Faction this one belongs to" }
   affiliations: { kind: links, desc: "Other affiliations" }
   allies: { kind: links, desc: "Allies" }
@@ -242,12 +251,13 @@ fields:
   gate_g5: { kind: text, enum: [not-started, in-progress, passed, overridden], desc: "Readiness gate G5 Protagonist/Conflict" }
   gate_g6: { kind: text, enum: [not-started, in-progress, passed, overridden], desc: "Readiness gate G6 Outline" }
   last_decision: { kind: text, format: "^(D-\\d{4})?$", desc: "STATE: most recent decision ID, maintained by promote" }
+  gate_waived: { kind: list, desc: "STATE: checklist IDs waived as not applicable, each backed by a D-#### decision (D-10)" }
   created: { kind: date, desc: "Real-world ISO date the note was created" }
   # Genre facets and tones (Phase 3)
   facet_id: { kind: text, format: "^(_core-progression|(progression|interface|relationship|skin)\\.[a-z0-9-]+)$", desc: "Facet ID; equals the facet folder name under _studio/facets/" }
   facet_family: { kind: text, enum: [core, progression, interface, relationship, skin], desc: "Facet family" }
   facet_part: { kind: text, enum: [conventions, checklist, sheet-fields, tropes, prompts], desc: "Which deeper facet file this is; equals the basename" }
-  checklist_prefix: { kind: text, format: "^[A-Z]{2,3}$", desc: "Facet checklist ID prefix, unique across facets (CR, LC...)" }
+  checklist_prefix: { kind: text, format: "^[A-Z]{2,3}$", desc: "Checklist ID prefix, unique across facet and studio checklists (CR, LC, CW...)" }
   conflicts_with: { kind: list, desc: "Facet IDs this facet conflicts with (plain IDs, not links); symmetric" }
   requires: { kind: list, desc: "Facet IDs this facet requires (plain IDs, not links)" }
   tone_id: { kind: text, format: "^[a-z0-9][a-z0-9-]*$", desc: "Tone profile ID; equals the tone file basename" }

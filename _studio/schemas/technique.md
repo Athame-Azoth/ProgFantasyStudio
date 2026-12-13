@@ -23,6 +23,7 @@ A technique note describes one technique, skill, spell, art or manual. It record
 | `display_name`, `native_name`, `aliases` | optional | True names |
 | `tags`, `cssclasses` | optional | Obsidian defaults |
 | `sources`, `affects` | optional | Decisions and constrained notes |
+| `covers` | optional | Readiness checklist IDs this canon note covers (D-07); written by `/pfs:promote`, counted by `readiness.mjs` only when `status: canon` |
 | `grade` | optional | Grade label (Earth grade, Rare, Tier IV...) |
 | `grade_tier` | optional | Integer ordering of the grade |
 | `realm_tier` | optional | Minimum realm tier to learn or use it |
@@ -46,7 +47,7 @@ A technique note describes one technique, skill, spell, art or manual. It record
 type: technique
 version: 1
 required: [type, status, schema_version, series, technique_kind]
-optional: [display_name, native_name, aliases, tags, cssclasses, sources, affects, grade, grade_tier, realm_tier, path, faction, system_version, needs_review, review_reason]
+optional: [display_name, native_name, aliases, tags, cssclasses, sources, affects, covers, grade, grade_tier, realm_tier, path, faction, system_version, needs_review, review_reason]
 ```
 
 ```yaml pfs-example
