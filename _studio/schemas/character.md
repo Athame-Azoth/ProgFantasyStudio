@@ -51,6 +51,7 @@ A character note is the **head sheet** for one member of the cast: who they are 
 | `realm_stage`, `realm_stage_label` | optional | Sub-stage (integer) and its label |
 | `path`, `level` | optional | Class or pathway; level only if the system shows levels |
 | `physique`, `bloodline`, `comprehension` | optional | Qualitative talents |
+| `grade`, `grade_tier`, `spirit_root`, `profession_rank`, `digestion`, `floor`, `element`, `corruption`, `bond_stage`, `bond_stage_rank` | optional | Facet sheet-fields; use only the ones the series' facets list in their sheet-fields.md |
 | `affiliations`, `allies`, `rivals`, `enemies`, `mentors`, `family`, `bonds` | optional | Relationship lists |
 | `as_of` | optional | The snapshot this head sheet currently matches |
 | `t_year`, `t_day`, `t_label` | optional | Parts of the in-world time |
@@ -75,15 +76,27 @@ The full stat block lives in the body as Markdown tables (D-06), not in frontmat
 - `## Equipment, treasures and resources` (table: item, grade, notes)
 - `## Relationships`
 - `## Wants, wounds and goals`
+- `## Voice` (optional: speech quirks and register, D-14)
+- `## Snapshot history` (plain list, one line per snapshot, newest last: `- [[<snapshot basename>]] (<track>, <t_label>)`; it works without plugins)
 
 A game-style status window may appear in prose as a quoted illustration of what the reader sees, but the data itself is in the tables.
+
+## Head sheet and snapshots (D-02)
+
+- The head sheet lives at `series/<slug>/cast/<Name>/<Name>.md` and its snapshots in `series/<slug>/cast/<Name>/snapshots/`.
+- Canon cast notes are created only through `/pfs:promote`: the head sheet and its baseline snapshot together (D-01).
+- `as_of` links the newest non-superseded baseline or actual snapshot by `t_sort`. The head sheet's snapshot-owned keys match that snapshot: `realm`, `realm_tier`, `realm_stage`, `realm_stage_label`, `t_year`, `t_day`, `t_sort`, `t_label`, `level`, `path`, `physique`, `bloodline`, the facet sheet-fields above and every `stat_*` key.
+- Planned snapshots never move the head sheet.
+- Once a character has snapshots, the snapshot-owned keys change only through `/pfs:snapshot`. Relationships, wants and voice change through `/pfs:promote`.
+- `sheet_detail: line` characters get a baseline only on request (D-07) and may have no `as_of`.
+- `node scripts/canon-query.mjs cast --series <slug>` reports drift between a head sheet and its `as_of` snapshot as SYNC lines.
 
 ```yaml pfs-schema
 type: character
 version: 1
 required: [type, status, schema_version, series, role, sheet_detail, realm, realm_tier, t_sort]
 required_full: [display_name, species, faction, progression_model]
-optional: [native_name, aliases, tags, cssclasses, sources, covers, organization, realm_stage, realm_stage_label, path, level, physique, bloodline, comprehension, affiliations, allies, rivals, enemies, mentors, family, bonds, as_of, t_year, t_day, t_label, system_version, power_rating, needs_review, review_reason]
+optional: [native_name, aliases, tags, cssclasses, sources, covers, organization, realm_stage, realm_stage_label, path, level, physique, bloodline, comprehension, grade, grade_tier, spirit_root, profession_rank, digestion, floor, element, corruption, bond_stage, bond_stage_rank, affiliations, allies, rivals, enemies, mentors, family, bonds, as_of, t_year, t_day, t_label, system_version, power_rating, needs_review, review_reason]
 patterns: ["stat_[a-z][a-z0-9_]*"]
 ```
 

@@ -20,6 +20,7 @@ facet_part: sheet-fields
 | `bond_stage_rank` | int | Integer order of that bond level |
 | `faction` | link | Origin faction or roster grouping |
 | `species` | text | Species or race, when units come from different peoples or worlds |
+| `element` | text | The unit's element |
 
 ## Body tables
 
@@ -39,7 +40,3 @@ Ascension (one table per unit, in the unit's sheet):
 
 - Rarity stars and bond levels are integers for ordering.
 - Other numbers (summon rates, currency, stat values) appear only if the series shows them in the fiction.
-
-## Proposed for Phase 5
-
-- `element`: the unit's element (Phase 5 registers).
