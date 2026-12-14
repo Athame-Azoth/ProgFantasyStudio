@@ -5,7 +5,7 @@ schema_version: 1
 series: uat-outline
 display_name: "Outline Test"
 logline: "Testing PFS outlining capabilities."
-phase: premise
+phase: protagonist
 facets: ["progression.levels-classes", "interface.system-ui", "relationship.none", "skin.western-fantasy"]
 tone: cinematic
 heat: unset
@@ -15,10 +15,10 @@ gate_g1: in-progress
 gate_g2: in-progress
 gate_g3: in-progress
 gate_g4: not-started
-gate_g5: not-started
+gate_g5: in-progress
 gate_g6: not-started
-last_decision: "D-0019"
-open_questions: 0
+last_decision: "D-0029"
+open_questions: 1
 created: 2026-12-13
 ---
 # Outline Test: series state
@@ -45,10 +45,14 @@ Tweaks: none
 - [[uat-outline-D-0015-guarded-unlocking]]: Class unlocking is guarded
 - [[uat-outline-D-0016-four-factions]]: Chartered hall and tolerated rites
 - [[uat-outline-D-0019-no-monopolies]]: No monopolies, every faction unlocks smith
+- [[uat-outline-D-0023-last-call-premise]]: Last Call at Level One
+- [[uat-outline-D-0025-mc-ruvano]]: MC: Ruvano
+- [[uat-outline-D-0026-demon-succession]]: Demons are former aggressors in a succession fight
+- [[uat-outline-D-0029-demon-bynames]]: Demon names, given name plus earned byname
 
 ## Open questions
 
-(none yet)
+- [ ] Does Ruvano have any claim in the demon succession?
 
 ## Parking lot
 
@@ -56,7 +60,8 @@ See [[series/uat-outline/parking/PARKING|PARKING]]. Parked ideas are not canon a
 
 ## Overrides
 
-(none)
+- 2026-12-13 [[uat-outline-D-0023-last-call-premise]]: premise derived before G1, G2, G3, G4 were complete (author override)
+- 2026-12-13 D-0025: character baseline without a calendar note (author override)
 
 ## Next step
 
