@@ -11,13 +11,13 @@ tone: cinematic
 heat: unset
 heroine_pacing: unset
 primary_axis: progression.levels-classes
-gate_g1: in-progress
-gate_g2: in-progress
-gate_g3: in-progress
-gate_g4: not-started
+gate_g1: overridden
+gate_g2: overridden
+gate_g3: overridden
+gate_g4: overridden
 gate_g5: in-progress
 gate_g6: not-started
-last_decision: "D-0063"
+last_decision: "D-0067"
 open_questions: 2
 created: 2026-12-13
 ---
@@ -70,6 +70,10 @@ Tweaks: none
 - [[uat-outline-D-0060-advanced-has-the-edge]]: A Champion beats a Warrior unless outplayed
 - [[uat-outline-D-0062-metal-tier-colors]]: Tier colors are metals
 - [[uat-outline-D-0063-level-and-class-inspectable]]: Level and class can be inspected
+- [[uat-outline-D-0064-override-gate-g1]]: Override gate G1
+- [[uat-outline-D-0065-override-gate-g2]]: Override gate G2
+- [[uat-outline-D-0066-override-gate-g3]]: Override gate G3
+- [[uat-outline-D-0067-override-gate-g4]]: Override gate G4
 
 ## Open questions
 
@@ -86,6 +90,10 @@ See [[series/uat-outline/parking/PARKING|PARKING]]. Parked ideas are not canon a
 - 2026-12-13 [[uat-outline-D-0023-last-call-premise]]: premise derived before G1, G2, G3, G4 were complete (author override)
 - 2026-12-13 D-0025: character baseline without a calendar note (author override)
 - 2026-12-13 D-0042: character baseline without a calendar note (author override)
+- G1 overridden at 8/25 ([[uat-outline-D-0064-override-gate-g1]]): "outlining test"
+- G2 overridden at 11/29 ([[uat-outline-D-0065-override-gate-g2]]): "outlining test"
+- G3 overridden at 1/3 ([[uat-outline-D-0066-override-gate-g3]]): "outlining test"
+- G4 overridden at 0/7 ([[uat-outline-D-0067-override-gate-g4]]): "outlining test"
 
 ## Next step
 
