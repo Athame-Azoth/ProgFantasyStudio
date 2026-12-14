@@ -5,7 +5,7 @@ schema_version: 1
 series: uat-outline
 mode: worldbuild
 session_date: 2026-12-13
-decisions: ["[[uat-outline-D-0049-technique-stays-force-resets]]", "[[uat-outline-D-0050-skills-keep-full-power]]", "[[uat-outline-D-0051-skill-slots-by-class]]", "[[uat-outline-D-0052-skills-shape-evolution-offer]]", "[[uat-outline-D-0053-ability-scores-reset]]", "[[uat-outline-D-0054-diminishing-skill-returns]]", "[[uat-outline-D-0055-derived-scores-limit-skills]]", "[[uat-outline-D-0056-skills-cap-and-unlock]]", "[[uat-outline-D-0057-single-xp-pool]]", "[[uat-outline-D-0058-victory-levels-use-skills]]", "[[uat-outline-D-0059-hard-fights-pay-both]]", "[[uat-outline-D-0060-advanced-has-the-edge]]"]
+decisions: ["[[uat-outline-D-0049-technique-stays-force-resets]]", "[[uat-outline-D-0050-skills-keep-full-power]]", "[[uat-outline-D-0051-skill-slots-by-class]]", "[[uat-outline-D-0052-skills-shape-evolution-offer]]", "[[uat-outline-D-0053-ability-scores-reset]]", "[[uat-outline-D-0054-diminishing-skill-returns]]", "[[uat-outline-D-0055-derived-scores-limit-skills]]", "[[uat-outline-D-0056-skills-cap-and-unlock]]", "[[uat-outline-D-0057-single-xp-pool]]", "[[uat-outline-D-0058-victory-levels-use-skills]]", "[[uat-outline-D-0059-hard-fights-pay-both]]", "[[uat-outline-D-0060-advanced-has-the-edge]]", "[[uat-outline-D-0061-loot-rarity-tier-colors]]", "[[uat-outline-D-0062-metal-tier-colors]]", "[[uat-outline-D-0063-level-and-class-inspectable]]"]
 ---
 # Worldbuild: system ladder, skills
 
@@ -97,6 +97,19 @@ Skill levels come only from use against a foe that could hurt you, and so does g
 Ruling: accepted -> [[uat-outline-D-0060-advanced-has-the-edge]]
 From the author's words: a level 1 Base beats a level 1 Advanced of a similar nature by playing smart, and can grind skills to neutralize the advantage. Alone at the same level, the Advanced character has the edge, from carried skills and a stronger class. This revises "same level, both alone: comparable" (D-0006).
 
+### P13: Level and class can be inspected
+Ruling: accepted -> [[uat-outline-D-0063-level-and-class-inspectable]]
+Covers: CP-11
+Characters perceive progress through the System's screens. Anyone can inspect another character and see their level and class, with the class name colored by tier. Skills and scores stay private (Claude's reading of the author's answer). The author's words: "Level, Class, and the class name is colored by tier, so \"inspectable\"".
+
+### P14: Tier colors follow loot rarity
+Ruling: rejected -> [[uat-outline-D-0061-loot-rarity-tier-colors]]
+(Genre default.) Base is white, Advanced is blue, Summit is gold.
+
+### P15: Tier colors are metals
+Ruling: accepted -> [[uat-outline-D-0062-metal-tier-colors]]
+Base is iron grey, Advanced is silver, Summit is gold. People speak of "a silver" or "going gold".
+
 ## Outcomes
 
 - P1 parked: [[uat-outline-D-0049-technique-stays-force-resets]]
@@ -111,3 +124,6 @@ From the author's words: a level 1 Base beats a level 1 Advanced of a similar na
 - P10 accepted: [[uat-outline-D-0058-victory-levels-use-skills]]
 - P11 parked: [[uat-outline-D-0059-hard-fights-pay-both]]
 - P12 accepted: [[uat-outline-D-0060-advanced-has-the-edge]]
+- P13 accepted: [[uat-outline-D-0063-level-and-class-inspectable]]
+- P14 rejected: [[uat-outline-D-0061-loot-rarity-tier-colors]]
+- P15 accepted: [[uat-outline-D-0062-metal-tier-colors]]

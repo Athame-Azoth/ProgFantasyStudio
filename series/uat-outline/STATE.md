@@ -17,7 +17,7 @@ gate_g3: in-progress
 gate_g4: not-started
 gate_g5: in-progress
 gate_g6: not-started
-last_decision: "D-0060"
+last_decision: "D-0063"
 open_questions: 2
 created: 2026-12-13
 ---
@@ -68,6 +68,8 @@ Tweaks: none
 - [[uat-outline-D-0056-skills-cap-and-unlock]]: Skills cap at level 5 and unlock new skills
 - [[uat-outline-D-0058-victory-levels-use-skills]]: Levels from victory, skills from use
 - [[uat-outline-D-0060-advanced-has-the-edge]]: A Champion beats a Warrior unless outplayed
+- [[uat-outline-D-0062-metal-tier-colors]]: Tier colors are metals
+- [[uat-outline-D-0063-level-and-class-inspectable]]: Level and class can be inspected
 
 ## Open questions
 
