@@ -9,3 +9,5 @@ CLAUDE.local.md
 Thumbs.db
 .DS_Store
 .claude/worktrees/
+__pycache__/
+*.pyc

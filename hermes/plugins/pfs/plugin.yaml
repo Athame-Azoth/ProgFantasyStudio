@@ -1,0 +1,5 @@
+name: pfs
+version: 0.1.0
+description: ProgFantasyStudio policy tools for Hermes.
+provides_tools:
+  - pfs_version
