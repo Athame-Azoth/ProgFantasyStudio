@@ -16,8 +16,6 @@ t_sort: 1000
 t_label: "Year 1 (no calendar yet)"
 as_of: "[[ruvano_y0001d000_b01c000_baseline_r2]]"
 covers: ["PC-02", "PC-03"]
-needs_review: true
-review_reason: ["[[uat-outline-D-0032-bastard-among-many]]"]
 sources: ["[[uat-outline-D-0025-mc-ruvano]]", "[[uat-outline-D-0032-bastard-among-many]]", "[[uat-outline-D-0033-snapshot-ruvano-baseline]]"]
 ---
 # Ruvano

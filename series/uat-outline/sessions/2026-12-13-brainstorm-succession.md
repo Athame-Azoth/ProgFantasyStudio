@@ -5,7 +5,7 @@ schema_version: 1
 series: uat-outline
 mode: brainstorm
 session_date: 2026-12-13
-decisions: ["[[uat-outline-D-0030-untold-secret]]", "[[uat-outline-D-0031-known-secret]]", "[[uat-outline-D-0032-bastard-among-many]]"]
+decisions: ["[[uat-outline-D-0030-untold-secret]]", "[[uat-outline-D-0031-known-secret]]", "[[uat-outline-D-0032-bastard-among-many]]", "[[uat-outline-D-0034-mysterious-stranger]]"]
 ---
 # Brainstorm: Ruvano and the succession
 
@@ -40,7 +40,7 @@ Ruling: accepted -> [[uat-outline-D-0032-bastard-among-many]]
 The slain Demon King left many bastards, and demons do not count them as heirs. Ruvano is one, and it means little until a weak faction picks him: raised among humans, with no demon allies, he is the easiest to steer. It presses him through the club staff. The blood gives no class or power. The Demon King was killed. Book 1 carries a hint of the tie.
 
 ### P4: The Mysterious Stranger was his father
-Ruling: open
+Ruling: accepted -> [[uat-outline-D-0034-mysterious-stranger]]
 The Demon King visited Ruvano as a "Mysterious Stranger" who passed as an associate of his mother's. He was checking on his son, and kept the family secret so they would not become pawns in demon intrigue. Ruvano does not know.
 
 ## Outcomes
@@ -48,3 +48,4 @@ The Demon King visited Ruvano as a "Mysterious Stranger" who passed as an associ
 - P1 rejected: [[uat-outline-D-0030-untold-secret]]
 - P2 rejected: [[uat-outline-D-0031-known-secret]]
 - P3a accepted: [[uat-outline-D-0032-bastard-among-many]]
+- P4 accepted: [[uat-outline-D-0034-mysterious-stranger]]

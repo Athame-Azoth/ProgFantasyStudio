@@ -17,7 +17,7 @@ gate_g3: in-progress
 gate_g4: not-started
 gate_g5: in-progress
 gate_g6: not-started
-last_decision: "D-0033"
+last_decision: "D-0042"
 open_questions: 0
 created: 2026-12-13
 ---
@@ -51,6 +51,10 @@ Tweaks: none
 - [[uat-outline-D-0029-demon-bynames]]: Demon names, given name plus earned byname
 - [[uat-outline-D-0032-bastard-among-many]]: One bastard among many
 - [[uat-outline-D-0033-snapshot-ruvano-baseline]]: Corrected baseline for Ruvano
+- [[uat-outline-D-0034-mysterious-stranger]]: The Mysterious Stranger was his father
+- [[uat-outline-D-0035-lantern-officer-heroine]]: The Lantern officer
+- [[uat-outline-D-0041-ysaura-salgueiro]]: The officer is Ysaura Salgueiro
+- [[uat-outline-D-0042-ysaura-sheet]]: Ysaura Salgueiro's sheet
 
 ## Open questions
 
@@ -64,6 +68,7 @@ See [[series/uat-outline/parking/PARKING|PARKING]]. Parked ideas are not canon a
 
 - 2026-12-13 [[uat-outline-D-0023-last-call-premise]]: premise derived before G1, G2, G3, G4 were complete (author override)
 - 2026-12-13 D-0025: character baseline without a calendar note (author override)
+- 2026-12-13 D-0042: character baseline without a calendar note (author override)
 
 ## Next step
 
