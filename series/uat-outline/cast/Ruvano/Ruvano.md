@@ -14,9 +14,11 @@ t_year: 1
 t_day: 0
 t_sort: 1000
 t_label: "Year 1 (no calendar yet)"
-as_of: "[[ruvano_y0001d000_b01c000_baseline]]"
+as_of: "[[ruvano_y0001d000_b01c000_baseline_r2]]"
 covers: ["PC-02", "PC-03"]
-sources: ["[[uat-outline-D-0025-mc-ruvano]]"]
+needs_review: true
+review_reason: ["[[uat-outline-D-0032-bastard-among-many]]"]
+sources: ["[[uat-outline-D-0025-mc-ruvano]]", "[[uat-outline-D-0032-bastard-among-many]]", "[[uat-outline-D-0033-snapshot-ruvano-baseline]]"]
 ---
 # Ruvano
 
@@ -26,6 +28,7 @@ sources: ["[[uat-outline-D-0025-mc-ruvano]]"]
 |---|---|---|
 | Age | Adult | Exact age not decided |
 | Blood | Half-demon | See [[Demons]] |
+| Parentage | One of the slain Demon King's many bastards | No direct claim; the blood gives no class or power |
 | Work | Host at a host club | He keeps returning to the club |
 
 ## Skills and techniques
@@ -56,3 +59,4 @@ None recorded.
 ## Snapshot history
 
 - [[ruvano_y0001d000_b01c000_baseline]] (baseline, Year 1 (no calendar yet))
+- [[ruvano_y0001d000_b01c000_baseline_r2]] (baseline, Year 1 (no calendar yet))

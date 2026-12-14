@@ -17,8 +17,8 @@ gate_g3: in-progress
 gate_g4: not-started
 gate_g5: in-progress
 gate_g6: not-started
-last_decision: "D-0029"
-open_questions: 1
+last_decision: "D-0033"
+open_questions: 0
 created: 2026-12-13
 ---
 # Outline Test: series state
@@ -49,10 +49,12 @@ Tweaks: none
 - [[uat-outline-D-0025-mc-ruvano]]: MC: Ruvano
 - [[uat-outline-D-0026-demon-succession]]: Demons are former aggressors in a succession fight
 - [[uat-outline-D-0029-demon-bynames]]: Demon names, given name plus earned byname
+- [[uat-outline-D-0032-bastard-among-many]]: One bastard among many
+- [[uat-outline-D-0033-snapshot-ruvano-baseline]]: Corrected baseline for Ruvano
 
 ## Open questions
 
-- [ ] Does Ruvano have any claim in the demon succession?
+- [x] Does Ruvano have any claim in the demon succession? No direct claim (D-0032).
 
 ## Parking lot
 

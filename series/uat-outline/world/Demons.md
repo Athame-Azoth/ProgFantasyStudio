@@ -6,7 +6,9 @@ series: uat-outline
 area: history
 display_name: "Demons"
 covers: ["CW-08"]
-sources: ["[[uat-outline-D-0026-demon-succession]]"]
+needs_review: true
+review_reason: ["[[uat-outline-D-0032-bastard-among-many]]"]
+sources: ["[[uat-outline-D-0026-demon-succession]]", "[[uat-outline-D-0032-bastard-among-many]]"]
 ---
 # Demons
 
@@ -16,8 +18,9 @@ Demons are the race of the Demon King and were once barbarian aggressors. People
 
 ## Details
 
-- The current Demon King has been deposed.
+- The last Demon King was killed.
 - Things are relatively peaceful while demons settle the succession among themselves.
+- The slain Demon King left many bastards. Demons do not count them as heirs.
 - The monster-held wilds are a separate threat.
 
 ## Hooks for readers
@@ -26,4 +29,4 @@ Demons are the race of the Demon King and were once barbarian aggressors. People
 
 ## Open questions
 
-- Who deposed the Demon King, and who claims the succession?
+- Who killed the Demon King, and who claims the succession?
