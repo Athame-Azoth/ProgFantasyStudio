@@ -8,7 +8,7 @@ needs_review: true
 review_reason: ["[[uat-outline-D-0052-skills-shape-evolution-offer]]", "[[uat-outline-D-0055-derived-scores-limit-skills]]", "[[uat-outline-D-0060-advanced-has-the-edge]]"]
 characters: ["[[Ruvano]]", "[[Ysaura Salgueiro]]"]
 covers: ["PC-01", "PC-04", "PC-05", "PC-06", "PC-07"]
-sources: ["[[uat-outline-D-0023-last-call-premise]]", "[[uat-outline-D-0032-bastard-among-many]]", "[[uat-outline-D-0034-mysterious-stranger]]", "[[uat-outline-D-0035-lantern-officer-heroine]]", "[[uat-outline-D-0041-ysaura-salgueiro]]", "[[uat-outline-D-0042-ysaura-sheet]]"]
+sources: ["[[uat-outline-D-0023-last-call-premise]]", "[[uat-outline-D-0032-bastard-among-many]]", "[[uat-outline-D-0034-mysterious-stranger]]", "[[uat-outline-D-0035-lantern-officer-heroine]]", "[[uat-outline-D-0041-ysaura-salgueiro]]", "[[uat-outline-D-0042-ysaura-sheet]]", "[[uat-outline-D-0068-premise-fault-line]]"]
 ---
 # Last Call at Level One
 
@@ -32,7 +32,7 @@ A second thread: [[Ruvano]] is one of the slain Demon King's many bastards. A we
 
 ## Fault lines and exploits
 
-- Written: a freshly evolved character is as weak as any level 1 ([[Level and Class in Combat]]).
+- Written: a freshly evolved character has level 1 scores but keeps learned skills ([[Level and Class in Combat]]).
 - Written: the wilds are advancing ([[Core Fantasy]]).
 - Written: the Corps offers a class for a term of service ([[Lantern Corps]]).
 

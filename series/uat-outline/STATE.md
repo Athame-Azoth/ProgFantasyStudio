@@ -17,7 +17,7 @@ gate_g3: overridden
 gate_g4: overridden
 gate_g5: in-progress
 gate_g6: not-started
-last_decision: "D-0067"
+last_decision: "D-0068"
 open_questions: 2
 created: 2026-12-13
 ---
@@ -74,6 +74,7 @@ Tweaks: none
 - [[uat-outline-D-0065-override-gate-g2]]: Override gate G2
 - [[uat-outline-D-0066-override-gate-g3]]: Override gate G3
 - [[uat-outline-D-0067-override-gate-g4]]: Override gate G4
+- [[uat-outline-D-0068-premise-fault-line]]: Premise fault line matches the skill rules
 
 ## Open questions
 
