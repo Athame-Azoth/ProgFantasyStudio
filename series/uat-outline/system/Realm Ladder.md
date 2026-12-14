@@ -5,10 +5,10 @@ schema_version: 1
 series: uat-outline
 area: ladder
 progression_model: levels-classes
-system_version: 1
+system_version: 2
 display_name: "Realm Ladder"
 covers: ["CP-01", "CP-02", "CP-04", "LC-03"]
-sources: ["[[uat-outline-D-0007-three-class-stages]]", "[[uat-outline-D-0010-tier-zero]]", "[[uat-outline-D-0014-class-growth]]", "[[uat-outline-D-0015-guarded-unlocking]]", "[[uat-outline-D-0048-evolution-offers-choice]]"]
+sources: ["[[uat-outline-D-0007-three-class-stages]]", "[[uat-outline-D-0010-tier-zero]]", "[[uat-outline-D-0014-class-growth]]", "[[uat-outline-D-0015-guarded-unlocking]]", "[[uat-outline-D-0048-evolution-offers-choice]]", "[[uat-outline-D-0052-skills-shape-evolution-offer]]"]
 ---
 # Realm Ladder
 
@@ -18,6 +18,7 @@ sources: ["[[uat-outline-D-0007-three-class-stages]]", "[[uat-outline-D-0010-tie
 - A character starts on the ladder by receiving a class.
 - Each evolution is taken at level 99 and resets level to 1.
 - At level 99 a character can choose between more than one evolved class.
+- The classes offered depend on which skills the character levelled: see [[Skills]].
 
 ## Tables
 

@@ -6,6 +6,8 @@ series: uat-outline
 progression_model: levels-classes
 realm: "Advanced"
 realm_tier: 2
+needs_review: true
+review_reason: ["[[uat-outline-D-0055-derived-scores-limit-skills]]", "[[uat-outline-D-0060-advanced-has-the-edge]]"]
 system_version: 1
 sources: ["[[uat-outline-D-0007-three-class-stages]]", "[[uat-outline-D-0014-class-growth]]", "[[uat-outline-D-0047-ysaura-warrior-champion]]"]
 ---

@@ -5,10 +5,10 @@ schema_version: 1
 series: uat-outline
 area: ceiling
 progression_model: levels-classes
-system_version: 1
+system_version: 2
 display_name: "Power Ceiling"
 covers: ["CP-03", "CP-14"]
-sources: ["[[uat-outline-D-0002-summit-classes]]", "[[uat-outline-D-0005-level-cap-reset]]", "[[uat-outline-D-0006-level-and-class]]", "[[uat-outline-D-0007-three-class-stages]]"]
+sources: ["[[uat-outline-D-0002-summit-classes]]", "[[uat-outline-D-0005-level-cap-reset]]", "[[uat-outline-D-0006-level-and-class]]", "[[uat-outline-D-0007-three-class-stages]]", "[[uat-outline-D-0055-derived-scores-limit-skills]]"]
 ---
 # Power Ceiling
 
@@ -36,4 +36,4 @@ sources: ["[[uat-outline-D-0002-summit-classes]]", "[[uat-outline-D-0005-level-c
 ## Exploits and edge cases
 
 - Evolution is taken at level 99.
-- A freshly evolved character is personally as weak as any level 1: see [[Level and Class in Combat]].
+- A freshly evolved character has the scores of a level 1 but keeps learned skills: see [[Level and Class in Combat]].

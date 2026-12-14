@@ -17,8 +17,8 @@ gate_g3: in-progress
 gate_g4: not-started
 gate_g5: in-progress
 gate_g6: not-started
-last_decision: "D-0048"
-open_questions: 1
+last_decision: "D-0060"
+open_questions: 2
 created: 2026-12-13
 ---
 # Outline Test: series state
@@ -61,11 +61,19 @@ Tweaks: none
 - [[uat-outline-D-0046-ysaura-trust-choice]]: Ysaura wants a say in who she trusts
 - [[uat-outline-D-0047-ysaura-warrior-champion]]: Ysaura's Base class and the road not taken
 - [[uat-outline-D-0048-evolution-offers-choice]]: Evolution offers a choice
+- [[uat-outline-D-0051-skill-slots-by-class]]: Skill slots set by class stage
+- [[uat-outline-D-0052-skills-shape-evolution-offer]]: Skills shape the evolution offer
+- [[uat-outline-D-0053-ability-scores-reset]]: Ability scores reset with level
+- [[uat-outline-D-0055-derived-scores-limit-skills]]: Derived Scores limit high-level skills
+- [[uat-outline-D-0056-skills-cap-and-unlock]]: Skills cap at level 5 and unlock new skills
+- [[uat-outline-D-0058-victory-levels-use-skills]]: Levels from victory, skills from use
+- [[uat-outline-D-0060-advanced-has-the-edge]]: A Champion beats a Warrior unless outplayed
 
 ## Open questions
 
 - [x] Does Ruvano have any claim in the demon succession? No direct claim (D-0032).
-- [ ] What decides the classes offered at evolution, is anyone offered only one, and does evolving need a rite? (D-0048)
+- [ ] What decides the classes offered at evolution, is anyone offered only one, and does evolving need a rite? (D-0048; levelled skills shape the offer, D-0052)
+- [ ] Are there passive abilities, and does an unlocked skill take its own slot alongside the capped one? (D-0056)
 
 ## Parking lot
 

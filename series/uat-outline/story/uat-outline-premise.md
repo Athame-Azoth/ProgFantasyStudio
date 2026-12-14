@@ -4,6 +4,8 @@ status: canon
 schema_version: 1
 series: uat-outline
 display_name: "Last Call at Level One"
+needs_review: true
+review_reason: ["[[uat-outline-D-0052-skills-shape-evolution-offer]]", "[[uat-outline-D-0055-derived-scores-limit-skills]]", "[[uat-outline-D-0060-advanced-has-the-edge]]"]
 characters: ["[[Ruvano]]", "[[Ysaura Salgueiro]]"]
 covers: ["PC-01", "PC-04", "PC-05", "PC-06", "PC-07"]
 sources: ["[[uat-outline-D-0023-last-call-premise]]", "[[uat-outline-D-0032-bastard-among-many]]", "[[uat-outline-D-0034-mysterious-stranger]]", "[[uat-outline-D-0035-lantern-officer-heroine]]", "[[uat-outline-D-0041-ysaura-salgueiro]]", "[[uat-outline-D-0042-ysaura-sheet]]"]

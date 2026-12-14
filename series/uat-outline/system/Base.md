@@ -6,6 +6,8 @@ series: uat-outline
 progression_model: levels-classes
 realm: "Base"
 realm_tier: 1
+needs_review: true
+review_reason: ["[[uat-outline-D-0055-derived-scores-limit-skills]]", "[[uat-outline-D-0060-advanced-has-the-edge]]"]
 system_version: 1
 sources: ["[[uat-outline-D-0007-three-class-stages]]", "[[uat-outline-D-0015-guarded-unlocking]]"]
 ---

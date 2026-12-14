@@ -6,6 +6,8 @@ series: uat-outline
 progression_model: levels-classes
 realm: "Summit"
 realm_tier: 3
+needs_review: true
+review_reason: ["[[uat-outline-D-0055-derived-scores-limit-skills]]", "[[uat-outline-D-0060-advanced-has-the-edge]]"]
 system_version: 1
 sources: ["[[uat-outline-D-0007-three-class-stages]]", "[[uat-outline-D-0014-class-growth]]"]
 ---
