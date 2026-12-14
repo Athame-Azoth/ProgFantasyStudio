@@ -8,8 +8,6 @@ realm: "Summit"
 realm_tier: 3
 system_version: 1
 sources: ["[[uat-outline-D-0007-three-class-stages]]", "[[uat-outline-D-0014-class-growth]]"]
-needs_review: true
-review_reason: ["[[uat-outline-D-0007-three-class-stages]]", "[[uat-outline-D-0014-class-growth]]"]
 ---
 # Summit
 

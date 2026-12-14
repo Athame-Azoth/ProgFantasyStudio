@@ -9,8 +9,6 @@ system_version: 1
 display_name: "Level and Class in Combat"
 covers: ["CP-10"]
 sources: ["[[uat-outline-D-0006-level-and-class]]"]
-needs_review: true
-review_reason: ["[[uat-outline-D-0006-level-and-class]]"]
 ---
 # Level and Class in Combat
 

@@ -8,9 +8,7 @@ progression_model: levels-classes
 system_version: 1
 display_name: "Realm Ladder"
 covers: ["CP-01", "CP-02", "CP-04", "LC-03"]
-sources: ["[[uat-outline-D-0007-three-class-stages]]", "[[uat-outline-D-0010-tier-zero]]", "[[uat-outline-D-0014-class-growth]]", "[[uat-outline-D-0015-guarded-unlocking]]"]
-needs_review: true
-review_reason: ["[[uat-outline-D-0007-three-class-stages]]", "[[uat-outline-D-0014-class-growth]]", "[[uat-outline-D-0015-guarded-unlocking]]"]
+sources: ["[[uat-outline-D-0007-three-class-stages]]", "[[uat-outline-D-0010-tier-zero]]", "[[uat-outline-D-0014-class-growth]]", "[[uat-outline-D-0015-guarded-unlocking]]", "[[uat-outline-D-0048-evolution-offers-choice]]"]
 ---
 # Realm Ladder
 
@@ -19,6 +17,7 @@ review_reason: ["[[uat-outline-D-0007-three-class-stages]]", "[[uat-outline-D-00
 - The ladder counts upward, from tier 0 to tier 3.
 - A character starts on the ladder by receiving a class.
 - Each evolution is taken at level 99 and resets level to 1.
+- At level 99 a character can choose between more than one evolved class.
 
 ## Tables
 

@@ -8,8 +8,6 @@ progression_model: levels-classes
 system_version: 1
 display_name: "Class Rites"
 sources: ["[[uat-outline-D-0015-guarded-unlocking]]", "[[uat-outline-D-0016-four-factions]]", "[[uat-outline-D-0019-no-monopolies]]"]
-needs_review: true
-review_reason: ["[[uat-outline-D-0015-guarded-unlocking]]"]
 ---
 # Class Rites
 

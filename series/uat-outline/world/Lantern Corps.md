@@ -8,7 +8,7 @@ display_name: "Lantern Corps"
 realm_tier: 3
 rivals: ["[[Anvil Hall]]"]
 covers: ["CW-09", "CW-10", "CW-11"]
-sources: ["[[uat-outline-D-0016-four-factions]]", "[[uat-outline-D-0019-no-monopolies]]"]
+sources: ["[[uat-outline-D-0016-four-factions]]", "[[uat-outline-D-0019-no-monopolies]]", "[[uat-outline-D-0045-corps-takes-demons]]"]
 ---
 # Lantern Corps
 
@@ -23,6 +23,8 @@ It is led by a [[Summit]] holder. It keeps its own secret rites. It needs engine
 ## Paths a reader could join
 
 Sign on at any frontier post. It offers its own rites for a term of service, including a few crafting classes, smith among them. It is one of the more viable routes for a refused smith.
+
+No rule bars demons or half-demons from signing on for a term. The welcome is not automatic: some of the ranks still treat [[Demons]] as former raiders, and a recruit has to earn trust.
 
 ## Relations
 

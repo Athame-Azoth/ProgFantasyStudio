@@ -5,7 +5,7 @@ schema_version: 1
 series: uat-outline
 mode: brainstorm
 session_date: 2026-12-13
-decisions: ["[[uat-outline-D-0035-lantern-officer-heroine]]", "[[uat-outline-D-0036-refused-smith]]", "[[uat-outline-D-0037-faction-envoy]]", "[[uat-outline-D-0038-salvager]]", "[[uat-outline-D-0039-castilian-names]]", "[[uat-outline-D-0040-medieval-iberian-names]]", "[[uat-outline-D-0041-ysaura-salgueiro]]", "[[uat-outline-D-0042-ysaura-sheet]]"]
+decisions: ["[[uat-outline-D-0035-lantern-officer-heroine]]", "[[uat-outline-D-0036-refused-smith]]", "[[uat-outline-D-0037-faction-envoy]]", "[[uat-outline-D-0038-salvager]]", "[[uat-outline-D-0039-castilian-names]]", "[[uat-outline-D-0040-medieval-iberian-names]]", "[[uat-outline-D-0041-ysaura-salgueiro]]", "[[uat-outline-D-0042-ysaura-sheet]]", "[[uat-outline-D-0043-romance-subplot-placement]]"]
 ---
 # Brainstorm: a heroine
 
@@ -56,7 +56,7 @@ Ruling: accepted -> [[uat-outline-D-0042-ysaura-sheet]]
 Human, late twenties, Advanced Commander back at level 1, introduced in Book 1 on the night of the attack.
 
 ### P9: Where the romance subplot falls
-Ruling: open
+Ruling: accepted -> [[uat-outline-D-0043-romance-subplot-placement]]
 Meet and friction in Book 1, shared crisis and vulnerability in Book 2, commitment in Book 3.
 
 ## Outcomes
@@ -69,3 +69,4 @@ Meet and friction in Book 1, shared crisis and vulnerability in Book 2, commitme
 - P6 parked: [[uat-outline-D-0040-medieval-iberian-names]]
 - P7 accepted: [[uat-outline-D-0041-ysaura-salgueiro]]
 - P8 accepted: [[uat-outline-D-0042-ysaura-sheet]]
+- P9 accepted: [[uat-outline-D-0043-romance-subplot-placement]]

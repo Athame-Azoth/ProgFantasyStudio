@@ -7,8 +7,6 @@ area: core-fantasy
 display_name: "Core Fantasy"
 covers: ["CW-01", "CW-02", "CW-03", "SU-07"]
 sources: ["[[uat-outline-D-0011-advancing-wilds]]"]
-needs_review: true
-review_reason: ["[[uat-outline-D-0014-class-growth]]"]
 ---
 # Core Fantasy
 

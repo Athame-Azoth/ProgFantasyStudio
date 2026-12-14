@@ -9,8 +9,6 @@ system_version: 1
 display_name: "Power Ceiling"
 covers: ["CP-03", "CP-14"]
 sources: ["[[uat-outline-D-0002-summit-classes]]", "[[uat-outline-D-0005-level-cap-reset]]", "[[uat-outline-D-0006-level-and-class]]", "[[uat-outline-D-0007-three-class-stages]]"]
-needs_review: true
-review_reason: ["[[uat-outline-D-0014-class-growth]]"]
 ---
 # Power Ceiling
 

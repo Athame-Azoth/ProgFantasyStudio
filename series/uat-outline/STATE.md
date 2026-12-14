@@ -17,8 +17,8 @@ gate_g3: in-progress
 gate_g4: not-started
 gate_g5: in-progress
 gate_g6: not-started
-last_decision: "D-0042"
-open_questions: 0
+last_decision: "D-0048"
+open_questions: 1
 created: 2026-12-13
 ---
 # Outline Test: series state
@@ -55,10 +55,17 @@ Tweaks: none
 - [[uat-outline-D-0035-lantern-officer-heroine]]: The Lantern officer
 - [[uat-outline-D-0041-ysaura-salgueiro]]: The officer is Ysaura Salgueiro
 - [[uat-outline-D-0042-ysaura-sheet]]: Ysaura Salgueiro's sheet
+- [[uat-outline-D-0043-romance-subplot-placement]]: Where the romance subplot falls
+- [[uat-outline-D-0044-ysaura-joined-corps]]: Why Ysaura joined the Lantern Corps
+- [[uat-outline-D-0045-corps-takes-demons]]: The Corps does not bar demon blood
+- [[uat-outline-D-0046-ysaura-trust-choice]]: Ysaura wants a say in who she trusts
+- [[uat-outline-D-0047-ysaura-warrior-champion]]: Ysaura's Base class and the road not taken
+- [[uat-outline-D-0048-evolution-offers-choice]]: Evolution offers a choice
 
 ## Open questions
 
 - [x] Does Ruvano have any claim in the demon succession? No direct claim (D-0032).
+- [ ] What decides the classes offered at evolution, is anyone offered only one, and does evolving need a rite? (D-0048)
 
 ## Parking lot
 

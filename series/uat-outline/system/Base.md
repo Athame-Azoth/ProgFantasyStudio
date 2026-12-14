@@ -8,8 +8,6 @@ realm: "Base"
 realm_tier: 1
 system_version: 1
 sources: ["[[uat-outline-D-0007-three-class-stages]]", "[[uat-outline-D-0015-guarded-unlocking]]"]
-needs_review: true
-review_reason: ["[[uat-outline-D-0007-three-class-stages]]", "[[uat-outline-D-0015-guarded-unlocking]]"]
 ---
 # Base
 

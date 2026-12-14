@@ -7,15 +7,15 @@ progression_model: levels-classes
 realm: "Advanced"
 realm_tier: 2
 system_version: 1
-sources: ["[[uat-outline-D-0007-three-class-stages]]", "[[uat-outline-D-0014-class-growth]]"]
-needs_review: true
-review_reason: ["[[uat-outline-D-0007-three-class-stages]]", "[[uat-outline-D-0014-class-growth]]"]
+sources: ["[[uat-outline-D-0007-three-class-stages]]", "[[uat-outline-D-0014-class-growth]]", "[[uat-outline-D-0047-ysaura-warrior-champion]]"]
 ---
 # Advanced
 
 ## What changes qualitatively at this tier
 
 Advanced classes tend to add a dimension to what the character already does. A Commander gets leading on top of fighting. An Enchanter adds a trade skill to a Mage's magical combat.
+
+A Champion is a more personally powerful class than a Commander, and is open to a [[Base]] Warrior.
 
 ## Sub-stages
 
