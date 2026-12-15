@@ -1,0 +1,422 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  PROGRESSION_KEYS,
+  RELATIONSHIP_KEYS,
+  parseSections,
+  parseMarkdownTable,
+  diffSnapshots,
+  formatSnapshotDiff,
+} from '../lib/snapshot-diff.mjs';
+
+const makeSnap = (basename, fm = {}, body = '') => ({
+  rel: `series/demo/cast/Lin Wei/snapshots/${basename}.md`,
+  basename,
+  fm: {
+    type: 'snapshot',
+    status: 'canon',
+    schema_version: 1,
+    series: 'demo',
+    character: '[[Lin Wei]]',
+    track: 'baseline',
+    t_year: 1,
+    t_day: 0,
+    t_sort: 1000,
+    t_label: 'Year 1, day 0',
+    book: 1,
+    chapter: 0,
+    story_sort: 1000,
+    precision: 'book',
+    realm: 'Qi Condensation',
+    realm_tier: 1,
+    ...fm,
+  },
+  body,
+});
+
+describe('constants', () => {
+  it('exports PROGRESSION_KEYS and RELATIONSHIP_KEYS', () => {
+    for (const k of ['realm', 'realm_tier', 'realm_stage', 'realm_stage_label', 'level', 'path', 'physique', 'bloodline', 'comprehension', 'grade', 'power_rating']) {
+      assert.ok(PROGRESSION_KEYS.includes(k), `missing progression key: ${k}`);
+    }
+    for (const k of ['faction', 'organization', 'affiliations', 'allies', 'rivals', 'enemies', 'mentors', 'family', 'bonds']) {
+      assert.ok(RELATIONSHIP_KEYS.includes(k), `missing relationship key: ${k}`);
+    }
+  });
+});
+
+describe('parseSections', () => {
+  it('extracts ## sections preserving order and keeps ### subsections inside', () => {
+    const body = [
+      '# Lin Wei at Year 1',
+      '',
+      'Intro line.',
+      '',
+      '## Stat block',
+      '',
+      '| Quality | Value |',
+      '|---|---|',
+      '| Body | Tempered |',
+      '',
+      '## Techniques / Skills',
+      '',
+      '### Active',
+      '- Flame Palm',
+      '',
+      '## Condition and goals (as of this point)',
+      '',
+      'Survive the outer sect trial.',
+    ].join('\r\n');
+
+    const sections = parseSections(body);
+    assert.deepEqual(Object.keys(sections), [
+      'Stat block',
+      'Techniques / Skills',
+      'Condition and goals (as of this point)',
+    ]);
+    assert.match(sections['Stat block'], /\| Body \| Tempered \|/);
+    assert.match(sections['Techniques / Skills'], /### Active\n- Flame Palm/);
+    assert.equal(sections['Condition and goals (as of this point)'], 'Survive the outer sect trial.');
+  });
+
+  it('returns {} when there are no ## headings', () => {
+    assert.deepEqual(parseSections('# Title only\n\nJust text.'), {});
+    assert.deepEqual(parseSections(''), {});
+  });
+});
+
+describe('parseMarkdownTable', () => {
+  it('parses headers and row objects, skipping separator lines and keeping order', () => {
+    const text = [
+      'Some intro prose.',
+      '',
+      '| Technique | Grade | Mastery | Notes |',
+      '| :--- | :---: | ---: | --- |',
+      '| Azure Palm | Earth | Intermediate | [[Elder Mo\\|Mo]] taught this |',
+      '| Iron Step | Mortal | Perfected |  |',
+      '',
+      'Trailing note.',
+    ].join('\n');
+
+    const table = parseMarkdownTable(text);
+    assert.deepEqual(table.headers, ['Technique', 'Grade', 'Mastery', 'Notes']);
+    assert.equal(table.rows.length, 2);
+    assert.deepEqual(table.rows[0], {
+      Technique: 'Azure Palm',
+      Grade: 'Earth',
+      Mastery: 'Intermediate',
+      Notes: '[[Elder Mo\\|Mo]] taught this',
+    });
+    assert.deepEqual(table.rows[1], {
+      Technique: 'Iron Step',
+      Grade: 'Mortal',
+      Mastery: 'Perfected',
+      Notes: '',
+    });
+  });
+
+  it('returns empty headers and rows when no table is present', () => {
+    assert.deepEqual(parseMarkdownTable('- Flame Palm\n- Iron Step'), { headers: [], rows: [] });
+    assert.deepEqual(parseMarkdownTable(''), { headers: [], rows: [] });
+  });
+});
+
+describe('diffSnapshots', () => {
+  it('detects progression changes, numeric deltas, and facet sheet-fields', () => {
+    const a = makeSnap('base', {
+      realm: 'Qi Condensation',
+      realm_tier: 1,
+      realm_stage: 2,
+      level: 5,
+      path: 'Sword',
+      grade: 'C',
+      power_rating: 120,
+    });
+    const b = makeSnap('act1', {
+      track: 'actual',
+      t_year: 2,
+      t_day: 15,
+      t_sort: 2015,
+      t_label: 'Year 2, day 15',
+      book: 1,
+      chapter: 24,
+      story_sort: 1024,
+      precision: 'chapter',
+      realizes: '[[lin-wei_y0002d015_b01c024_planned]]',
+      realm: 'Foundation Establishment',
+      realm_tier: 2,
+      realm_stage: 1,
+      level: 12,
+      path: 'Sword',
+      grade: 'B',
+      physique: 'Azure Meridian',
+      power_rating: 350,
+    });
+
+    const diff = diffSnapshots(a, b);
+    assert.equal(diff.sameCharacter, true);
+    assert.deepEqual(diff.warnings, []);
+    assert.deepEqual(diff.progression, [
+      { key: 'realm', before: 'Qi Condensation', after: 'Foundation Establishment' },
+      { key: 'realm_tier', before: 1, after: 2, delta: 1 },
+      { key: 'realm_stage', before: 2, after: 1, delta: -1 },
+      { key: 'level', before: 5, after: 12, delta: 7 },
+      { key: 'physique', before: null, after: 'Azure Meridian' },
+      { key: 'grade', before: 'C', after: 'B' },
+      { key: 'power_rating', before: 120, after: 350, delta: 230 },
+    ]);
+    assert.ok(diff.axes.some((x) => x.key === 'track' && x.before === 'baseline' && x.after === 'actual'));
+    assert.ok(diff.axes.some((x) => x.key === 'realizes' && x.after === 'lin-wei_y0002d015_b01c024_planned'));
+  });
+
+  it('detects stat_* frontmatter deltas and ## Stat block table row changes', () => {
+    const a = makeSnap('s1', { stat_str: 10, stat_int: 14, stat_luck: 3 }, [
+      '## Stat block',
+      '| Quality | Value | Notes |',
+      '|---|---|---|',
+      '| Vitality | 100 | Base |',
+      '| Qi Pool | 50 | Thin |',
+      '| Old Curse | 1 | Lingering |',
+    ].join('\n'));
+    const b = makeSnap('s2', { stat_str: 18, stat_int: 14, stat_agi: 12 }, [
+      '## Stat block',
+      '| Quality | Value | Notes |',
+      '|---|---|---|',
+      '| Vitality | 250 | Tempered |',
+      '| Qi Pool | 50 | Thin |',
+      '| Sword Intent | 1 | Awakened |',
+    ].join('\n'));
+
+    const diff = diffSnapshots(a, b);
+    assert.deepEqual(diff.stats.frontmatter, [
+      { key: 'stat_agi', before: null, after: 12 },
+      { key: 'stat_luck', before: 3, after: null },
+      { key: 'stat_str', before: 10, after: 18, delta: 8 },
+    ]);
+    assert.equal(diff.stats.table.added.length, 1);
+    assert.equal(diff.stats.table.added[0].key, 'Sword Intent');
+    assert.equal(diff.stats.table.removed.length, 1);
+    assert.equal(diff.stats.table.removed[0].key, 'Old Curse');
+    assert.equal(diff.stats.table.changed.length, 1);
+    assert.equal(diff.stats.table.changed[0].key, 'Vitality');
+    assert.deepEqual(diff.stats.table.changed[0].changes, [
+      { column: 'Value', before: '100', after: '250' },
+      { column: 'Notes', before: 'Base', after: 'Tempered' },
+    ]);
+  });
+
+  it('diffs abilities and equipment tables (added, removed, upgraded)', () => {
+    const a = makeSnap('s1', {}, [
+      '## Techniques / Skills',
+      '| Technique | Grade | Mastery | Notes |',
+      '|---|---|---|---|',
+      '| Azure Palm | Mortal | Beginner | |',
+      '| Cracked Fist | Mortal | Basic | Discarded later |',
+      '',
+      '## Equipment / Treasures',
+      '| Item | Grade | Notes |',
+      '|---|---|---|',
+      '| Iron Sword | Common | Chipped |',
+      '| Wooden Token | Common | Outer sect |',
+    ].join('\n'));
+    const b = makeSnap('s2', {}, [
+      '## Techniques / Skills',
+      '| Technique | Grade | Mastery | Notes |',
+      '|---|---|---|---|',
+      '| Azure Palm | Mortal | Perfected | Refined |',
+      '| Cloud Step | Earth | Beginner | Movement |',
+      '',
+      '## Equipment / Treasures',
+      '| Item | Grade | Notes |',
+      '|---|---|---|',
+      '| Iron Sword | Common | Chipped |',
+      '| Jade Pendant | Spirit | Protects mind |',
+    ].join('\n'));
+
+    const diff = diffSnapshots(a, b);
+    assert.equal(diff.abilities.mode, 'table');
+    assert.deepEqual(diff.abilities.added.map((r) => r.key), ['Cloud Step']);
+    assert.deepEqual(diff.abilities.removed.map((r) => r.key), ['Cracked Fist']);
+    assert.deepEqual(diff.abilities.changed.map((r) => r.key), ['Azure Palm']);
+
+    assert.equal(diff.equipment.mode, 'table');
+    assert.deepEqual(diff.equipment.added.map((r) => r.key), ['Jade Pendant']);
+    assert.deepEqual(diff.equipment.removed.map((r) => r.key), ['Wooden Token']);
+    assert.deepEqual(diff.equipment.changed, []);
+  });
+
+  it('falls back to normalized line diff when sections use prose or bullets', () => {
+    const a = makeSnap('s1', {}, [
+      '## Techniques / Skills',
+      '- Azure Palm (Beginner)',
+      '- Cracked Fist',
+      '',
+      '## Equipment / Treasures',
+      'Carries a chipped iron sword.',
+    ].join('\n'));
+    const b = makeSnap('s2', {}, [
+      '## Techniques / Skills',
+      '- Azure Palm (Perfected)',
+      '- Cloud Step',
+      '',
+      '## Equipment / Treasures',
+      'Carries a chipped iron sword.',
+      'Wears a jade pendant.',
+    ].join('\n'));
+
+    const diff = diffSnapshots(a, b);
+    assert.equal(diff.abilities.mode, 'lines');
+    assert.deepEqual(diff.abilities.added, ['- Azure Palm (Perfected)', '- Cloud Step']);
+    assert.deepEqual(diff.abilities.removed, ['- Azure Palm (Beginner)', '- Cracked Fist']);
+    assert.equal(diff.equipment.mode, 'lines');
+    assert.deepEqual(diff.equipment.added, ['Wears a jade pendant.']);
+    assert.deepEqual(diff.equipment.removed, []);
+  });
+
+  it('diffs relationship frontmatter links (normalized) and ## Relationships body', () => {
+    const a = makeSnap('s1', {
+      faction: '[[Azure Cloud Sect|Azure Sect]]',
+      allies: ['[[Su Yan]]', '[[Old Chen]]'],
+      rivals: ['[[Zhao Ming]]'],
+      mentors: ['[[Elder Mo]]'],
+    }, [
+      '## Relationships',
+      '- [[Su Yan]]: fellow outer disciple',
+      '- [[Elder Mo]]: strict teacher',
+    ].join('\n'));
+    const b = makeSnap('s2', {
+      faction: '[[Crimson Sword Pavilion]]',
+      allies: ['[[Su Yan]]', '[[Han Li#bio|Han Li]]'],
+      rivals: [],
+      enemies: ['[[Zhao Ming]]'],
+      mentors: ['[[Elder Mo]]'],
+    }, [
+      '## Relationships',
+      '- [[Su Yan]]: trusted partner',
+      '- [[Elder Mo]]: strict teacher',
+    ].join('\n'));
+
+    const diff = diffSnapshots(a, b);
+    assert.deepEqual(diff.relationships.fields, [
+      { field: 'faction', added: ['Crimson Sword Pavilion'], removed: ['Azure Cloud Sect'] },
+      { field: 'allies', added: ['Han Li'], removed: ['Old Chen'] },
+      { field: 'rivals', added: [], removed: ['Zhao Ming'] },
+      { field: 'enemies', added: ['Zhao Ming'], removed: [] },
+    ]);
+    assert.equal(diff.relationships.body.mode, 'lines');
+    assert.deepEqual(diff.relationships.body.added, ['- [[Su Yan]]: trusted partner']);
+    assert.deepEqual(diff.relationships.body.removed, ['- [[Su Yan]]: fellow outer disciple']);
+  });
+
+  it('diffs Condition and goals and Knows / doesnt know when changed', () => {
+    const a = makeSnap('s1', {}, [
+      '## Condition and goals (as of this point)',
+      'Injured; wants to pass the exam.',
+      '',
+      "## Knows / doesn't know",
+      'Knows the sect elder is corrupt.',
+    ].join('\n'));
+    const b = makeSnap('s2', {}, [
+      '## Condition and goals (as of this point)',
+      'Recovered; wants to enter the inner sect.',
+      '',
+      "## Knows / doesn't know",
+      'Knows the sect elder is corrupt.',
+    ].join('\n'));
+
+    const diff = diffSnapshots(a, b);
+    assert.equal(diff.sections.length, 1);
+    assert.equal(diff.sections[0].heading, 'Condition and goals (as of this point)');
+    assert.deepEqual(diff.sections[0].removed, ['Injured; wants to pass the exam.']);
+    assert.deepEqual(diff.sections[0].added, ['Recovered; wants to enter the inner sect.']);
+  });
+
+  it('warns when the two snapshots belong to different characters', () => {
+    const a = makeSnap('lin', { character: '[[Lin Wei]]' });
+    const b = makeSnap('su', { character: '[[Su Yan]]' });
+    const diff = diffSnapshots(a, b);
+    assert.equal(diff.sameCharacter, false);
+    assert.equal(diff.warnings.length, 1);
+    assert.match(diff.warnings[0], /Lin Wei.*Su Yan/);
+  });
+
+  it('reports no changes for identical snapshots', () => {
+    const a = makeSnap('same', { stat_str: 10, allies: ['[[Su Yan]]'] }, '## Condition and goals (as of this point)\nSteady.');
+    const diff = diffSnapshots(a, a);
+    assert.equal(diff.sameCharacter, true);
+    assert.deepEqual(diff.axes, []);
+    assert.deepEqual(diff.progression, []);
+    assert.deepEqual(diff.stats.frontmatter, []);
+    assert.deepEqual(diff.stats.table.added, []);
+    assert.deepEqual(diff.stats.table.removed, []);
+    assert.deepEqual(diff.stats.table.changed, []);
+    assert.deepEqual(diff.relationships.fields, []);
+    assert.deepEqual(diff.sections, []);
+    assert.deepEqual(diff.warnings, []);
+    const formatted = formatSnapshotDiff(diff);
+    assert.equal(formatted.at(-1), 'DIFF no changes');
+  });
+});
+
+describe('formatSnapshotDiff', () => {
+  it('formats grouped scannable lines ending with DIFF summary', () => {
+    const a = makeSnap('s1', {
+      realm: 'Qi Condensation',
+      realm_tier: 1,
+      stat_str: 10,
+      allies: ['[[Old Chen]]'],
+      character: '[[Lin Wei]]',
+    }, [
+      '## Stat block',
+      '| Quality | Value |',
+      '|---|---|',
+      '| Body | Weak |',
+      '## Techniques / Skills',
+      '| Technique | Mastery |',
+      '|---|---|',
+      '| Palm | Basic |',
+      '## Equipment / Treasures',
+      '- Iron Sword',
+      '## Condition and goals (as of this point)',
+      'Survive.',
+    ].join('\n'));
+    const b = makeSnap('s2', {
+      track: 'planned',
+      revision: 2,
+      supersedes: '[[s1]]',
+      realm: 'Foundation',
+      realm_tier: 2,
+      stat_str: 15,
+      allies: ['[[Su Yan]]'],
+      character: '[[Su Yan]]',
+    }, [
+      '## Stat block',
+      '| Quality | Value |',
+      '|---|---|',
+      '| Body | Strong |',
+      '## Techniques / Skills',
+      '| Technique | Mastery |',
+      '|---|---|',
+      '| Palm | Master |',
+      '## Equipment / Treasures',
+      '- Spirit Sword',
+      '## Condition and goals (as of this point)',
+      'Dominate.',
+    ].join('\n'));
+
+    const lines = formatSnapshotDiff(diffSnapshots(a, b));
+    assert.ok(lines.some((l) => l.startsWith('FROM s1')));
+    assert.ok(lines.some((l) => l.startsWith('TO s2')));
+    assert.ok(lines.some((l) => l.startsWith('AXES ')));
+    assert.ok(lines.some((l) => l.startsWith('PROGRESSION realm_tier: 1 -> 2 (+1)')));
+    assert.ok(lines.some((l) => l.startsWith('STATS stat_str: 10 -> 15 (+5)')));
+    assert.ok(lines.some((l) => l.startsWith('STATS ~ Body:')));
+    assert.ok(lines.some((l) => l.startsWith('ABILITIES ~ Palm:')));
+    assert.ok(lines.some((l) => l.startsWith('EQUIPMENT + - Spirit Sword')));
+    assert.ok(lines.some((l) => l.startsWith('RELATIONSHIPS allies + Su Yan')));
+    assert.ok(lines.some((l) => l.startsWith('RELATIONSHIPS allies - Old Chen')));
+    assert.ok(lines.some((l) => l.startsWith('OTHER Condition and goals')));
+    assert.ok(lines.some((l) => l.startsWith('WARN ')));
+    assert.match(lines.at(-1), /^DIFF \d+ change\(s\)$/);
+  });
+});
