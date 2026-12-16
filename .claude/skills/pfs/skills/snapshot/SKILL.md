@@ -21,14 +21,14 @@ A snapshot freezes one character's full state at one point on three axes (in-wor
 ## 2. Name the point (D-05)
 
 - Ask in one turn: track (`baseline`, `planned`, `actual`), in-world date, book and chapter, and precision (`chapter`, `arc`, `book`, `year`). Use the track from the arguments when given.
-- Get `t_year`, `t_day`, `t_sort`, `t_label` from `node scripts/canon-query.mjs date --series <slug> --year <Y> --month <m> --day <d>`. With no calendar note, follow the no-calendar override in `promote/cast.md` (Before the confirmation, step 4).
+- Get `t_year`, `t_day`, `t_sort`, `t_label` from `node scripts/canon-query.mjs date --series <slug> --year=<Y> --month <m> --day <d>`. With no calendar note, follow the no-calendar override in `promote/cast.md` (Before the confirmation, step 4).
 - `story_sort = book * 1000 + chapter`.
 - baseline: only for a character with no canon baseline (promote normally writes it, D-04). Otherwise the request is a correction (step 4).
 - actual: the author declares that their text shows this state (D-06); nothing checks prose. Ask whether it realizes a planned snapshot, and if so set `realizes: "[[<planned basename>]]"`.
 
 ## 3. Start from the latest prior snapshot
 
-- Run `node scripts/canon-query.mjs as-of --series <slug> --t-sort <t_sort> --track <track> --character "<Name>"`, with `--track canon` for baseline/actual and `--track planned` for planned.
+- Run `node scripts/canon-query.mjs as-of --series <slug> --t-sort=<t_sort> --track <track> --character "<Name>"`, with `--track canon` for baseline/actual and `--track planned` for planned.
 - Read the snapshot it names (or the head sheet when the source is `(head sheet)`) and summarize it in a few lines.
 - Ask what changed. Then show the full delta:
   - every frontmatter key that changes (old -> new);
@@ -40,7 +40,7 @@ A snapshot freezes one character's full state at one point on three axes (in-wor
 
 ## 4. Filename and write-once (D-03)
 
-- Run `node scripts/canon-query.mjs snapshot-name --series <slug> --name "<Name>" --year <Y> --day <D> --book <B> --chapter <C> --track <track>`.
+- Run `node scripts/canon-query.mjs snapshot-name --series <slug> --name "<Name>" --year=<Y> --day <D> --book <B> --chapter <C> --track <track>`.
 - `EXISTS` + `WRITE-ONCE` (baseline/actual at an existing point): explain that baseline and actual snapshots are never rewritten. If the author wants to correct it, rerun with `--correction`: the new `_rN` file gets `revision: N` and `supersedes: "[[<previous>]]"`. The original stays untouched with `status: canon`.
 - planned: use the printed `REVISION` and `SUPERSEDES` (`revision: N`, plus `supersedes` when it is not `none`).
 - A book exit state is `chapter: 999`, `precision: book` (D-18). To retire a planned point set `status: rejected` on every revision of its chain; retiring only the newest revives the one before it.

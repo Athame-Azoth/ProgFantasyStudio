@@ -14,7 +14,7 @@ No session note is needed, and the decision trail is never skipped.
    - body: H1 `# D-####: <title>`, `## Proposal` (the author's request, quoted), `## Decision`, `## Rationale`, `## Consequences`.
 6. Edit the canon note and append `"[[<decision basename>]]"` to its `sources:` list (create the list if absent).
 7. Run the impact pass in [impact.md](impact.md).
-8. Update STATE (`last_decision`, the `## Established` line) and offer the commit as in SKILL.md step 9.
+8. Update STATE (`last_decision`, the `## Established` line, and `phase` per `_studio/schemas/state.md` § Phase, shown in the step-4 confirmation) and offer the commit as in SKILL.md step 9.
 
 ## Composition changes
 
@@ -50,6 +50,7 @@ No session note is needed, and the decision trail is never skipped.
 ## Reject or park directly
 
 A direct request to reject or park something is handled the same way with the matching outcome and status (rejected -> rejected, parked -> idea), and no canon note changes.
+That decision has no `affects`.
 Parked items also get a parking note (SKILL.md step 5).
 
 ## Gates and waivers

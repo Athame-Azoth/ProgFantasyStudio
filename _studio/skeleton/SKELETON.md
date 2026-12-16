@@ -275,5 +275,5 @@ if (!q || typeof q.query_year !== 'number') {
 
 ## Without Dataview
 
-Ask Claude, or run `node scripts/canon-query.mjs as-of --series {{slug}} --year <Y> [--day <D>] [--realm-tier <n>] [--track planned]`. Both use the same rule.
+Ask Claude, or run `node scripts/canon-query.mjs as-of --series {{slug}} --year=<Y> [--day <D>] [--realm-tier <n>] [--track planned]`. Both use the same rule.
 ````

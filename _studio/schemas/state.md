@@ -23,6 +23,24 @@ Gates are six flat fields, `gate_g1` to `gate_g6`. Overrides are recorded in the
 
 Gate states move `not-started` -> `in-progress` (first covered item) -> `passed` (100% resolved and the author confirms, D-09) or `overridden` (below 100%, decision plus an `## Overrides` line). All changes go through `/pfs:promote`.
 
+## Phase
+
+Order: premise, world, system, cast, protagonist, outline, drafting.
+
+Forward only: after a promote run, `phase` is the later of its current value and the latest stage among the canon notes that run created or changed.
+
+| Note type | Phase |
+|-----------|-------|
+| world, faction, location, item, glossary | world |
+| system, realm, technique | system |
+| character, snapshot, heroine | cast |
+| premise | protagonist |
+| outline | outline |
+
+`drafting` is reserved: no v1 workflow sets it.
+Phase is informational; readiness gates, not phase, control planning.
+Composition-only, waiver and gate changes leave it alone.
+
 ## Fields
 
 | Field | Required | Meaning |
@@ -45,7 +63,7 @@ Gate states move `not-started` -> `in-progress` (first covered item) -> `passed`
 | `gate_g6` | required | G6 Outline |
 | `created` | required | Real-world date the series was created |
 | `aliases`, `tags`, `cssclasses` | optional | Obsidian defaults |
-| `facets` | optional | Declared genre facets; `[]` until Phase 3 |
+| `facets` | optional | Declared genre facets; `[]` when unset |
 | `heroine_pacing` | optional | Heroine pacing preset or `unset`; added by promote when absent |
 | `last_decision` | optional | Most recent decision ID (`D-####`), or empty |
 | `gate_waived` | optional | Checklist IDs waived as not applicable (D-10), e.g. `[XR-04]`; each has a D-#### decision |

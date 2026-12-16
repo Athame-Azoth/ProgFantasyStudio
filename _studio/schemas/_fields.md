@@ -127,9 +127,9 @@ This is the single list of every frontmatter property the studio uses. Each note
 | `logline` | text | | One-line series pitch |
 | `phase` | text | premise, world, system, cast, protagonist, outline, drafting | Where the series is in the world-first order |
 | `facets` | list | | Declared genre facet IDs as plain text (e.g. progression.levels-classes); empty = unset; _core-progression is implicit and never listed |
-| `tone` | text | | Tone profile; literal `unset` until Phase 3 |
+| `tone` | text | | Tone profile; literal `unset` until the author sets it |
 | `heat` | text | unset, none, sweet, steamy, explicit | Heat level: none, sweet (romance, nothing on page), steamy (fade or brief), explicit (on-page scenes planned as beats); unset until the author sets it |
-| `primary_axis` | text | | Primary progression axis when facets mix; literal `unset` until Phase 3 |
+| `primary_axis` | text | | Primary progression axis when facets mix; literal `unset` until the author sets it |
 | `gate_g1`..`gate_g6` | text | not-started, in-progress, passed, overridden | Readiness gates G1 World, G2 System, G3 Reader-playability, G4 Cast, G5 Protagonist/Conflict, G6 Outline |
 | `last_decision` | text | format `D-####` or empty | Most recent decision ID, maintained by promote |
 | `gate_waived` | list | | STATE: checklist IDs waived as not applicable, each backed by a D-#### decision (D-10) |
@@ -163,7 +163,7 @@ Pattern fields:
 - `t_sort = t_year * 1000 + t_day` (0 <= t_day <= 999; monotonic even for negative years, because `t_day` is always non-negative and added to `t_year * 1000`).
 - `story_sort = book * 1000 + chapter` (chapter 0 = start of book, use `precision: book`).
 - `realm_tier` and `grade_tier` are per-series integer ladders. The series progression system defines what tier 1, 2, 3... mean; tier 0 is mortal or unawakened.
-- The series calendar is one `world` note with `area: calendar` and a ```` ```yaml pfs-calendar ```` block (months in order, days each, at most 1000 days a year). `t_day` is the 0-based day of the year. Never compute `t_*` by hand: run `node scripts/canon-query.mjs date --series <slug> --year <Y> --month <name|n> --day <d>`.
+- The series calendar is one `world` note with `area: calendar` and a ```` ```yaml pfs-calendar ```` block (months in order, days each, at most 1000 days a year). `t_day` is the 0-based day of the year. Never compute `t_*` by hand: run `node scripts/canon-query.mjs date --series <slug> --year=<Y> --month <name|n> --day <d>`.
 
 ## Machine block
 
@@ -270,9 +270,9 @@ fields:
   logline: { kind: text, desc: "One-line series pitch" }
   phase: { kind: text, enum: [premise, world, system, cast, protagonist, outline, drafting], desc: "Where the series is in the world-first order" }
   facets: { kind: list, desc: "Declared genre facet IDs (plain text, not links); empty = unset; _core-progression is implicit" }
-  tone: { kind: text, desc: "Tone profile; literal 'unset' until Phase 3" }
+  tone: { kind: text, desc: "Tone profile; literal 'unset' until the author sets it" }
   heat: { kind: text, enum: [unset, none, sweet, steamy, explicit], desc: "Heat level (D-11): none, sweet (romance, nothing on page), steamy (fade or brief), explicit (on-page scenes planned as beats); unset until the author sets it" }
-  primary_axis: { kind: text, desc: "Primary progression axis when facets mix; literal 'unset' until Phase 3" }
+  primary_axis: { kind: text, desc: "Primary progression axis when facets mix; literal 'unset' until the author sets it" }
   gate_g1: { kind: text, enum: [not-started, in-progress, passed, overridden], desc: "Readiness gate G1 World" }
   gate_g2: { kind: text, enum: [not-started, in-progress, passed, overridden], desc: "Readiness gate G2 System" }
   gate_g3: { kind: text, enum: [not-started, in-progress, passed, overridden], desc: "Readiness gate G3 Reader-playability" }

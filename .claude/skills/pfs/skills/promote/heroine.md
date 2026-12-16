@@ -37,10 +37,13 @@ Ask for the introduction point BEFORE building the baseline. A late entrant's ba
 
 ## 3. One confirmation
 
+Choose the heroine note's basename (`<char-slug>-heroine`, or `-2`) with `check-name` BEFORE the decision is written (SKILL.md step 4).
+The decision's `affects` lists `"[[<that basename>]]"` alongside the head sheet and baseline. This also applies to the note-only case (existing canon sheet).
+
 The list (cast.md step 7, plus the note):
 
 - the decisions;
-- the heroine note, `series/<slug>/heroines/<char-slug>-heroine.md` (check with `node scripts/canon-query.mjs check-name --name <char-slug>-heroine`; append `-2` if taken);
+- the heroine note, `series/<slug>/heroines/<char-slug>-heroine.md` (the basename chosen above: `node scripts/canon-query.mjs check-name --name <char-slug>-heroine`, append `-2` if taken);
 - the head sheet (`sheet_detail: full`) and the baseline snapshot;
 - each mirror, the `covers` IDs, the parking note change and the STATE bookkeeping line.
 

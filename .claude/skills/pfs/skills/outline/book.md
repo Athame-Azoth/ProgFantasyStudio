@@ -49,7 +49,7 @@ Rules:
 - Only characters with a canon head sheet and baseline, never earlier than that baseline. A parked or unauditioned heroine gets none: say so.
 - Each milestone of one character has its own date and chapter. Do not reuse the point of an existing or retired planned snapshot for a `new` milestone.
 - Mid-book milestones use `precision: arc`. In-world order matches story order.
-- Dates come from `node scripts/canon-query.mjs date --series <slug> --year <Y> --month <name|n> --day <d>`.
+- Dates come from `node scripts/canon-query.mjs date --series <slug> --year=<Y> --month <name|n> --day <d>`.
 - `realm` and `realm_tier` are the character's state at that point, not the amount gained.
 
 Record the accepted ones in this block, once, with no duplicate table (`_studio/schemas/outline.md` § Milestones block):

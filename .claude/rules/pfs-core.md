@@ -46,7 +46,6 @@ Writing a session note, decision, or canon note in `series/` never needs a `/gsd
 ## Router
 
 Map the author's request to a route. Claude cannot run `/pfs:` commands itself: tell the author which command to type.
-If the command is not built yet, say which phase delivers it and offer to do the work now as an unlogged dialogue.
 
 | Author says (examples) | Route | Available |
 |---|---|---|
@@ -122,7 +121,7 @@ For a heroine concept, capture the concept, want, wound, goal, and faction tie i
 
 **Roster check.** Run `node scripts/canon-query.mjs roster --series <slug>`, then judge voice, arc and post-bond agency and offer 1-2 fixes per flag. Advisory only.
 
-**As-of.** Answer "who stands where as of <time>" with `node scripts/canon-query.mjs as-of --series <slug> --year <Y> [--day <D>] [--realm-tier <n>] [--track planned]`, or point to `series/<slug>/queries/as-of.md` and the dashboard `series/<slug>/dashboard.base`. Canon answers use baseline and actual snapshots only.
+**As-of.** Answer "who stands where as of <time>" with `node scripts/canon-query.mjs as-of --series <slug> --year=<Y> [--day <D>] [--realm-tier <n>] [--track planned]`, or point to `series/<slug>/queries/as-of.md` and the dashboard `series/<slug>/dashboard.base`. Canon answers use baseline and actual snapshots only.
 
 **Continuity and pacing.** Run `node scripts/pacing.mjs --series <slug>` (read-only) for pacing and conflict mix. For continuity also delegate to the pfs-continuity-auditor subagent per `promote/outline.md` § Audit. Report and write nothing; flags never block.
 

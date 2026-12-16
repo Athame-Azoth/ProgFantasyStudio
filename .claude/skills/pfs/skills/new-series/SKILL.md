@@ -40,7 +40,7 @@ Create a new series folder from the skeleton and make it the active series. Clau
    - body: `# D-0001: Series composition`, `## Proposal`, `## Decision` (quoting the author), `## Rationale`, `## Consequences` (with any `Override:` lines).
    Only then Edit STATE.md: `facets`, `tone`, `primary_axis`, `last_decision: "D-0001"`, the `## Composition` section, the `## Established` line, and `## Overrides` lines per composition.md (D-15).
 9. Edit `series/ACTIVE.md` to `active: "<slug>"`. If it named another series before, say which one was replaced.
-10. Reply with the line `Series: <slug> · last: D-0001 · 0 open questions · 0 unpromoted proposals` when the composition decision was written, otherwise `Series: <slug> · last: none · 0 open questions · 0 unpromoted proposals`. Then give the next step in world-first order: brainstorm the core fantasy now (it opens a session note on the first numbered proposal); `/pfs:worldbuild` arrives in Phase 4. End with 1-3 questions per the editor stance.
+10. Reply with the line `Series: <slug> · last: D-0001 · 0 open questions · 0 unpromoted proposals` when the composition decision was written, otherwise `Series: <slug> · last: none · 0 open questions · 0 unpromoted proposals`. Then give the next step in world-first order: `/pfs:worldbuild` (first stage: core fantasy); brainstorming first is fine (it opens a session note on the first numbered proposal). End with 1-3 questions per the editor stance.
 11. Offer a commit; never run it unasked (D-11). The commands to offer (they also cover the decision file):
    `git add series/<slug> series/ACTIVE.md`
    `git commit -m "series(<slug>): new series skeleton"`

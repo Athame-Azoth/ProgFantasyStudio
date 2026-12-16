@@ -14,7 +14,7 @@ Run this before any decision is written (D-14).
 1. `node scripts/pacing.mjs --series <slug> --draft <session note path>`.
 2. `node scripts/canon-query.mjs cast --series <slug>`.
 3. `node scripts/canon-query.mjs roadmap --series <slug>`.
-4. `node scripts/canon-query.mjs as-of --series <slug> --t-sort <n> --track planned`, where `<n>` is the latest milestone `t_sort` (`t_year * 1000 + t_day`) in the draft's `pfs-milestones` block. With no milestone (a series outline, a grid change, or a `check` run with no draft) use `node scripts/canon-query.mjs as-of --series <slug> --year 9999 --track planned` instead. When nothing exists, pass `ASOF none` through as it is.
+4. `node scripts/canon-query.mjs as-of --series <slug> --t-sort=<n> --track planned`, where `<n>` is the latest milestone `t_sort` (`t_year * 1000 + t_day`) in the draft's `pfs-milestones` block. With no milestone (a series outline, a grid change, or a `check` run with no draft) use `node scripts/canon-query.mjs as-of --series <slug> --year 9999 --track planned` instead. When nothing exists, pass `ASOF none` through as it is.
 5. Delegate to the pfs-continuity-auditor subagent with the inputs its `## Inputs` names.
 6. Show the findings and the pacing flags. Each is fixed by revising the proposal (`P<n>a`) or accepted by the author (D-07). Nothing is blocked.
 
@@ -45,11 +45,11 @@ D-09..D-11 and D-18.
 - Only milestones the author accepted, taken from the draft's `pfs-milestones` block (`new` and `moved`).
 - Only characters with a canon head sheet and baseline. A parked or unauditioned heroine gets none: say so.
 - Never earlier than the baseline.
-- Dates come from `node scripts/canon-query.mjs date --series <slug> --year <Y> --month <name|n> --day <d>`.
-- Build each path with `node scripts/canon-query.mjs snapshot-name --series <slug> --name "<Name>" --year <Y> --day <D> --book <B> --chapter <C> --track planned`.
+- Dates come from `node scripts/canon-query.mjs date --series <slug> --year=<Y> --month <name|n> --day <d>`.
+- Build each path with `node scripts/canon-query.mjs snapshot-name --series <slug> --name "<Name>" --year=<Y> --day <D> --book <B> --chapter <C> --track planned`.
 - All PATHs in one confirmation must be distinct. `snapshot-name` cannot see files not yet written, so two milestones at one point would overwrite each other.
 - `REVISION` above 1 for a milestone that is not marked `moved` with `replaces` at that same point: stop and give it its own date or chapter.
-- Several snapshots of one character are written in ascending `t_sort`. Just before building each one, after the earlier ones are written, run `node scripts/canon-query.mjs as-of --series <slug> --t-sort <its t_sort> --track planned --character "<Name>"` and carry that state forward with this milestone's change. If it names a snapshot this confirmation moves, carry from the one before that snapshot instead.
+- Several snapshots of one character are written in ascending `t_sort`. Just before building each one, after the earlier ones are written, run `node scripts/canon-query.mjs as-of --series <slug> --t-sort=<its t_sort> --track planned --character "<Name>"` and carry that state forward with this milestone's change. If it names a snapshot this confirmation moves, carry from the one before that snapshot instead.
 - Each holds the full state plus every body heading of the snapshot schema (short).
 - Book exit: `chapter: 999`, `precision: book`.
 - Bond milestones set `bond_stage` and `bond_stage_rank` matching the heroine note's `bond_at_<n>`.
@@ -64,11 +64,11 @@ This is SKILL.md step 6, asked once. The list:
 - every planned snapshot, one line each grouped by character, with `supersedes` if any, and every chain being retired;
 - heroine-note changes (D-16), per [heroine.md](heroine.md) § Changing placement later, including a replacement baseline where it applies;
 - the `covers` IDs;
-- STATE: `phase: outline`, `gate_g6: in-progress` when it is `not-started`, `last_decision`, `## Established`.
+- STATE: `phase: outline` (forward only, `state.md` § Phase), `gate_g6: in-progress` when it is `not-started`, `last_decision`, `## Established`.
 
 Declines:
 
-- Dropping a planned-snapshot line drops that milestone only (an exception to "a decline applies to the whole decision"). If that makes OL-06 false, remove OL-06 and show the list again.
+- Dropping a planned-snapshot line drops that milestone only (an exception to "a decline applies to the whole decision") and removes that snapshot's link from the outline decision's `affects`. If that makes OL-06 false, remove OL-06 and show the list again.
 - Declining the outline note declines the decision and all its snapshots.
 
 ## Writes, in order

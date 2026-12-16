@@ -7,7 +7,7 @@ What a character may know when they speak as of a snapshot. Used by `/pfs:interv
 - The grounding snapshot and its `## Knows / doesn't know` section. When that section is present, it overrides every inference below.
 - The head sheet's `## Wants, wounds and goals` and `## Voice`.
 - `_studio/tones/<tone>.md`: `## Interview voice` and `## Preferred dialogue modes`.
-- `node scripts/canon-query.mjs as-of --series <slug> --t-sort <snapshot t_sort> --track canon` for where everyone else stood at that moment.
+- `node scripts/canon-query.mjs as-of --series <slug> --t-sort=<snapshot t_sort> --track canon` for where everyone else stood at that moment.
 - Canon notes (`status: canon`) the character would plausibly know, filtered by time: `t_sort` at or before the snapshot's. Notes without `t_sort` are timeless background, filtered by the tiers below.
 
 ## Common knowledge (no reason needed)

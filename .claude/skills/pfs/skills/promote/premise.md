@@ -21,7 +21,7 @@ One confirmation (promote step 6) lists:
 - the premise note (create)
 - the MC head sheet, the baseline snapshot and any mirrors (cast.md rules)
 - the `covers` IDs on each note: PC-01 and PC-04 to PC-07 belong on the premise note, PC-02 and PC-03 on the head sheet
-- the STATE bookkeeping, including `phase: protagonist` (D-22) and `gate_g5: in-progress` when G5 is `not-started`
+- the STATE bookkeeping, including `phase: protagonist` (D-22; forward only, `state.md` § Phase) and `gate_g5: in-progress` when G5 is `not-started`
 
 ## Writes, in order (after the yes)
 

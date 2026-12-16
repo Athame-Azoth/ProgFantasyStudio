@@ -43,7 +43,7 @@ This is the only path by which dialogue becomes canon. Claude proposes; the auth
 
 - Run `node scripts/canon-query.mjs next-id --series <slug>` once, then increment locally for each ruling in order.
 - For EVERY final ruling (accepted, rejected, parked) Write one decision note `series/<slug>/decisions/<slug>-D-####-<topic>.md` (topic: 2-5 lowercase ASCII words, hyphens).
-- Frontmatter: `type: decision`, `status` per pairing (accepted -> canon, rejected -> rejected, parked -> idea), `schema_version: 1`, `series`, `decision_id`, `outcome`, `session_date` (today), `session: "[[<session basename>]]"`, `area`, `affects` (quoted links to the canon notes it will change), `sources` (earlier decisions it builds on, if any).
+- Frontmatter: `type: decision`, `status` per pairing (accepted -> canon, rejected -> rejected, parked -> idea), `schema_version: 1`, `series`, `decision_id`, `outcome`, `session_date` (today), `session: "[[<session basename>]]"`, `area`, `affects` (accepted rulings only: quoted links to the canon notes it will change; rejected and parked decisions omit it), `sources` (earlier decisions it builds on, if any).
 - Body (about 5-15 lines): H1 `# D-####: <proposal title>`, `## Proposal` (the proposal text), `## Decision` (the author's ruling, quoting their words), `## Rationale`, `## Consequences`.
 - Then Edit the session note: set the proposal's line to `Ruling: <verdict> -> [[<decision basename>]]`, append the decision link to frontmatter `decisions:`, and add a line under `## Outcomes`.
 - Decisions are never deleted.
@@ -59,7 +59,7 @@ This is the only path by which dialogue becomes canon. Claude proposes; the auth
 
 - List every canon note to create or change for the accepted decisions, one line each: path, create/change, one-line summary of the change, the decision it cites.
 - Add the checklist IDs from each accepted proposal's `Covers:` line to the canon note's `covers` list, validated as in [gates.md](gates.md); show them in the line and include any `gate_g<n>: in-progress` bump in the STATE bookkeeping line.
-- Include `series/<slug>/STATE.md` bookkeeping (`last_decision`, the `## Established` line, new open questions, and `open_questions` set to the number of `- [ ]` items under `## Open questions` after this run; add the key if it is absent) and any facet, tone, primary-axis, heat or heroine-pacing change (D-25: these change only here).
+- Include `series/<slug>/STATE.md` bookkeeping (`last_decision`, the `## Established` line, new open questions, and `open_questions` set to the number of `- [ ]` items under `## Open questions` after this run; add the key if it is absent), the `phase` change per `_studio/schemas/state.md` § Phase, and any facet, tone, primary-axis, heat or heroine-pacing change (D-25: these change only here).
 - If an accepted decision changes facets, tone or primary_axis, follow [composition.md](composition.md) on the resulting values before asking for confirmation, and list its WARN/ASK lines in the confirmation.
 - Ask for ONE confirmation.
 - Only after a yes, Write/Edit each note with `status: canon` where the decision makes it canon, and append `"[[<decision basename>]]"` to its `sources:` list (create the list if absent).
@@ -71,12 +71,14 @@ If the author does not say yes:
 - A decline applies to the whole decision: if the author declines any content line of a decision, none of that decision's lines are written.
 - Declining only the STATE bookkeeping line drops that bookkeeping; the decision stays accepted.
 - Every decision whose content line the author still declines is handled as follows, and nothing else in this step is written for it:
-  - (a) Edit the accepted decision's frontmatter to `outcome: parked`, `status: idea` (or `outcome: rejected`, `status: rejected` if the author says to reject it) and append one line under its `## Decision`: `Canon edit declined at confirmation on <date>; nothing applied.` This append in the same run is the only body edit a decision ever gets.
+  - (a) Edit the accepted decision's frontmatter to `outcome: parked`, `status: idea` (or `outcome: rejected`, `status: rejected` if the author says to reject it), remove its `affects` key in the same frontmatter edit (this covers rejection at confirmation too), and append one line under its `## Decision`: `Canon edit declined at confirmation on <date>; nothing applied.` This append in the same run is the only body edit a decision ever gets.
   - (b) For parked, write the parking note as in step 5.
   - (c) Edit the session note's line to `Ruling: parked -> [[<decision basename>]]` (or `rejected -> ...`) and fix its `## Outcomes` line.
   - (d) Leave STATE untouched for it (no `last_decision`, no Established line).
 - Then say "No canon changed for <D-####, ...>; parked (or rejected) instead."
 - Decisions are still never deleted, and decision-before-canon order holds.
+
+After the confirmation and writes, in every decision written this run, remove each `affects` link to a note that was not created (dropped line, declined character, dropped planned snapshot). Frontmatter only; bodies stay unchanged.
 
 ## 7. Impact pass (CAN-07)
 

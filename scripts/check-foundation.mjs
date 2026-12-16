@@ -525,6 +525,14 @@ function groupCanon() {
     return want(n < 150, `${n} lines`);
   });
 
+  // 9b. STATE phase and dangling affects
+  check(g, `${promote} cites the Phase section and state.md has it`, () => {
+    if (!read(promote).includes('§ Phase')) return 'SKILL.md does not cite § Phase';
+    return want(/^## Phase$/m.test(read('_studio/schemas/state.md')), 'state.md has no ## Phase');
+  });
+  check(g, `${promote} removes dangling affects links`, () =>
+    want(read(promote).includes('remove each `affects` link to a note that was not created'), 'missing the dangling-affects rule'));
+
   // 10. impact pass flag
   check(g, `${impact} sets needs_review: true with review_reason`, () => {
     const t = read(impact);
@@ -819,6 +827,8 @@ function groupHero() {
     check(g, `${f} carries the market advisory and the adult rule`, () =>
       has(f, ['straight male readers', 'No romantic or sexual beat is planned for a minor']));
   }
+
+  check(g, `${heroine} lists the heroine note in affects`, () => has(heroine, ['`affects` lists']));
 
   // 5-6. status report and router
   check(g, `${status} reports G1-G6 and the roster`, () => has(status, ['canon-query.mjs roster', 'G1-G6']));

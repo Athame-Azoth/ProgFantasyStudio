@@ -73,7 +73,7 @@ Calendar body sections:
 - `## Overview`
 - `## Months and festivals`
 - the `pfs-calendar` block
-- `## Conversions`: a pointer to `node scripts/canon-query.mjs date --series <slug> --year <Y> --month <name|n> --day <d>`
+- `## Conversions`: a pointer to `node scripts/canon-query.mjs date --series <slug> --year=<Y> --month <name|n> --day <d>`
 
 ## Naming notes (area: naming)
 

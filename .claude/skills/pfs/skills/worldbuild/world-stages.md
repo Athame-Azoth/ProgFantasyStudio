@@ -51,7 +51,7 @@ Facet items for a stage come from the `readiness.mjs --gate G1` MISSING lines wh
 - Open with: What marks a year here (seasons, a sky event, a ruler's reign)? What is the epoch, and is there a year zero? Which festivals sit outside the months? In which year does the story open?
 - Playability: festivals and seasonal events give a reader things to plan around.
 - Draft the `pfs-calendar` block (format in `_studio/schemas/world.md`) inside the proposal text of the session note.
-- Test it with `node scripts/canon-query.mjs date --series <slug> --calendar <session note path> --year <Y> --month <m> --day <d>` and show the author the `t_sort` and label it prints.
+- Test it with `node scripts/canon-query.mjs date --series <slug> --calendar <session note path> --year=<Y> --month <m> --day <d>` and show the author the `t_sort` and label it prints.
 - While testing, keep exactly one draft `pfs-calendar` block per session note and revise it in place; never append a second block, because `canon-query.mjs date --calendar` reads only the first block in the file.
 - Keep the year at most 1000 days; a longer year uses a coarser `day_unit`.
 - Once the calendar is canon, every `t_*` value anywhere comes from `canon-query.mjs date`, never from mental arithmetic.
