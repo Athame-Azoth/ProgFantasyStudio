@@ -508,12 +508,128 @@ describe('validateSnapshotImmutability', () => {
     assert.deepEqual(flagged(validateSnapshotImmutability(root)), [['IMMUTABLE_SNAPSHOT', ACTUAL]]);
   });
 
-  it('flags an uncommitted deletion but not a committed series removal', () => {
+  const abs = (root, rel) => path.join(root, ...rel.split('/'));
+  const rm = (root, ...rels) => rels.forEach((rel) => fs.rmSync(abs(root, rel), { recursive: true }));
+  const STATE = 'series/alpha/STATE.md';
+  const OTHER_BASE = BASE.replace('b01c001', 'b01c003');
+  const immutability = (root) => flagged(validateSnapshotImmutability(root));
+
+  function makeSeriesRepo() {
     const root = makeSnapshotRepo();
-    fs.rmSync(path.join(root, ...BASE.split('/')));
-    assert.deepEqual(flagged(validateSnapshotImmutability(root)), [['IMMUTABLE_SNAPSHOT', BASE]]);
+    writeFile(root, STATE, '# State\n');
     commitAll(root);
-    assert.deepEqual(validateSnapshotImmutability(root).findings, []);
+    return root;
+  }
+
+  it('flags an uncommitted deletion', () => {
+    const root = makeSnapshotRepo();
+    rm(root, BASE);
+    assert.deepEqual(immutability(root), [['IMMUTABLE_SNAPSHOT', BASE]]);
+  });
+
+  it('flags a committed rename plus edit on the old path', () => {
+    const root = makeSnapshotRepo();
+    const moved = BASE.replace('b01c001', 'b01c002');
+    git(root, 'mv', BASE, moved);
+    writeFile(root, moved, snapshot('baseline', 1000, 'level: 9\n'));
+    commitAll(root);
+    assert.deepEqual(immutability(root), [['IMMUTABLE_SNAPSHOT', BASE]]);
+  });
+
+  it('flags a committed pure rename', () => {
+    const root = makeSnapshotRepo();
+    git(root, 'mv', ACTUAL, ACTUAL.replace('b01c009', 'b01c010'));
+    commitAll(root);
+    assert.deepEqual(immutability(root), [['IMMUTABLE_SNAPSHOT', ACTUAL]]);
+  });
+
+  it('flags committed deletions of baseline and actual snapshots', () => {
+    const root = makeSnapshotRepo();
+    rm(root, BASE, ACTUAL);
+    commitAll(root);
+    assert.deepEqual(immutability(root), [['IMMUTABLE_SNAPSHOT', BASE], ['IMMUTABLE_SNAPSHOT', ACTUAL]]);
+  });
+
+  it('ignores a deleted or renamed planned snapshot', () => {
+    const deleted = makeSnapshotRepo();
+    rm(deleted, PLANNED);
+    commitAll(deleted);
+    assert.deepEqual(immutability(deleted), []);
+
+    const renamed = makeSnapshotRepo();
+    git(renamed, 'mv', PLANNED, PLANNED.replace('b02c001', 'b02c002'));
+    commitAll(renamed);
+    assert.deepEqual(immutability(renamed), []);
+  });
+
+  it('clears a deletion only once identical content is committed back', () => {
+    const root = makeSnapshotRepo();
+    rm(root, BASE);
+    commitAll(root);
+    writeFile(root, BASE, snapshot('baseline', 1000));
+    assert.deepEqual(immutability(root), [['IMMUTABLE_SNAPSHOT', BASE]]);
+    commitAll(root);
+    assert.deepEqual(immutability(root), []);
+  });
+
+  it('flags a deletion restored with different content', () => {
+    const root = makeSnapshotRepo();
+    rm(root, BASE);
+    commitAll(root);
+    writeFile(root, BASE, snapshot('baseline', 1000, 'level: 2\n'));
+    commitAll(root);
+    assert.deepEqual(immutability(root), [['IMMUTABLE_SNAPSHOT', BASE]]);
+  });
+
+  it('ignores a removed series, before and after the commit', () => {
+    const root = makeSnapshotRepo();
+    rm(root, 'series/alpha');
+    assert.deepEqual(immutability(root), []);
+    commitAll(root);
+    assert.deepEqual(immutability(root), []);
+  });
+
+  it('does not hold a removed series against a new one with the same slug', () => {
+    const root = makeSeriesRepo();
+    rm(root, 'series/alpha');
+    commitAll(root);
+    writeFile(root, STATE, '# State\n');
+    writeFile(root, OTHER_BASE, snapshot('baseline', 1000));
+    commitAll(root);
+    assert.deepEqual(immutability(root), []);
+  });
+
+  it('treats a series removed over two commits as removed', () => {
+    const root = makeSeriesRepo();
+    rm(root, BASE, ACTUAL, PLANNED);
+    commitAll(root);
+    rm(root, STATE);
+    commitAll(root);
+    writeFile(root, STATE, '# State\n');
+    writeFile(root, OTHER_BASE, snapshot('baseline', 1000));
+    commitAll(root);
+    assert.deepEqual(immutability(root), []);
+  });
+
+  it('does not unlock snapshots when STATE.md is deleted and restored', () => {
+    const root = makeSeriesRepo();
+    rm(root, STATE);
+    commitAll(root);
+    writeFile(root, STATE, '# State\n');
+    commitAll(root);
+    writeFile(root, BASE, snapshot('baseline', 1000, 'level: 9\n'));
+    assert.deepEqual(immutability(root), [['IMMUTABLE_SNAPSHOT', BASE]]);
+    commitAll(root);
+    assert.deepEqual(immutability(root), [['IMMUTABLE_SNAPSHOT', BASE]]);
+  });
+
+  it('still flags a deletion made after STATE.md was deleted', () => {
+    const root = makeSeriesRepo();
+    rm(root, STATE);
+    commitAll(root);
+    rm(root, BASE);
+    commitAll(root);
+    assert.deepEqual(immutability(root), [['IMMUTABLE_SNAPSHOT', BASE]]);
   });
 
   it('works when the vault is a subfolder of the git repository', () => {
@@ -523,6 +639,11 @@ describe('validateSnapshotImmutability', () => {
     writeFile(root, BASE, snapshot('baseline', 1000));
     commitAll(repo);
     writeFile(root, BASE, snapshot('baseline', 1000, 'level: 2\n'));
+    assert.deepEqual(flagged(validateSnapshotImmutability(root)), [['IMMUTABLE_SNAPSHOT', BASE]]);
+    // The series keeps a file, or it would count as removed.
+    writeFile(root, ACTUAL, snapshot('actual', 2000));
+    rm(root, BASE);
+    commitAll(repo);
     assert.deepEqual(flagged(validateSnapshotImmutability(root)), [['IMMUTABLE_SNAPSHOT', BASE]]);
   });
 
