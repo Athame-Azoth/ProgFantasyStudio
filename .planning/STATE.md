@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-stopped_at: Completed 08-03-PLAN.md
-last_updated: "2026-12-16T17:17:33.823Z"
+status: verifying
+stopped_at: Completed 08-04-PLAN.md
+last_updated: "2026-12-16T17:31:39.353Z"
 last_activity: 2026-12-16
 progress:
   total_phases: 8
-  completed_phases: 7
+  completed_phases: 8
   total_plans: 68
-  completed_plans: 67
-  percent: 91
+  completed_plans: 68
+  percent: 100
 ---
 
 # Project State
@@ -27,10 +27,10 @@ See: .planning/PROJECT.md (updated 2026-12-11)
 
 Phase: 08 (vault-integrity-tooling) — EXECUTING
 Plan: 4 of 4
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-12-16
 
-Progress: [█████████░] 91%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -71,6 +71,7 @@ Progress: [█████████░] 91%
 | Phase 08 P01 | 3min | 2 tasks | 2 files |
 | Phase 08 P02 | 2min | 2 tasks | 3 files |
 | Phase 08 P03 | 3min | 2 tasks | 6 files |
+| Phase 08 P04 | 12min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -107,6 +108,8 @@ Recent decisions affecting current work:
 - [Phase 08]: 08-01: snapshot immutability reads the track from the filename and follows no renames; TLS-01 stays pending until the CLI ships in 08-03
 - [Phase 08]: 08-02: snapshot diff compares every table in a section plus the text around it; species and role count as progression; axes are not counted in DIFF
 - [Phase 08]: 08-03: validate.mjs exits 2 on unexpected errors as well as usage errors, so a crash is never read as findings
+- [Phase 08]: 08-04: the validator keeps reporting unresolved links in decision notes (author decision)
+- [Phase 08]: 08-04: placeholder-only sections diff as empty; author approved Phase 8 before this fix and has not re-reviewed the fixed output
 
 ### Pending Todos
 
@@ -128,6 +131,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-12-16T17:17:33.820Z
-Stopped at: Completed 08-03-PLAN.md
+Last session: 2026-12-16T17:31:35.909Z
+Stopped at: Completed 08-04-PLAN.md
 Resume file: None

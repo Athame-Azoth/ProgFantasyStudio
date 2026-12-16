@@ -19,7 +19,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [ ] **Phase 5: Characters, Snapshot Archive, and Interviews** - Statted sheets, immutable snapshots, relationships, Bases dashboard, DataviewJS as-of queries, snapshot-grounded `/pfs:interview`, templates, G4
 - [ ] **Phase 6: Protagonist Derivation and Heroine Workflow** - `/pfs:protagonist` from world fault lines, heroine capture (router) and audition (`/pfs:interview`) from concept to statted sheet, roster checks, heat/pacing settings, G5 and gate-warning behavior
 - [x] **Phase 7: Progression Planning and Outline Workshop** - Power-curve planner, `/pfs:outline`, planned snapshots from milestones, conflict-mix check, continuity auditor, G6, `pacing.mjs` (completed 2026-12-16)
-- [ ] **Phase 8: Vault Integrity Tooling** - Full `validate.mjs` and `snapshot-diff.mjs` built against the settled schemas
+- [x] **Phase 8: Vault Integrity Tooling** - Full `validate.mjs` and `snapshot-diff.mjs` built against the settled schemas (completed 2026-12-16)
 
 ## Phase Details
 
@@ -203,7 +203,7 @@ Plans:
 - [x] 08-01-PLAN.md — `scripts/lib/validate.mjs` and unit/git-repo tests for all 7 integrity checks (Wave 1)
 - [x] 08-02-PLAN.md — `scripts/lib/snapshot-diff.mjs`, `scripts/snapshot-diff.mjs`, and unit/CLI tests (Wave 1)
 - [x] 08-03-PLAN.md — `scripts/validate.mjs` CLI, CLI tests, and harness wiring (`package.json`, `pfs-core.md`, `status`, `check-foundation.mjs`) (Wave 2)
-- [ ] 08-04-PLAN.md — Full-lifecycle sample-series validation, multi-snapshot diff test, and live UAT sign-off (Wave 3, checkpoint)
+- [x] 08-04-PLAN.md — Full-lifecycle sample-series validation, multi-snapshot diff test, and live UAT sign-off (Wave 3, checkpoint)
 
 ## Progress
 
@@ -219,4 +219,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 5. Characters, Snapshot Archive, and Interviews | 0/TBD | Not started | - |
 | 6. Protagonist Derivation and Heroine Workflow | 5/9 | In Progress|  |
 | 7. Progression Planning and Outline Workshop | 7/7 | Complete | 2026-12-16 |
-| 8. Vault Integrity Tooling | 1/4 | In Progress|  |
+| 8. Vault Integrity Tooling | 4/4 | Complete   | 2026-12-16 |
