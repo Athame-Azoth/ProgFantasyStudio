@@ -34,6 +34,14 @@ const asList = (v) => (v === null || v === undefined ? [] : Array.isArray(v) ? v
 const normVal = (v) => (v === undefined ? null : v);
 const isFiniteNum = (v) => typeof v === 'number' && Number.isFinite(v);
 
+// A section holding only "None recorded.", "None yet.", "None." or a "(none ...)" note is empty.
+// Prose that merely starts with "None" is content.
+const PLACEHOLDER = /^(?:[-*]\s+)?(?:none(?: recorded| yet)?|\(none\b[^()]*\))\.?$/i;
+const sectionText = (text) => {
+  const s = String(text ?? '').trim();
+  return PLACEHOLDER.test(s) ? '' : s;
+};
+
 /** Extract `## <Heading>` sections into `{ heading: content }` preserving order. */
 export function parseSections(body) {
   const out = {};
@@ -210,10 +218,10 @@ function groupTables(tables) {
 // Table mode: both sides have tables, or one has tables and the other is empty. Otherwise lines.
 // In table mode the text outside the tables is line-diffed into `lines`, so nothing is dropped.
 function diffSection(textA, textB) {
-  const a = String(textA ?? '');
-  const b = String(textB ?? '');
-  const aEmpty = !a.trim();
-  const bEmpty = !b.trim();
+  const a = sectionText(textA);
+  const b = sectionText(textB);
+  const aEmpty = !a;
+  const bEmpty = !b;
   if (aEmpty && bEmpty) return { mode: 'none', added: [], removed: [], changed: [] };
 
   const left = splitTables(a);
@@ -339,8 +347,8 @@ export function diffSnapshots(snapA, snapB) {
 
   const sections = [];
   for (const heading of OTHER_SECTIONS) {
-    const textA = String(secA[heading] ?? '').trim();
-    const textB = String(secB[heading] ?? '').trim();
+    const textA = sectionText(secA[heading]);
+    const textB = sectionText(secB[heading]);
     if (textA === textB) continue;
     const { added, removed } = diffLines(textA, textB);
     if (added.length || removed.length) sections.push({ heading, before: textA, after: textB, added, removed });
