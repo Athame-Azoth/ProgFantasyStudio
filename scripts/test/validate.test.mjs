@@ -678,6 +678,32 @@ describe('validateHarnessPurity', () => {
     assert.deepEqual(res.findings.map((f) => f.file).sort(), ['.claude/skills/bar.md', '_studio/foo.md', 'scripts/baz.mjs']);
     assert.ok(res.findings.every((f) => f.code === 'HARNESS_PURITY'));
   });
+
+  it('flags decision-note links and a real series path without a trailing slash', () => {
+    const root = makeTempVault();
+    writeFile(root, 'series/my-real-book/STATE.md', '# State\n');
+    writeFile(root, '_studio/a.md', 'See [[my-real-book-D-0001-topic]].\n');
+    writeFile(root, '.claude/b.md', 'See ![[my-real-book-D-0012-x|alias]].\n');
+    writeFile(root, 'scripts/c.mjs', '// see series/my-real-book\n');
+    const res = validateHarnessPurity(root);
+    assert.deepEqual(res.findings.map((f) => f.file).sort(), ['.claude/b.md', '_studio/a.md', 'scripts/c.mjs']);
+    assert.ok(res.findings.every((f) => f.code === 'HARNESS_PURITY'));
+  });
+
+  it('does not match a slug that is only part of a longer word, or a bare slug', () => {
+    const root = makeTempVault();
+    writeFile(root, 'series/ash/STATE.md', '# State\n');
+    writeFile(root, '_studio/a.md', 'series/ashfall [[ashfall-D-0001-x]] [[wood-ash-D-0001-x]] ash\n');
+    assert.deepEqual(validateHarnessPurity(root).findings, []);
+  });
+
+  it('allows demo, placeholders, fixed files and unknown slugs in the new forms', () => {
+    const root = makeTempVault();
+    writeFile(root, 'series/demo/STATE.md', '# State\n');
+    writeFile(root, 'series/_probe/STATE.md', '# State\n');
+    writeFile(root, '_studio/a.md', 'series/demo series/_probe [[demo-D-0001-x]] [[<slug>-D-0001-<topic>]] series/ACTIVE.md series/other-book\n');
+    assert.deepEqual(validateHarnessPurity(root).findings, []);
+  });
 });
 
 function makeTemplateVault(edit = (name, text) => text) {
