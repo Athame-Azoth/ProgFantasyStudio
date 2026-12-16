@@ -363,6 +363,23 @@ describe('validateLinksAndOrphans', () => {
     assert.ok(res.findings.some((f) => f.code === 'AMBIGUOUS_LINK' && f.detail.includes('MODULE')));
   });
 
+  it('does not report the top-level series/ pointer and index files as orphans', () => {
+    const root = makeTempVault();
+    writeFile(root, 'series/ACTIVE.md', '---\nactive: ""\n---\n# Active\n');
+    writeFile(root, 'series/SERIES-INDEX.md', '# Index\n');
+
+    assert.deepEqual(validateLinksAndOrphans(root).findings, []);
+  });
+
+  it('resolves bare embeds of non-Markdown files by name', () => {
+    const root = makeTempVault();
+    writeFile(root, 'series/alpha/assets/map.png', 'png');
+    writeFile(root, 'series/alpha/STATE.md', '# State\n\n![[map.png]] and ![[gone.png]]\n');
+
+    const res = validateLinksAndOrphans(root);
+    assert.deepEqual(res.findings.map((f) => f.detail), ['broken link [[gone.png]]']);
+  });
+
   it('flags ORPHAN on unlinked series content notes while exempting fixed files, sessions/, and parking/', () => {
     const root = makeTempVault();
     writeFile(root, 'series/alpha/STATE.md', '---\ntype: state\nstatus: canon\nschema_version: 1\nseries: alpha\n---\n# State\n\n- [[Linked Hero]]\n');
