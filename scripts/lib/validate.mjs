@@ -527,7 +527,10 @@ const PURITY_SKIP_PREFIXES = ['scripts/test/', '.claude/worktrees/'];
 const PURITY_SKIP_FILES = new Set(['.claude/settings.local.json']); // machine-local, not part of the harness
 const PURITY_TEXT_RE = /\.(?:md|mjs|js|json|base|canvas|ya?ml|txt)$/i;
 const PURITY_ALLOWED = new Set(['demo', '_probe']);
-const SERIES_PATH_RE = /\bseries\/([A-Za-z0-9_][A-Za-z0-9_-]*)\//g;
+// The captured segment is greedy, so a slug never matches the start of a longer word.
+// Bare slugs in prose are deliberately not matched: a slug can be an ordinary word.
+const SERIES_PATH_RE = /\bseries\/([A-Za-z0-9_][A-Za-z0-9_-]*)(\/?)/g;
+const DECISION_LINK_RE = /\[\[([A-Za-z0-9_][A-Za-z0-9_-]*?)-D-\d{4}/g;
 const SERIES_KEY_RE = /\bseries:[ \t]*["']?([A-Za-z0-9_][A-Za-z0-9_-]*)/g;
 
 /** No content series may be named inside the harness. */
@@ -556,7 +559,11 @@ export function validateHarnessPurity(root) {
     const hits = new Set();
     readUtf8(root, rel).split('\n').forEach((line, i) => {
       for (const m of line.matchAll(SERIES_PATH_RE)) {
-        if (!PURITY_ALLOWED.has(m[1])) hits.add(`line ${i + 1}: series/${m[1]}/`);
+        // With a slash it is clearly a path; without one, only a real series counts.
+        if (m[2] ? !PURITY_ALLOWED.has(m[1]) : real.has(m[1])) hits.add(`line ${i + 1}: series/${m[1]}${m[2]}`);
+      }
+      for (const m of line.matchAll(DECISION_LINK_RE)) {
+        if (real.has(m[1])) hits.add(`line ${i + 1}: [[${m[1]}-D-####`);
       }
       for (const m of line.matchAll(SERIES_KEY_RE)) {
         if (real.has(m[1])) hits.add(`line ${i + 1}: series: ${m[1]}`);

@@ -49,6 +49,8 @@ Baseline before Phase 8: `npm test` passes (`node --test "scripts/test/*.test.mj
 | 08-03-T2 | TLS-01, TLS-02 | `package.json`, `pfs-core.md` (<200 lines), `status/SKILL.md`, and `check-foundation.mjs --only integrity` wired cleanly | structural | `node scripts/check-foundation.mjs` | extend | ✅ green |
 | 08-04-T1 | TLS-01, TLS-02 | End-to-end clean-vault fixture validation (zero false positives) and multi-snapshot diff verification | integration | `node --test scripts/test/validate.test.mjs scripts/test/snapshot-diff.test.mjs` | extend | ✅ green |
 | 08-04-fix1 | TLS-02 | Placeholder-only sections (`None recorded.`, `(none ...)`) diff as empty | unit | `node --test scripts/test/snapshot-diff.test.mjs` | ✅ | ✅ green |
+| 08-05-T1 | TLS-01 | Committed renames and deletions of baseline/actual snapshots are flagged; planned, restored and removed-series cases stay clean | unit | `node --test scripts/test/validate.test.mjs` | ✅ | ✅ green |
+| 08-05-T2 | TLS-01 | Decision-note links and `series/<slug>` without a slash are flagged for real series | unit | `node --test scripts/test/validate.test.mjs` | ✅ | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -67,6 +69,16 @@ Baseline before Phase 8: `npm test` passes (`node --test "scripts/test/*.test.mj
 | Behavior | Requirement | Why Manual | Test Instructions |
 |----------|-------------|------------|-------------------|
 | Clean-vault pass on live sample series & visual review of diff output | TLS-01, TLS-02 | Author acceptance of output readability and live vault state | Run `node scripts/validate.mjs` on clean vault and `node scripts/snapshot-diff.mjs` on two snapshots of a series character; confirm zero false positives and clear diff formatting |
+
+---
+
+## Accepted Limits
+
+- Purity does not flag a bare series slug in prose. Default chosen by the orchestrator during gap planning to avoid false positives (ROADMAP criterion 4); the author may override. Not yet approved by the author.
+- Immutability treats a series as removed only when a commit that deletes files leaves nothing under its folder, and then ignores its history up to that commit. Deleting STATE.md alone does not reset anything.
+- A series folder rename, and whole-series removal followed by recreation, are not checked for edits.
+- A change made only inside a merge commit's conflict resolution is not seen in history.
+- Renaming a character folder or snapshot file is reported; restoring the file at its old path with identical content clears it.
 
 ---
 
