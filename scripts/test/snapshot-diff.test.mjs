@@ -1,5 +1,10 @@
-import { describe, it } from 'node:test';
+import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import {
   PROGRESSION_KEYS,
   RELATIONSHIP_KEYS,
@@ -472,5 +477,86 @@ describe('diffSnapshots section completeness', () => {
       makeSnap('s2', { species: 'half-dragon', role: 'supporting' }),
     );
     assert.deepEqual(diff.progression.map((p) => p.key), ['species', 'role']);
+  });
+});
+
+const CLI = fileURLToPath(new URL('../snapshot-diff.mjs', import.meta.url));
+
+describe('snapshot-diff CLI', () => {
+  const dir = 'series/demo/cast/Lin Wei/snapshots';
+  const A = 'lin-wei_y0001d000_b01c000_baseline';
+  const B = 'lin-wei_y0002d015_b01c024_actual';
+  let root;
+
+  const write = (rel, text) => {
+    const abs = path.join(root, ...rel.split('/'));
+    fs.mkdirSync(path.dirname(abs), { recursive: true });
+    fs.writeFileSync(abs, text);
+  };
+  const note = (track, tier) => `---\ntype: snapshot\nstatus: canon\ncharacter: "[[Lin Wei]]"\ntrack: ${track}\nrealm_tier: ${tier}\n---\n# Lin Wei\n`;
+  const run = (args, cwd = root) => spawnSync(process.execPath, [CLI, ...args, '--root', root], { cwd, encoding: 'utf8' });
+
+  before(() => {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'pfs-snapdiff-'));
+    write('series/ACTIVE.md', '---\nactive: "demo"\n---\n# Active\n');
+    write(`${dir}/${A}.md`, note('baseline', 1));
+    write(`${dir}/${B}.md`, note('actual', 2));
+    write('series/demo/cast/Lin Wei/Lin Wei.md', '---\ntype: character\n---\n# Lin Wei\n');
+  });
+  after(() => fs.rmSync(root, { recursive: true, force: true }));
+
+  const expectDiff = (r) => {
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /PROGRESSION realm_tier: 1 -> 2 \(\+1\)/);
+    assert.match(r.stdout, /DIFF 1 change\(s\)/);
+  };
+
+  it('resolves vault-relative paths', () => {
+    expectDiff(run([`${dir}/${A}.md`, `${dir}/${B}.md`]));
+  });
+
+  it('resolves paths relative to cwd', () => {
+    expectDiff(run([`${A}.md`, `${B}.md`], path.join(root, ...dir.split('/'))));
+  });
+
+  it('resolves basenames via ACTIVE.md, with or without .md', () => {
+    expectDiff(run([A, `${B}.md`]));
+  });
+
+  it('resolves basenames via --series', () => {
+    expectDiff(run([A, B, '--series', 'demo']));
+  });
+
+  it('prints the diff as JSON', () => {
+    const r = run([A, B, '--json']);
+    assert.equal(r.status, 0, r.stderr);
+    const out = JSON.parse(r.stdout);
+    assert.deepEqual(Object.keys(out), ['from', 'to', 'sameCharacter', 'axes', 'progression', 'stats', 'abilities', 'equipment', 'relationships', 'sections', 'warnings']);
+    assert.equal(out.from.rel, `${dir}/${A}.md`);
+  });
+
+  const expectUsage = (args, pattern) => {
+    const r = run(args);
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /^snapshot-diff: /);
+    assert.match(r.stderr, pattern);
+    assert.equal(r.stdout, '');
+  };
+
+  it('exits 2 on the wrong number of arguments or an unknown flag', () => {
+    expectUsage([], /two snapshots/);
+    expectUsage([A], /two snapshots/);
+    expectUsage([A, B, A], /two snapshots/);
+    expectUsage([A, B, '--nope'], /nope/);
+  });
+
+  it('exits 2 on a bad series slug', () => {
+    expectUsage([A, B, '--series', '../demo'], /bad series slug/);
+  });
+
+  it('exits 2 on a missing snapshot or a non-snapshot note', () => {
+    expectUsage([A, 'nope'], /snapshot not found: nope/);
+    expectUsage([A, `${dir}/nope.md`], /snapshot not found/);
+    expectUsage([A, 'series/demo/cast/Lin Wei/Lin Wei.md'], /not a snapshot note/);
   });
 });
