@@ -1,34 +1,29 @@
 ---
 phase: 08-vault-integrity-tooling
-verified: 2026-12-16T17:33:27Z
-status: gaps_found
-score: 16/18 must-haves verified
-gaps:
-  - truth: "validateSnapshotImmutability flags any committed baseline or actual snapshot modified in git history or the working tree (ROADMAP criterion 2)"
-    status: failed
-    reason: "A committed rename plus edit is not detected. git log runs with --no-renames, so the new path has one commit, and the old path is in neither the file walk nor git status. With links updated to the new name, a changed realm_tier on an actual snapshot validates as OK, 0 findings, 0 warnings."
-    artifacts:
-      - path: "scripts/lib/validate.mjs"
-        issue: "validateSnapshotImmutability (lines 424-487) builds candidates from existing and dirty files only, so committed deletions and renames of write-once snapshots are never examined"
-    missing:
-      - "Flag baseline and actual snapshot paths deleted or renamed away in git history (for example git log --no-renames --diff-filter=D), skipping series folders that no longer exist so that removing a whole throwaway series stays clean"
-      - "Git-repo tests for committed rename plus edit, and for committed delete"
-  - truth: "validateHarnessPurity flags any content series slug or series/<slug>/ reference leaked into .claude/, _studio/ or scripts/"
-    status: partial
-    reason: "Only 'series/<slug>/' with a trailing slash and 'series: <slug>' are matched. A wikilink to a series decision note ([[<slug>-D-####-topic]]), a bare slug in prose, and 'series/<slug>' without a trailing slash all pass. This follows the narrower behaviour spec in 08-01 Task 1/2, not the wording of the must-have."
-    artifacts:
-      - path: "scripts/lib/validate.mjs"
-        issue: "SERIES_PATH_RE and SERIES_KEY_RE (lines 494-495)"
-    missing:
-      - "At least match [[<real-slug>-D-#### links and series/<real-slug> without a trailing slash; decide whether bare slugs are worth the false-positive risk, or record an override accepting the narrow rule"
+verified: 2026-12-16T18:30:00Z
+status: human_needed
+score: 23/24 must-haves verified (1 awaits an author decision)
+re_verification:
+  previous_status: gaps_found
+  previous_score: 16/18
+  gaps_closed:
+    - "Committed rename or deletion of a baseline or actual snapshot is now reported"
+    - "Decision-note links and series/<slug> without a trailing slash are now reported for real series"
+  gaps_remaining:
+    - "Bare series slug in prose is not flagged (orchestrator choice, not approved by the author)"
+  regressions: []
+human_verification:
+  - test: "Decide whether a bare series slug in prose inside .claude/, _studio/ or scripts/ may go unflagged"
+    expected: "Either accept the limit (record an override for the 08-01 harness purity truth) or ask for bare-slug matching"
+    why_human: "The orchestrator chose this limit to avoid false positives. The author has not approved it, and ROADMAP criterion 2 says any content reference"
 ---
 
 # Phase 8: Vault Integrity Tooling Verification Report
 
 **Phase Goal:** The author can check the whole vault's integrity and see exactly how a character changed between any two snapshots
-**Verified:** 2026-12-16T17:33:27Z
-**Status:** gaps_found
-**Re-verification:** No (initial verification)
+**Verified:** 2026-12-16
+**Status:** human_needed
+**Re-verification:** Yes, after gap closure plan 08-05
 
 ## Goal Achievement
 
@@ -36,85 +31,85 @@ gaps:
 
 | # | Criterion | Status | Evidence |
 |---|---|---|---|
-| 1 | Schema, duplicate, link/orphan, `as_of` and template checks | VERIFIED | All implemented and called from `validateVault`; tests pass |
-| 2 | Flags edits to committed baseline/actual snapshots, and content leaked into the harness | FAILED | Rename plus edit passes clean; purity rule is narrow (see gaps) |
-| 3 | `snapshot-diff.mjs` shows tier, stats, abilities, relationships | VERIFIED | Lifecycle tests for baseline to planned and planned to actual pass; every non-metadata snapshot schema field is compared |
-| 4 | Clean vault passes with no false positives | VERIFIED (fixture only) | Live vault: 0 findings, but it holds no content series. Lifecycle fixture passes `--strict` |
+| 1 | Schema, duplicate, link/orphan, `as_of` and template checks | VERIFIED | Tests pass; CLI run on the lifecycle vault |
+| 2 | Flags edits to committed baseline/actual snapshots, and content leaked into the harness | VERIFIED except one open decision | Rename, edit, relink and commit now gives `IMMUTABLE_SNAPSHOT`; decision link now gives `HARNESS_PURITY`; bare slug in prose is not flagged |
+| 3 | `snapshot-diff.mjs` shows tier, stats, abilities, relationships | VERIFIED | Unchanged since initial verification; tests pass |
+| 4 | Clean vault passes with no false positives | VERIFIED (fixture only) | Live vault and lifecycle fixture: 0 findings, 0 warnings. The live vault holds no content series |
 
 ### Plan must-have truths
 
-| Plan | Truths | Status |
-|---|---|---|
-| 08-01 | schemas, duplicates, links/orphans, as-of, templates | VERIFIED (5) |
-| 08-01 | snapshot immutability | FAILED |
-| 08-01 | harness purity | PARTIAL |
-| 08-02 | diff categories; axes and character warning; CLI exit codes | VERIFIED (3) |
-| 08-03 | CLI flags and exits; `npm run validate`; router under 200 lines (154), 8 commands; `integrity` group | VERIFIED (4) |
-| 08-04 | lifecycle fixture; clean harness; diff progressions; author sign-off | VERIFIED (4) |
+| Plan | Result |
+|---|---|
+| 08-01 (7) | 6 verified. Harness purity is partial: bare slugs, awaiting the author |
+| 08-02 (3), 08-03 (4), 08-04 (4) | Verified (regression check) |
+| 08-05 (6) | Verified: rename, delete, legitimate states, `STATE.md` reset guard, wider purity, recorded limit |
 
-**Score:** 16/18
+### Artifacts and key links
 
-The author's approval in 08-VALIDATION.md predates fix `4c4769e`. That fix is checked below.
-
-### Required Artifacts and Key Links
-
-All artifacts in the four plans exist, are substantive and are wired. `gsd-tools` reported two key links unverified; both are tool artefacts. `package.json` does contain `node scripts/validate.mjs` (over-escaped pattern), and the 08-04 link uses bare filenames; REQUIREMENTS.md does mark both IDs Complete.
-
-Data-flow trace: not applicable (command-line tools; behaviour was run directly).
+All artifacts exist, are substantive and are wired. `seriesHistory` is called from `gitSeriesState` and uses `git log --raw`; `DECISION_LINK_RE` is checked against real series slugs. The `gsd-tools` key-link failures (08-03, 08-04, 08-05) are tool artefacts: an over-escaped pattern, or `from` fields that are not file paths.
 
 ### Behavioral Spot-Checks
 
 | Behavior | Result | Status |
 |---|---|---|
-| `npm test` | 599 pass, 0 fail | PASS |
+| `npm test` | 613 pass, 0 fail | PASS |
 | `npm run check` | 265 pass, 0 fail | PASS |
 | `sync-types.mjs --check` | in sync | PASS |
 | `validate.mjs` on live vault | OK 0 findings, 0 warnings | PASS |
-| Usage errors on both CLIs | exit 2 | PASS |
-| Edit then commit an actual snapshot | `IMMUTABLE_SNAPSHOT` | PASS |
-| Rename, edit, relink, commit an actual snapshot | OK 0 findings | FAIL |
-| Delete a linked baseline or actual and commit | only `BROKEN_LINK` / `STALE_AS_OF` | WARN |
-| Decision wikilink and bare slug in `_studio/STUDIO.md` | OK 0 findings | FAIL |
+| Former gap 1: rename, edit, relink, commit (CLI) | exit 1, `IMMUTABLE_SNAPSHOT` on old path | PASS |
+| Former gap 2: decision link in `_studio/` (CLI) | `HARNESS_PURITY` | PASS |
+| Bare slug in the same file | not reported | OPEN (author) |
 
-Probes ran on temporary vaults built from `scripts/test/lifecycle-series.mjs`. Nothing was written to `series/`.
+### Probes of the new history logic (temporary repositories outside the vault)
 
-### Check of fix 4c4769e (placeholder sections)
+| Case | Result |
+|---|---|
+| Character folder rename, case-only rename | flagged |
+| Delete in a vault that is a subfolder of the repository | flagged |
+| Series removed then recreated (subfolder vault); removed then reverted | clean |
+| Edit after that revert | flagged |
+| Snapshot edit or delete on a side branch, then merged | flagged |
+| `log.showroot=false`, `diff.renames=true` | still flagged |
+| Deletion made only inside a merge commit | not seen (recorded limit) |
+| Series folder renamed | old history not carried over (recorded limit) |
+| Unrelated side branch adds and removes files under the same slug, then is merged into main | **missed**, see warning 1 |
 
-It does what it says: placeholder to table and table to placeholder print row additions and removals, two different placeholders print no change, and prose starting with "None" is kept.
-
-One side effect (warning, not a gap): any single parenthetical starting `(none` counts as empty. `(none - the sword is sealed)` changed to `(none - the sword was destroyed)` prints `DIFF no changes`. This contradicts the code comment that content is preserved. The harness templates use this parenthetical form for placeholders, so the fix needs it, but a narrower pattern or comparing raw text when both sides are non-identical placeholders would avoid silent loss.
-
-`None recorded yet.` is not treated as a placeholder and diffs as raw lines. The summary documents that limit.
+Purity probes: flagged for `[[slug-D-####...`, embeds, `series/<slug>` with or without slash or punctuation, and `series: <slug>`. Clean for longer or hyphenated slugs sharing a prefix or suffix, `demo`, `_probe`, placeholders, `series/ACTIVE.md` and unknown series without a slash.
 
 ### Requirements Coverage
 
 | Requirement | Plans | Status | Evidence |
 |---|---|---|---|
-| TLS-01 | 08-01, 08-03, 08-04 | PARTIAL | All check types exist; immutability and purity have the holes above. REQUIREMENTS.md already marks it Complete |
-| TLS-02 | 08-02, 08-03, 08-04 | SATISFIED | Library, CLI and tests verified |
+| TLS-01 | 08-01, 08-03, 08-04, 08-05 | SATISFIED, pending the bare-slug decision | All check types exist and the two gaps are closed |
+| TLS-02 | 08-02, 08-03, 08-04 | SATISFIED | Library, CLI and tests |
 
-No orphaned requirement IDs: REQUIREMENTS.md maps only TLS-01 and TLS-02 to Phase 8, and both are claimed by plans.
+No orphaned requirement IDs.
 
-### Anti-Patterns Found
+### Warnings (none blocks the goal)
 
-No TODO or stub markers in the four tool files, and no file-writing calls.
+1. **Merge can drop main's history.** `seriesHistory` marks a slug removed by position in the log, not by ancestry. If a side branch that never had the series (or deleted it) has a commit leaving `series/<slug>` empty, and also changes something else under `series/`, merging it into main made a snapshot with two committed versions validate clean. It needs a same-slug folder emptied on a side branch, which is unlikely for a solo author, though the repository has 30 merge commits. Not listed in the recorded limits. A fix would be to skip only ancestors of the removing commit.
+2. **`(none ...)` parentheticals** still diff as empty in `snapshot-diff.mjs`, so a change between two such sentences prints no difference (carried over).
+3. **Hyphenated words** such as `time-series/decay/` in a harness file are reported as `HARNESS_PURITY`. This comes from the older trailing-slash rule.
+4. Purity does not match `series\<slug>`, a different letter case, or `[[decisions/<slug>-D-####...`.
+5. Wikilinks inside comments are still reported as broken (carried over).
+6. ROADMAP progress rows for Phases 4-6 are stale (info).
 
-| File | Item | Severity |
-|---|---|---|
-| `scripts/lib/validate.mjs` | Wikilinks inside `%% %%` or HTML comments are reported as broken. No harness template emits such comments | Warning |
-| `.planning/ROADMAP.md` | Progress table has no Phase 8 row and stale rows for Phases 4-6 | Info |
-
-Decision notes' unresolved links are still reported, as the author decided; not a gap.
+The author's sign-off in 08-VALIDATION.md predates the placeholder fix and plan 08-05.
 
 ### Human Verification Required
 
-None needed to decide the status.
+**Bare series slug in prose.** Harness purity reports paths, `series:` keys and decision links, but not a sentence such as "the <slug> series". The orchestrator chose this; you have not approved it.
 
-### Gaps Summary
+To accept it, add to this frontmatter with your name and the time:
 
-The tools exist, are wired and pass their tests. Criterion 2 is not met: a write-once snapshot can be changed and committed without a finding if it is renamed in the same commit, for instance by renaming in Obsidian, which updates links. The Claude write hook does not cover renames made outside Write/Edit. The purity check is also narrower than its stated must-have. Both fixes are local to `scripts/lib/validate.mjs` and its tests.
+```yaml
+overrides:
+  - must_have: "validateHarnessPurity flags any content series slug or series/<slug>/ reference leaked into .claude/, _studio/, or scripts/"
+    reason: "Bare slugs in prose are not matched: a slug can be an ordinary word"
+    accepted_by: "<author>"
+    accepted_at: "<ISO timestamp>"
+```
 
 ---
 
-_Verified: 2026-12-16T17:33:27Z_
 _Verifier: Claude (gsd-verifier)_
