@@ -420,3 +420,57 @@ describe('formatSnapshotDiff', () => {
     assert.match(lines.at(-1), /^DIFF \d+ change\(s\)$/);
   });
 });
+
+describe('diffSnapshots section completeness', () => {
+  const snap = (name, lines, fm = {}) => makeSnap(name, fm, lines.join('\n'));
+  const abilities = (palm, pill, note) => [
+    '## Techniques / Skills',
+    '### Abilities',
+    '| Ability | Grade |',
+    '|---|---|',
+    `| Azure Palm | ${palm} |`,
+    '',
+    '### Resources held',
+    '| Resource | Quantity |',
+    '|---|---|',
+    `| Qi Pill | ${pill} |`,
+    '',
+    note,
+  ];
+
+  it('compares every table in a section and the text around them', () => {
+    const diff = diffSnapshots(
+      snap('s1', abilities('Mortal', 'a few', 'Cannot yet fly.')),
+      snap('s2', abilities('Mortal', 'none', 'Can glide briefly.')),
+    );
+    assert.deepEqual(diff.abilities.changed.map((r) => r.key), ['Qi Pill']);
+    assert.deepEqual(diff.abilities.added, []);
+    assert.deepEqual(diff.abilities.removed, []);
+    assert.deepEqual(diff.abilities.lines, { added: ['Can glide briefly.'], removed: ['Cannot yet fly.'] });
+
+    const lines = formatSnapshotDiff(diff);
+    assert.ok(lines.includes('ABILITIES ~ Qi Pill: Quantity a few -> none'));
+    assert.ok(lines.includes('ABILITIES + Can glide briefly.'));
+    assert.equal(lines.at(-1), 'DIFF 3 change(s)');
+  });
+
+  it('keeps stat block text beside the table', () => {
+    const block = (mood) => ['## Stat block', '| Quality | Value |', '|---|---|', '| Body | Weak |', '', mood];
+    const diff = diffSnapshots(snap('s1', block('Poisoned.')), snap('s2', block('Cured.')));
+    assert.deepEqual(diff.stats.lines, { added: ['Cured.'], removed: ['Poisoned.'] });
+    assert.equal(formatSnapshotDiff(diff).at(-1), 'DIFF 2 change(s)');
+  });
+
+  it('joins repeated headings instead of keeping only the last', () => {
+    const sections = parseSections('## Relationships\nfirst\n## Change notes\nx\n## Relationships\nsecond');
+    assert.equal(sections.Relationships, 'first\nsecond');
+  });
+
+  it('reports species and role changes as progression', () => {
+    const diff = diffSnapshots(
+      makeSnap('s1', { species: 'human', role: 'rival' }),
+      makeSnap('s2', { species: 'half-dragon', role: 'supporting' }),
+    );
+    assert.deepEqual(diff.progression.map((p) => p.key), ['species', 'role']);
+  });
+});
