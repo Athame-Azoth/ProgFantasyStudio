@@ -12,7 +12,7 @@ facet_part: sheet-fields
 
 | Field | Kind | Use |
 |---|---|---|
-| `path` | link | The pathway or line of forbidden knowledge the character follows |
+| `path` | text | The pathway or line of forbidden knowledge the character follows |
 | `realm_stage_label` | text | Corruption or sanity state as a qualitative label (for example "stable", "fraying", "near loss of control") |
 | `organization` | link | The secret society, church or bureau the character answers to |
 | `corruption` | text | Qualitative label for accumulated taint, separate from `realm_stage_label` |

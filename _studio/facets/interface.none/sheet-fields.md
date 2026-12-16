@@ -12,7 +12,7 @@ facet_part: sheet-fields
 
 | Field | Kind | Use |
 |---|---|---|
-| `realm` | link | The realm or tier the character is known or believed to hold |
+| `realm` | text | The realm or tier the character is known or believed to hold |
 | `realm_stage_label` | text | How the stage is perceived: the sensation, phenomenon or title that marks it |
 
 ## Body tables

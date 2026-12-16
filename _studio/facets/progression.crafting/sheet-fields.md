@@ -15,7 +15,7 @@ facet_part: sheet-fields
 | `path` | text | Craft profession |
 | `grade` | text | Grade label of a crafted item or of the crafter's top output |
 | `grade_tier` | int | Integer ordering of those grades |
-| `technique_kind` | text | Craft techniques (refining, forging, inscription) |
+| `technique_kind` | text | Technique notes: craft techniques (refining, forging, inscription) |
 | `organization` | link | Guild or association |
 | `level` | int | Only if the series shows profession levels on the page |
 | `profession_rank` | text | The crafter's association rank label |

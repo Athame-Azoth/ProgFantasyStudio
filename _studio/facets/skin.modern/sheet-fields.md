@@ -13,7 +13,7 @@ facet_part: sheet-fields
 | Field | Kind | Use |
 |---|---|---|
 | `organization` | link | The hunter association, guild or school the character belongs to |
-| `affiliations` | link list | Sponsors, secondary guilds, government agencies |
+| `affiliations` | links | Sponsors, secondary guilds, government agencies |
 | `faction` | link | The larger bloc (national association, corporate alliance) behind the organization |
 
 ## Body tables

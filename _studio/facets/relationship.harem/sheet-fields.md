@@ -15,10 +15,10 @@ facet_part: sheet-fields
 | `role` | text | `heroine` for each roster heroine |
 | `bond_stage` | text | Current bond stage label from the series ladder |
 | `bond_stage_rank` | int | Integer order of that stage (1 Meet ... 5 Commitment by default) |
-| `bonds` | list of links | Her bonds, to the MMC and to other heroines |
+| `bonds` | links | Her bonds, to the MMC and to other heroines |
 | `faction` | link | The faction she belongs to or answers to |
 | `path` | text | Her class, pathway or cultivation path in the series system |
-| `rivals` | list of links | Rivals, including heroines she competes with |
+| `rivals` | links | Rivals, including heroines she competes with |
 
 ## Body tables
 

@@ -18,7 +18,7 @@ facet_part: sheet-fields
 | `grade_tier` | int | Ascending integer for `grade` so grades sort |
 | `realm` | text | Grade band label when levels are bundled (for example E-grade) |
 | `realm_tier` | int | Ascending grade-tier band, 1 = entry band |
-| `species` | link or text | Race, which may carry its own level track |
+| `species` | text | Race, which may carry its own level track |
 | `stat_<name>` | int | One field per declared stat, only when the series shows numbers on the page; the series declares the stat list |
 
 ## Body tables

@@ -355,6 +355,31 @@ describe('facet and tone content', () => {
     }
   });
 
+  it('sheet-fields use registry kinds and fields the note type allows', () => {
+    const reg = loadRegistry(repoRoot);
+    const allows = (type, name) => {
+      const t = reg.types[type];
+      return [...t.required, ...t.required_full, ...t.optional].includes(name) || t.patterns.some((re) => re.test(name));
+    };
+    const problems = [];
+    for (const dir of dirs) {
+      const { body } = readNote(read(path.join(facetsDir, dir, 'sheet-fields.md')));
+      for (const line of sectionLines(body, '## Fields')) {
+        if (!line.trim().startsWith('|')) continue;
+        const [first, kind, use = ''] = line.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+        const noteType = use.startsWith('Technique notes:') ? 'technique' : use.startsWith('Realm notes:') ? 'realm' : 'character';
+        for (const [, name] of first.matchAll(/`([^`]+)`/g)) {
+          // stat_<name> stands for any declared stat
+          const key = name === 'stat_<name>' ? 'stat_example' : name;
+          const want = key.startsWith('stat_') ? 'int' : reg.fields[key]?.kind;
+          if (kind !== want) problems.push(`${dir}: ${name} Kind is "${kind}", registry says ${want}`);
+          if (!allows(noteType, key)) problems.push(`${dir}: ${name} is not allowed on a ${noteType} note`);
+        }
+      }
+    }
+    assert.deepEqual(problems, []);
+  });
+
   it('tropes and prompts headings', () => {
     for (const dir of dirs) {
       const tropes = readNote(read(path.join(facetsDir, dir, 'tropes.md'))).body;

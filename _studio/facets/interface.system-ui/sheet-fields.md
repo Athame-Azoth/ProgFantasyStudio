@@ -12,11 +12,11 @@ facet_part: sheet-fields
 
 | Field | Kind | Use |
 |---|---|---|
-| `level` | integer | The level the status screen shows |
-| `path` | link | Class or path named on the screen |
+| `level` | int | The level the status screen shows |
+| `path` | text | Class or path named on the screen |
 | `grade` | text | Rarity or grade label the System assigns |
-| `grade_tier` | integer | Sort order for the grade label |
-| `stat_<name>` | integer | Only if the series shows numbers on the screen; one field per declared stat |
+| `grade_tier` | int | Sort order for the grade label |
+| `stat_<name>` | int | Only if the series shows numbers on the screen; one field per declared stat |
 
 ## Body tables
 

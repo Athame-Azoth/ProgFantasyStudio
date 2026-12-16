@@ -15,7 +15,7 @@ facet_part: sheet-fields
 | `grade` | text | Rarity label (for example 5-star, SSR) |
 | `grade_tier` | int | Integer order of the rarity ladder |
 | `path` | text | Unit class or role |
-| `bonds` | list of links | The unit's bonds, to the summoner and to other units |
+| `bonds` | links | The unit's bonds, to the summoner and to other units |
 | `bond_stage` | text | Current bond level label |
 | `bond_stage_rank` | int | Integer order of that bond level |
 | `faction` | link | Origin faction or roster grouping |

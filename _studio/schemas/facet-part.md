@@ -31,6 +31,7 @@ A facet part is one of the five deeper files in a facet folder `_studio/facets/<
 - **`checklist.md`**: `# <Display>: checklist`, one intro line, then ID'd items (format in `facet.md`).
 - **`sheet-fields.md`**: `# <Display>: sheet fields`, then:
   - `## Fields`: a table `| Field | Kind | Use |` listing only registry fields (backticked) or `stat_<name>` where the facet's fiction shows numbers.
+  - Kind uses the registry kind names; fields meant for technique or realm notes start their Use cell with "Technique notes:" or "Realm notes:".
   - `## Body tables`
   - `## Numbers`
   - Optional `## Proposed for Phase 5`: new field names, never in the Fields table.
