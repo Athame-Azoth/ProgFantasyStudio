@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: verifying
-stopped_at: Completed 08-04-PLAN.md
-last_updated: "2026-12-16T17:31:39.353Z"
+stopped_at: Completed 08-05-PLAN.md
+last_updated: "2026-12-16T17:59:32.835Z"
 last_activity: 2026-12-16
 progress:
   total_phases: 8
   completed_phases: 8
-  total_plans: 68
-  completed_plans: 68
+  total_plans: 69
+  completed_plans: 69
   percent: 100
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-12-11)
 ## Current Position
 
 Phase: 08 (vault-integrity-tooling) — EXECUTING
-Plan: 4 of 4
+Plan: 5 of 5
 Status: Phase complete — ready for verification
 Last activity: 2026-12-16
 
@@ -72,6 +72,7 @@ Progress: [██████████] 100%
 | Phase 08 P02 | 2min | 2 tasks | 3 files |
 | Phase 08 P03 | 3min | 2 tasks | 6 files |
 | Phase 08 P04 | 12min | 3 tasks | 5 files |
+| Phase 08 P05 | 3min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -110,6 +111,7 @@ Recent decisions affecting current work:
 - [Phase 08]: 08-03: validate.mjs exits 2 on unexpected errors as well as usage errors, so a crash is never read as findings
 - [Phase 08]: 08-04: the validator keeps reporting unresolved links in decision notes (author decision)
 - [Phase 08]: 08-04: placeholder-only sections diff as empty; author approved Phase 8 before this fix and has not re-reviewed the fixed output
+- [Phase 08]: 08-05: an immutability finding clears when identical content is restored at the old path; bare series slugs in prose are not flagged (orchestrator default, author may override)
 
 ### Pending Todos
 
@@ -131,6 +133,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-12-16T17:31:35.909Z
-Stopped at: Completed 08-04-PLAN.md
+Last session: 2026-12-16T17:59:32.832Z
+Stopped at: Completed 08-05-PLAN.md
 Resume file: None
