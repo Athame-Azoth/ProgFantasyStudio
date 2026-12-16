@@ -17,6 +17,7 @@ import {
   validateVault,
   formatValidation,
 } from '../lib/validate.mjs';
+import { buildLifecycleVault, LIFECYCLE_SNAPSHOTS } from './lifecycle-series.mjs';
 
 const tempDirs = [];
 
@@ -773,5 +774,70 @@ describe('validate CLI', () => {
       assert.match(res.stderr, /^validate: /);
       assert.equal(res.stdout, '');
     }
+  });
+});
+
+describe('full-lifecycle sample series (Phases 2-7)', () => {
+  const DIFF_CLI = path.join(repoRoot, 'scripts', 'snapshot-diff.mjs');
+
+  function build() {
+    const root = makeTempVault();
+    buildLifecycleVault(root);
+    return root;
+  }
+
+  function diff(root, from, to) {
+    const res = spawnSync(process.execPath, [DIFF_CLI, '--root', root, from, to, '--json'], { encoding: 'utf8' });
+    assert.equal(res.status, 0, res.stderr);
+    return JSON.parse(res.stdout);
+  }
+
+  const change = (list, key) => {
+    const hit = list.find((e) => e.key === key);
+    return hit && [hit.before, hit.after];
+  };
+  const keys = (rows) => rows.map((r) => r.key);
+
+  it('covers every note type the series can hold', () => {
+    const root = build();
+    const found = new Set();
+    for (const rel of fs.readdirSync(path.join(root, 'series'), { recursive: true })) {
+      if (!rel.endsWith('.md')) continue;
+      const type = /^type: (\S+)$/m.exec(fs.readFileSync(path.join(root, 'series', rel), 'utf8'))?.[1];
+      if (type) found.add(type);
+    }
+    assert.deepEqual([...found].sort(), [
+      'character', 'decision', 'faction', 'glossary', 'heroine', 'item', 'location', 'outline', 'parking',
+      'premise', 'query', 'realm', 'session', 'snapshot', 'state', 'system', 'technique', 'world',
+    ]);
+  });
+
+  it('passes validate --strict with zero findings and zero warnings', () => {
+    const res = run(build(), '--strict', '--json');
+    const report = JSON.parse(res.stdout);
+    assert.deepEqual(report.findings, []);
+    assert.deepEqual(report.warnings, []);
+    assert.equal(res.status, 0, res.stderr);
+  });
+
+  it('diffs baseline -> planned', () => {
+    const d = diff(build(), LIFECYCLE_SNAPSHOTS.baselineR2, LIFECYCLE_SNAPSHOTS.planned);
+    assert.deepEqual(change(d.progression, 'realm_tier'), [0, 1]);
+    assert.deepEqual(change(d.progression, 'realm'), ['Unclassed', 'Initiate']);
+    assert.deepEqual(change(d.progression, 'level'), [1, 5]);
+    assert.deepEqual(change(d.stats.frontmatter, 'stat_str'), [8, 12]);
+    assert.deepEqual(keys(d.abilities.added), ['Shield Carry']);
+    assert.deepEqual(keys(d.abilities.changed), ['Load Bearing']);
+    assert.deepEqual(d.relationships.fields, [{ field: 'allies', added: ['Sera Quill'], removed: [] }]);
+  });
+
+  it('diffs planned -> actual', () => {
+    const d = diff(build(), LIFECYCLE_SNAPSHOTS.planned, LIFECYCLE_SNAPSHOTS.actual);
+    assert.equal(change(d.progression, 'realm_tier'), undefined);
+    assert.deepEqual(change(d.progression, 'level'), [5, 4]);
+    assert.deepEqual(change(d.stats.frontmatter, 'stat_str'), [12, 11]);
+    assert.deepEqual(keys(d.abilities.removed), ['Shield Carry']);
+    assert.deepEqual(d.relationships.fields, []);
+    assert.ok(d.relationships.body.added.some((l) => l.includes('Owes [[Sera Quill]]')));
   });
 });
