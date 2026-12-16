@@ -186,7 +186,7 @@ Plans:
 - [x] 07-04-PLAN.md — Continuity auditor and outline promote path with planned snapshots (Wave 2)
 - [x] 07-05-PLAN.md — Real /pfs:outline: power curve and book workshop (Wave 2)
 - [x] 07-06-PLAN.md — Router, /pfs:status G6 and outline check group (Wave 3)
-- [ ] 07-07-PLAN.md — Live UAT on a throwaway series, cleanup (Wave 4, checkpoint)
+- [x] 07-07-PLAN.md — Live UAT on a throwaway series, cleanup (Wave 4, checkpoint)
 
 ### Phase 8: Vault Integrity Tooling
 **Goal**: The author can check the whole vault's integrity and see exactly how a character changed between any two snapshots
@@ -197,7 +197,13 @@ Plans:
   2. `validate.mjs` flags any edit to a baseline or actual snapshot after it was first committed, and any content reference that leaked into the harness.
   3. Running `snapshot-diff.mjs` on two snapshots of a character shows what changed (tier, stats, abilities, relationships).
   4. A clean vault passes validation with no false positives on the sample series built during Phases 2-7.
-**Plans**: TBD
+**Plans**: 4 plans
+
+Plans:
+- [ ] 08-01-PLAN.md — `scripts/lib/validate.mjs` and unit/git-repo tests for all 7 integrity checks (Wave 1)
+- [ ] 08-02-PLAN.md — `scripts/lib/snapshot-diff.mjs`, `scripts/snapshot-diff.mjs`, and unit/CLI tests (Wave 1)
+- [ ] 08-03-PLAN.md — `scripts/validate.mjs` CLI, CLI tests, and harness wiring (`package.json`, `pfs-core.md`, `status`, `check-foundation.mjs`) (Wave 2)
+- [ ] 08-04-PLAN.md — Full-lifecycle sample-series validation, multi-snapshot diff test, and live UAT sign-off (Wave 3, checkpoint)
 
 ## Progress
 
@@ -213,4 +219,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 5. Characters, Snapshot Archive, and Interviews | 0/TBD | Not started | - |
 | 6. Protagonist Derivation and Heroine Workflow | 5/9 | In Progress|  |
 | 7. Progression Planning and Outline Workshop | 6/7 | In Progress |  |
-| 8. Vault Integrity Tooling | 0/TBD | Not started | - |
+| 8. Vault Integrity Tooling | 0/4 | Planned | - |

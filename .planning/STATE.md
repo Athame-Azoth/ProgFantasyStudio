@@ -4,12 +4,12 @@ milestone: v1.0
 milestone_name: milestone
 status: executing
 stopped_at: "07-07 checkpoint: awaiting live UAT on throwaway series uat-outline (ACTIVE.md was empty, pre-UAT HEAD 5a5699e)"
-last_updated: "2026-12-13T21:42:40.271Z"
+last_updated: "2026-12-16T17:05:41.595Z"
 last_activity: 2026-12-13
 progress:
   total_phases: 8
   completed_phases: 6
-  total_plans: 64
+  total_plans: 68
   completed_plans: 63
   percent: 91
 ---
@@ -100,6 +100,7 @@ Recent decisions affecting current work:
 - [Phase 07]: 07-04: outlines are audited before any decision, then confirmed once with their planned snapshots; PLN-05 complete, PLN-02 and PLN-03 pending until 07-05
 - [Phase 07]: 07-05: /pfs:outline only logs a session; a grid change is proposed as 'Outline: series, power curve change' with the whole block; PLN-01..04 complete
 - [Phase 07]: 07-06: continuity and pacing on request are a read-only procedure, not a command; flags never block
+- [Phase 07]: pfs-continuity-auditor and pfs-playability-reviewer run on model haiku (was inherit): deliberate author choice for efficiency
 
 ### Pending Todos
 
