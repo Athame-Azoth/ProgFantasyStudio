@@ -2,9 +2,11 @@
 // Never writes or modifies vault files.
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { loadRegistry, OBSIDIAN_TYPE } from './schemas.mjs';
 import { lintNote, inScope, EXCLUDED_BASENAMES } from './frontmatter.mjs';
 import { readNote, walkMarkdown, readActive } from './canon.mjs';
+import { loadCast, headSync, parseSnapshotName } from './cast.mjs';
 
 export const CHECKS = [
   'schema',
@@ -383,4 +385,311 @@ export function validateLinksAndOrphans(root, { series, checkLinks = true, check
   }
 
   return { findings, warnings };
+}
+
+function seriesSlugs(root) {
+  try {
+    return fs.readdirSync(absOf(root, 'series'), { withFileTypes: true })
+      .filter((e) => e.isDirectory() && !e.name.startsWith('.'))
+      .map((e) => e.name)
+      .sort();
+  } catch {
+    return [];
+  }
+}
+
+/** Head sheets whose as_of or snapshot-owned keys lag the newest baseline/actual snapshot. */
+export function validateAsOf(root, { series } = {}) {
+  const findings = [];
+  for (const slug of series ? [series] : seriesSlugs(root)) {
+    const cast = loadCast(root, slug);
+    for (const f of headSync(cast)) {
+      const sheet = cast.characters.find((c) => c.name === f.character);
+      const code = f.kind === 'BASELINE' ? 'MISSING_BASELINE' : 'STALE_AS_OF';
+      findings.push(finding(code, sheet.rel, f.detail));
+    }
+  }
+  return { findings, warnings: [] };
+}
+
+const SNAPSHOT_PATH_RE = /^series\/[^/]+\/cast\/[^/]+\/snapshots\/[^/]+\.md$/;
+const WRITE_ONCE = new Set(['baseline', 'actual']);
+
+function git(root, args) {
+  return execFileSync('git', ['-c', 'core.quotepath=false', ...args], {
+    cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024,
+  });
+}
+
+/** Commit counts and uncommitted status by vault-relative path under series/; null without a git repo. */
+function gitSeriesState(root) {
+  let prefix;
+  try {
+    prefix = git(root, ['rev-parse', '--show-prefix']).replace(/\r?\n$/, '');
+  } catch {
+    return null;
+  }
+
+  // One call each for all paths. No rename or copy following: a new _rN file is its own history.
+  const commits = new Map();
+  let hasHead = true;
+  try {
+    git(root, ['rev-parse', '--verify', '-q', 'HEAD']);
+  } catch {
+    hasHead = false;
+  }
+  if (hasHead) {
+    const log = git(root, ['log', '--no-renames', '--relative', '--name-only', '--format=', '-z', '--', 'series']);
+    for (const raw of log.split('\0')) {
+      const rel = raw.replace(/^\n+/, '');
+      if (rel) commits.set(rel, (commits.get(rel) ?? 0) + 1);
+    }
+  }
+
+  // Porcelain paths are relative to the repository root, so strip the vault prefix.
+  const dirty = new Map();
+  const status = git(root, ['status', '--porcelain=v1', '-z', '--no-renames', '--untracked-files=all', '--', 'series']);
+  for (const entry of status.split('\0')) {
+    if (entry) dirty.set(entry.slice(3 + prefix.length), entry.slice(0, 2));
+  }
+  return { commits, dirty };
+}
+
+/** Committed baseline and actual snapshots are write-once: one commit, no working-tree change. */
+export function validateSnapshotImmutability(root, { series, skipGit = false } = {}) {
+  const findings = [];
+  const skipped = (why) => ({ findings, warnings: [warning('series', why)] });
+  if (skipGit) return skipped('snapshot immutability not checked: git checks were skipped');
+  const state = gitSeriesState(root);
+  if (state === null) return skipped('snapshot immutability not checked: not a git repository');
+
+  const scope = series ? `series/${series}/` : 'series/';
+  const candidates = new Set(walkMarkdown(root, 'series'));
+  for (const rel of state.dirty.keys()) candidates.add(rel); // includes deleted files
+
+  for (const rel of [...candidates].sort()) {
+    if (!rel.startsWith(scope) || !SNAPSHOT_PATH_RE.test(rel)) continue;
+    const count = state.commits.get(rel) ?? 0;
+    if (count === 0) continue; // never committed
+    // The filename carries the track, so editing the frontmatter cannot unlock a snapshot.
+    let track = parseSnapshotName(path.posix.basename(rel))?.track;
+    if (!track && fs.existsSync(absOf(root, rel))) track = readNote(readUtf8(root, rel)).fm.track;
+    if (!WRITE_ONCE.has(track)) continue;
+
+    const reasons = [];
+    if (count > 1) reasons.push(`changed in ${count} commits`);
+    if (state.dirty.has(rel)) reasons.push('has uncommitted changes');
+    if (reasons.length) {
+      findings.push(finding('IMMUTABLE_SNAPSHOT', rel, `write-once ${track} snapshot ${reasons.join(' and ')}`));
+    }
+  }
+  return { findings, warnings: [] };
+}
+
+const PURITY_DIRS = ['.claude', '_studio', 'scripts'];
+const PURITY_SKIP_PREFIXES = ['scripts/test/', '.claude/worktrees/'];
+const PURITY_SKIP_FILES = new Set(['.claude/settings.local.json']); // machine-local, not part of the harness
+const PURITY_TEXT_RE = /\.(?:md|mjs|js|json|base|canvas|ya?ml|txt)$/i;
+const PURITY_ALLOWED = new Set(['demo', '_probe']);
+const SERIES_PATH_RE = /\bseries\/([A-Za-z0-9_][A-Za-z0-9_-]*)\//g;
+const SERIES_KEY_RE = /\bseries:[ \t]*["']?([A-Za-z0-9_][A-Za-z0-9_-]*)/g;
+
+/** No content series may be named inside the harness. */
+export function validateHarnessPurity(root) {
+  const findings = [];
+  const real = new Set(seriesSlugs(root).filter((s) => !PURITY_ALLOWED.has(s)));
+
+  const files = [];
+  const walk = (rel) => {
+    let entries;
+    try {
+      entries = fs.readdirSync(absOf(root, rel), { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const e of entries) {
+      const child = `${rel}/${e.name}`;
+      if (e.name === 'node_modules' || PURITY_SKIP_PREFIXES.includes(`${child}/`)) continue;
+      if (e.isDirectory()) walk(child);
+      else if (PURITY_TEXT_RE.test(e.name) && !PURITY_SKIP_FILES.has(child)) files.push(child);
+    }
+  };
+  PURITY_DIRS.forEach(walk);
+
+  for (const rel of files.sort()) {
+    const hits = new Set();
+    readUtf8(root, rel).split('\n').forEach((line, i) => {
+      for (const m of line.matchAll(SERIES_PATH_RE)) {
+        if (!PURITY_ALLOWED.has(m[1])) hits.add(`line ${i + 1}: series/${m[1]}/`);
+      }
+      for (const m of line.matchAll(SERIES_KEY_RE)) {
+        if (real.has(m[1])) hits.add(`line ${i + 1}: series: ${m[1]}`);
+      }
+    });
+    if (hits.size) findings.push(finding('HARNESS_PURITY', rel, `content series referenced (${[...hits].join('; ')})`));
+  }
+  return { findings, warnings: [] };
+}
+
+// Templater tags are matched without writing the opening pair literally (see frontmatter.mjs).
+const TAG_OPEN = '<' + '%';
+const EXEC_BLOCK_RE = new RegExp(TAG_OPEN + '\\*[\\s\\S]*?%>\\n?', 'g');
+const OUTPUT_TAG_RE = new RegExp(TAG_OPEN + '\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*%>', 'g');
+const SAMPLE_INTS = { t_year: 3, t_day: 120, t_sort: 3120 };
+const CHARACTER_SCHEMA = '_studio/schemas/character.md';
+
+/** Body headings listed under "## Body sections" in the character schema. */
+function schemaHeadings(text) {
+  const section = /^## Body sections\n([\s\S]*?)(?=^## |^```|(?![\s\S]))/m.exec(text.replace(/\r\n/g, '\n'));
+  if (!section) return [];
+  return [...section[1].matchAll(/^- `(## [^`]+)`(.*)$/gm)]
+    .map((m) => ({ heading: m[1], optional: m[2].includes('(optional') }));
+}
+
+function sampleValue(key, registry) {
+  if (key === 'series') return 'demo';
+  const def = registry.fields[key] ?? registry.patterns.find((p) => p.regex.test(key));
+  // A role other than mc, so that the faction line is required and checked.
+  if (key === 'role') return def?.enum?.find((v) => v !== 'mc') ?? 'rival';
+  if (def?.enum) return def.enum[0];
+  if (def?.kind === 'int') return String(SAMPLE_INTS[key] ?? 1);
+  if (def?.kind === 'link') return '"[[Sample]]"';
+  return 'sample';
+}
+
+/**
+ * Statically render a template: drop execution blocks, expand a tag that holds a whole
+ * frontmatter line (for example factionLine), and fill the rest with sample values.
+ */
+function renderTemplate(text, registry) {
+  const exec = (text.match(EXEC_BLOCK_RE) ?? []).join('\n');
+  const rest = text.replace(EXEC_BLOCK_RE, '');
+  const unknown = [];
+  const lines = rest.split('\n');
+  let fences = 0;
+
+  const rendered = lines.map((line) => {
+    if (line === '---') fences += 1;
+    const inFrontmatter = fences === 1;
+    const whole = inFrontmatter ? new RegExp('^' + OUTPUT_TAG_RE.source + '$').exec(line) : null;
+    if (whole) {
+      const decl = new RegExp('const ' + whole[1] + ' =[^\\n]*?`([a-z][a-z0-9_]*):').exec(exec);
+      if (!decl) {
+        unknown.push(whole[1]);
+        return '';
+      }
+      return `${decl[1]}: ${sampleValue(decl[1], registry)}`;
+    }
+    const key = inFrontmatter ? /^([A-Za-z_]\w*):/.exec(line)?.[1] : undefined;
+    return line.replace(OUTPUT_TAG_RE, () => (key ? sampleValue(key, registry).replace(/^"(.*)"$/, '$1') : 'Sample'));
+  }).filter((line, i) => line !== '' || lines[i] === '');
+
+  return { text: rendered.join('\n'), unknown };
+}
+
+/** Templates under _studio/templates/ must match the character schema. */
+export function validateTemplates(root, { registry } = {}) {
+  const findings = [];
+  const reg = registry ?? loadRegistry(root);
+  const schema = reg.types.character;
+  const done = () => ({ findings, warnings: [] });
+  const report = (file, detail) => findings.push(finding('TEMPLATE_SCHEMA', file, detail));
+  if (!schema) {
+    report(CHARACTER_SCHEMA, 'no character schema to check templates against');
+    return done();
+  }
+
+  const templates = walkMarkdown(root, '_studio/templates');
+  if (!templates.length) {
+    report('_studio/templates', 'no .md templates found');
+    return done();
+  }
+  const headings = schemaHeadings(readUtf8(root, CHARACTER_SCHEMA));
+  const known = new Set(headings.map((h) => h.heading));
+  const allowed = new Set([...schema.required, ...schema.required_full, ...schema.optional]);
+
+  for (const rel of templates) {
+    const { text, unknown } = renderTemplate(readUtf8(root, rel).replace(/\r\n/g, '\n'), reg);
+    for (const token of unknown) report(rel, `cannot tell which key the tag "${token}" emits`);
+
+    const front = /^---\n([\s\S]*?)\n---$/m.exec(text);
+    if (!front) {
+      report(rel, 'no frontmatter block');
+      continue;
+    }
+    const keys = new Set([...front[1].matchAll(/^([A-Za-z_]\w*):/gm)].map((m) => m[1]));
+    const full = /^sheet_detail:[ \t]*full[ \t]*$/m.test(front[1]);
+
+    for (const key of keys) {
+      if (!allowed.has(key) && !schema.patterns.some((re) => re.test(key))) {
+        report(rel, `key "${key}" is not in the character schema`);
+      }
+    }
+    const required = full ? [...schema.required, ...schema.required_full] : schema.required;
+    for (const key of required) {
+      if (!keys.has(key)) report(rel, `missing required key "${key}"`);
+    }
+
+    const present = new Set([...text.matchAll(/^## .+$/gm)].map((m) => m[0].trimEnd()));
+    for (const h of present) {
+      if (!known.has(h)) report(rel, `heading "${h}" is not in the schema's Body sections`);
+    }
+    if (full) {
+      for (const h of headings) {
+        if (!h.optional && !present.has(h.heading)) report(rel, `missing heading "${h.heading}"`);
+      }
+    }
+
+    for (const msg of lintNote(text, 'series/demo/cast/Sample/Sample.md', reg)) {
+      report(rel, `rendered sample: ${msg}`);
+    }
+  }
+  return done();
+}
+
+/**
+ * Run the selected checks (all of CHECKS by default).
+ * Returns { ok, findings, warnings, counts }, with counts keyed by finding code.
+ */
+export function validateVault(root, { series, only, skipGit = false } = {}) {
+  const asked = typeof only === 'string' ? only.split(',').map((s) => s.trim()).filter(Boolean) : only;
+  const selected = new Set(asked?.length ? asked : CHECKS);
+  const unknown = [...selected].filter((c) => !CHECKS.includes(c));
+  if (unknown.length) throw new RangeError(`unknown check: ${unknown.join(', ')} (known: ${CHECKS.join(', ')})`);
+
+  const findings = [];
+  const warnings = [];
+  const add = (res) => {
+    findings.push(...res.findings);
+    warnings.push(...res.warnings);
+  };
+
+  if (selected.has('schema')) add(validateSchemas(root, { series }));
+  if (selected.has('duplicates')) add(validateDuplicateNames(root));
+  if (selected.has('links') || selected.has('orphans')) {
+    add(validateLinksAndOrphans(root, { series, checkLinks: selected.has('links'), checkOrphans: selected.has('orphans') }));
+  }
+  if (selected.has('as-of')) add(validateAsOf(root, { series }));
+  if (selected.has('immutability')) add(validateSnapshotImmutability(root, { series, skipGit }));
+  if (selected.has('purity')) add(validateHarnessPurity(root));
+  if (selected.has('templates')) {
+    try {
+      add(validateTemplates(root));
+    } catch (err) {
+      findings.push(finding('TEMPLATE_SCHEMA', CHARACTER_SCHEMA, err.message));
+    }
+  }
+
+  const counts = {};
+  for (const f of [...findings, ...warnings]) counts[f.code] = (counts[f.code] ?? 0) + 1;
+  return { ok: findings.length === 0, findings, warnings, counts };
+}
+
+/** One line per finding and warning, then a summary line. */
+export function formatValidation(report) {
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  return [
+    ...[...report.findings, ...report.warnings].map((f) => `${f.code} ${f.file}: ${f.detail}`),
+    `${report.ok ? 'OK' : 'FAIL'} ${plural(report.findings.length, 'finding')}, ${plural(report.warnings.length, 'warning')}`,
+  ];
 }
