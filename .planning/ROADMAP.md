@@ -200,7 +200,7 @@ Plans:
 **Plans**: 4 plans
 
 Plans:
-- [ ] 08-01-PLAN.md — `scripts/lib/validate.mjs` and unit/git-repo tests for all 7 integrity checks (Wave 1)
+- [x] 08-01-PLAN.md — `scripts/lib/validate.mjs` and unit/git-repo tests for all 7 integrity checks (Wave 1)
 - [ ] 08-02-PLAN.md — `scripts/lib/snapshot-diff.mjs`, `scripts/snapshot-diff.mjs`, and unit/CLI tests (Wave 1)
 - [ ] 08-03-PLAN.md — `scripts/validate.mjs` CLI, CLI tests, and harness wiring (`package.json`, `pfs-core.md`, `status`, `check-foundation.mjs`) (Wave 2)
 - [ ] 08-04-PLAN.md — Full-lifecycle sample-series validation, multi-snapshot diff test, and live UAT sign-off (Wave 3, checkpoint)
@@ -219,4 +219,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 5. Characters, Snapshot Archive, and Interviews | 0/TBD | Not started | - |
 | 6. Protagonist Derivation and Heroine Workflow | 5/9 | In Progress|  |
 | 7. Progression Planning and Outline Workshop | 7/7 | Complete | 2026-12-16 |
-| 8. Vault Integrity Tooling | 0/4 | Planned | - |
+| 8. Vault Integrity Tooling | 1/4 | In Progress|  |
