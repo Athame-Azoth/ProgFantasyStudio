@@ -545,9 +545,10 @@ const PURITY_TEXT_RE = /\.(?:md|mjs|js|json|base|canvas|ya?ml|txt)$/i;
 const PURITY_ALLOWED = new Set(['demo', '_probe']);
 // The captured segment is greedy, so a slug never matches the start of a longer word.
 // Bare slugs in prose are deliberately not matched: a slug can be an ordinary word.
-const SERIES_PATH_RE = /\bseries\/([A-Za-z0-9_][A-Za-z0-9_-]*)(\/?)/g;
+// A hyphen before the word means it is part of a longer one; a slash does not.
+const SERIES_PATH_RE = /(?<![A-Za-z0-9_-])series\/([A-Za-z0-9_][A-Za-z0-9_-]*)(\/?)/g;
 const DECISION_LINK_RE = /\[\[([A-Za-z0-9_][A-Za-z0-9_-]*?)-D-\d{4}/g;
-const SERIES_KEY_RE = /\bseries:[ \t]*["']?([A-Za-z0-9_][A-Za-z0-9_-]*)/g;
+const SERIES_KEY_RE = /(?<![A-Za-z0-9_-])series:[ \t]*["']?([A-Za-z0-9_][A-Za-z0-9_-]*)/g;
 
 /** No content series may be named inside the harness. */
 export function validateHarnessPurity(root) {
