@@ -9,6 +9,7 @@
   "scripts": {
     "test": "node --test \"scripts/test/*.test.mjs\"",
     "check": "node scripts/check-foundation.mjs",
+    "validate": "node scripts/validate.mjs",
     "test:hermes": "node --test hermes/tests/*.test.mjs",
     "hermes:install": "node hermes/scripts/install.mjs",
     "hermes:repro": "node hermes/scripts/repro.mjs"

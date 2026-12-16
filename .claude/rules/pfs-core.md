@@ -83,6 +83,8 @@ If the command is not built yet, say which phase delivers it and offer to do the
 | "outline book 1", "series arc", "power curve", "plan the resets" | `/pfs:outline` (`/pfs:outline curve`, `/pfs:outline book <n>`) | now |
 | "check continuity", "does this contradict canon?" | Continuity and pacing (below) | now |
 | "pacing report", "is the pacing off?", "conflict mix" | Continuity and pacing (below) | now |
+| "validate the vault", "check links", "check schemas" | Vault integrity (`node scripts/validate.mjs`) | now |
+| "diff snapshots", "what changed for X?" | Snapshot diff (`node scripts/snapshot-diff.mjs`) | now |
 | "fix the harness", any `/gsd:` command | Harness development (GSD) | now |
 
 **Brainstorm.** Use the editor-stance turn shape, framed by the active tone (below). Nothing becomes canon during a brainstorm. Number every proposal so the author can accept or reject by number, and run the re-proposal check first.

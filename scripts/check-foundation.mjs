@@ -2,7 +2,7 @@
 // check-foundation.mjs - structural assertions for every Phase 1 convention.
 //
 // Usage: node scripts/check-foundation.mjs [--only group1,group2,...]
-// Groups: layout, git, obsidian, rules, claudemd, style, plugin, hooks, canon, world, cast, hero, outline
+// Groups: layout, git, obsidian, rules, claudemd, style, plugin, hooks, canon, world, cast, hero, outline, integrity
 //
 // Each check prints one line:
 //   PASS [group] <description>
@@ -929,6 +929,27 @@ function groupOutline() {
     has(schema, ['yaml pfs-power-curve', 'yaml pfs-conflicts', 'yaml pfs-milestones']));
 }
 
+function groupIntegrity() {
+  const g = 'integrity';
+  const tools = ['validate', 'snapshot-diff'];
+  for (const name of tools) {
+    for (const rel of [`scripts/${name}.mjs`, `scripts/lib/${name}.mjs`, `scripts/test/${name}.test.mjs`]) {
+      check(g, `${rel} exists`, () => want(isFile(rel), 'missing file'));
+    }
+  }
+  check(g, 'package.json has the validate script', () => {
+    const got = readJson('package.json').scripts?.validate;
+    return want(got === 'node scripts/validate.mjs', `scripts.validate=${JSON.stringify(got)}`);
+  });
+  for (const rel of ['.claude/rules/pfs-core.md', '.claude/skills/pfs/skills/status/SKILL.md']) {
+    check(g, `${rel} names both integrity tools`, () => {
+      const text = read(rel);
+      const missing = tools.map((n) => `scripts/${n}.mjs`).filter((s) => !text.includes(s));
+      return want(missing.length === 0, `missing ${missing.join(', ')}`);
+    });
+  }
+}
+
 const GROUPS = {
   layout: groupLayout,
   git: groupGit,
@@ -943,6 +964,7 @@ const GROUPS = {
   cast: groupCast,
   hero: groupHero,
   outline: groupOutline,
+  integrity: groupIntegrity,
 };
 
 // ---------------------------------------------------------------- main

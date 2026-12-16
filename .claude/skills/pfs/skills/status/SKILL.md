@@ -24,7 +24,7 @@ Then run `node scripts/canon-query.mjs composition --series <slug>`. If it print
 | `/pfs:protagonist` | Derive MC, central conflict and stakes from the world's fault lines | Phase 6 (available now) |
 | `/pfs:outline` | Series arc, book outlines, power curve, planned snapshots | Phase 7 (available now) |
 
-Not commands (procedures via plain language): brainstorm (logged to a session note), devil's advocate, playtest, parking-lot capture (including heroine ideas), series switch ("switch to <slug>"), recall ("what did we decide about X?"), review-flag clearing, composition changes (through `/pfs:promote --direct set composition`), playability review ("could a reader play this?"), naming checks and name bans, gate waivers, passes and overrides (through `/pfs:promote --direct`), heroine audition details, roster check, heroine roadmap, bond placement.
+Not commands (procedures via plain language): brainstorm (logged to a session note), devil's advocate, playtest, parking-lot capture (including heroine ideas), series switch ("switch to <slug>"), recall ("what did we decide about X?"), review-flag clearing, composition changes (through `/pfs:promote --direct set composition`), playability review ("could a reader play this?"), naming checks and name bans, gate waivers, passes and overrides (through `/pfs:promote --direct`), heroine audition details, roster check, heroine roadmap, bond placement, vault validation (`node scripts/validate.mjs`), snapshot diffing (`node scripts/snapshot-diff.mjs`).
 
 ## Gate report
 
