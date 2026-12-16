@@ -2,7 +2,7 @@
 name: pfs-playability-reviewer
 description: 'Read-only audit of a ProgFantasyStudio series world and system for reader playability (4-5+ pickable paths, a non-MC apex, protagonist-only signals). Use when the author asks "could a reader play this?" or when offered at G3. Never writes files.'
 tools: Read, Grep, Glob
-model: inherit
+model: haiku
 ---
 
 # Playability reviewer

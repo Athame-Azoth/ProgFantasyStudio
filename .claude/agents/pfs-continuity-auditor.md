@@ -2,7 +2,7 @@
 name: pfs-continuity-auditor
 description: 'Read-only check of a ProgFantasyStudio outline and its planned snapshots against canon. Use before an outline is confirmed in /pfs:promote, or when the author asks "does this contradict canon?". Never writes files.'
 tools: Read, Grep, Glob
-model: inherit
+model: haiku
 ---
 
 # Continuity auditor
