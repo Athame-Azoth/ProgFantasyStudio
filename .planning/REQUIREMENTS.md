@@ -94,7 +94,7 @@
 ### Tooling (TLS)
 
 - [ ] **TLS-01**: `validate.mjs` checks schemas/types, duplicate filenames, broken links and orphans, stale `as_of` values, snapshot immutability (via git), harness purity (no content references in the harness), and that templates match the schemas
-- [ ] **TLS-02**: `snapshot-diff.mjs` shows what changed between two snapshots of a character
+- [x] **TLS-02**: `snapshot-diff.mjs` shows what changed between two snapshots of a character
 - [x] **TLS-03**: `pacing.mjs` reports breakthrough density and tier pacing from planned snapshots
 - [x] **TLS-04**: `readiness.mjs` rolls up checklist coverage per gate for a series
 
@@ -205,7 +205,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PLN-05 | Phase 7 | Complete |
 | PLN-06 | Phase 7 | Complete |
 | TLS-01 | Phase 8 | Pending |
-| TLS-02 | Phase 8 | Pending |
+| TLS-02 | Phase 8 | Complete |
 | TLS-03 | Phase 7 | Complete |
 | TLS-04 | Phase 4 | Complete |
 
