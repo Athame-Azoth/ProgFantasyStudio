@@ -32,6 +32,7 @@ const GLOBAL_FIXED_REL = new Set([
 const PER_SERIES_FIXED_RE = /^series\/[^/]+\/(?:STATE|CLAUDE|DASHBOARD|BANNED-NAMES)\.md$/;
 const PER_SERIES_PARKING_RE = /^series\/[^/]+\/(?:parking\/)?PARKING\.md$/;
 const PER_SERIES_ASOF_RE = /^series\/[^/]+\/queries\/as-of\.md$/;
+const PER_SERIES_QUERY_RE = /^series\/[^/]+\/queries\/[^/]+\.md$/;
 const PER_FACET_FIXED_RE = /^_studio\/facets\/[^/]+\/(?:MODULE|conventions|checklist|sheet-fields|tropes|prompts)\.md$/;
 
 const REPEATING_EXEMPT_BASES = new Set([
@@ -99,7 +100,7 @@ function isSeriesExemptOrphan(relPosix) {
   if (relPosix.split('/').length < 3) return true;
   if (PER_SERIES_FIXED_RE.test(relPosix)) return true;
   if (PER_SERIES_PARKING_RE.test(relPosix)) return true;
-  if (PER_SERIES_ASOF_RE.test(relPosix)) return true;
+  if (PER_SERIES_QUERY_RE.test(relPosix)) return true;
   if (/^series\/[^/]+\/(?:sessions|parking)\//.test(relPosix)) return true;
   return false;
 }

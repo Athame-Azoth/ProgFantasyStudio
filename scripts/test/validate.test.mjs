@@ -325,6 +325,15 @@ describe('validateDuplicateNames', () => {
     assert.ok(res.findings.every((f) => f.code === 'DUPLICATE_NAME'));
   });
 
+  it('flags same-named query-note copies across series (only as-of.md repeats)', () => {
+    const root = makeTempVault();
+    writeFile(root, 'series/alpha/queries/as-of-copy.md', '# A\n');
+    writeFile(root, 'series/beta/queries/as-of-copy.md', '# B\n');
+
+    const res = validateDuplicateNames(root);
+    assert.deepEqual(res.findings.map((f) => f.code), ['DUPLICATE_NAME']);
+  });
+
   it('flags per-facet reserved names appearing twice outside _studio/facets/*/', () => {
     const root = makeTempVault();
     writeFile(root, 'series/alpha/world/checklist.md', '# A\n');
@@ -406,6 +415,15 @@ describe('validateLinksAndOrphans', () => {
     const orphans = res.findings.filter((f) => f.code === 'ORPHAN');
     assert.equal(orphans.length, 1);
     assert.equal(orphans[0].file, 'series/alpha/world/Orphan World Note.md');
+  });
+
+  it('exempts unlinked query notes in queries/ from ORPHAN', () => {
+    const root = makeTempVault();
+    writeFile(root, 'series/alpha/queries/as-of-copy.md', '# As-of copy\n');
+    writeFile(root, 'series/alpha/world/Orphan World Note.md', '# Orphan\n');
+
+    const orphans = validateLinksAndOrphans(root).findings.filter((f) => f.code === 'ORPHAN');
+    assert.deepEqual(orphans.map((f) => f.file), ['series/alpha/world/Orphan World Note.md']);
   });
 });
 
