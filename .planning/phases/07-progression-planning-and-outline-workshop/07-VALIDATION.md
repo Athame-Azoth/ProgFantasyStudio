@@ -1,9 +1,9 @@
 ---
 phase: 7
 slug: progression-planning-and-outline-workshop
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: complete
+nyquist_compliant: true
+wave_0_complete: true
 created: 2026-12-13
 ---
 
@@ -73,15 +73,17 @@ Baseline before the phase: 480 tests pass, `check-foundation` 234 passed, 0 fail
 | Auditor finds a planted contradiction | PLN-05 | Model behavior | In a throwaway series, plant an over-ceiling beat and check the audit report |
 | Outline workshop end to end | PLN-02, PLN-03, PLN-04, PLN-06 | Dialogue flow | Throwaway series with ladder, MC and one heroine: series arc and curve, Book 1 with an all-power conflict list, promote, run `pacing.mjs`, re-outline moving one milestone, check G6 in `/pfs:status` |
 
+Results (author, live UAT): auditor planted contradiction - passed; outline workshop end to end - passed.
+
 ---
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 60s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 60s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** approved by the author after live UAT on series `uat-outline` (both manual-only rows: passed).
