@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 08-02-PLAN.md
-last_updated: "2026-12-16T17:15:36.968Z"
+stopped_at: Completed 08-03-PLAN.md
+last_updated: "2026-12-16T17:17:33.823Z"
 last_activity: 2026-12-16
 progress:
   total_phases: 8
   completed_phases: 7
   total_plans: 68
-  completed_plans: 66
+  completed_plans: 67
   percent: 91
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-12-11)
 ## Current Position
 
 Phase: 08 (vault-integrity-tooling) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 Status: Ready to execute
 Last activity: 2026-12-16
 
@@ -70,6 +70,7 @@ Progress: [█████████░] 91%
 | Phase 07 P06 | 2min | 2 tasks | 4 files |
 | Phase 08 P01 | 3min | 2 tasks | 2 files |
 | Phase 08 P02 | 2min | 2 tasks | 3 files |
+| Phase 08 P03 | 3min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -105,6 +106,7 @@ Recent decisions affecting current work:
 - [Phase 07]: pfs-continuity-auditor and pfs-playability-reviewer run on model haiku (was inherit): deliberate author choice for efficiency
 - [Phase 08]: 08-01: snapshot immutability reads the track from the filename and follows no renames; TLS-01 stays pending until the CLI ships in 08-03
 - [Phase 08]: 08-02: snapshot diff compares every table in a section plus the text around it; species and role count as progression; axes are not counted in DIFF
+- [Phase 08]: 08-03: validate.mjs exits 2 on unexpected errors as well as usage errors, so a crash is never read as findings
 
 ### Pending Todos
 
@@ -126,6 +128,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-12-16T17:15:36.965Z
-Stopped at: Completed 08-02-PLAN.md
+Last session: 2026-12-16T17:17:33.820Z
+Stopped at: Completed 08-03-PLAN.md
 Resume file: None

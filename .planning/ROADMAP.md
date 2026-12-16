@@ -202,7 +202,7 @@ Plans:
 Plans:
 - [x] 08-01-PLAN.md — `scripts/lib/validate.mjs` and unit/git-repo tests for all 7 integrity checks (Wave 1)
 - [x] 08-02-PLAN.md — `scripts/lib/snapshot-diff.mjs`, `scripts/snapshot-diff.mjs`, and unit/CLI tests (Wave 1)
-- [ ] 08-03-PLAN.md — `scripts/validate.mjs` CLI, CLI tests, and harness wiring (`package.json`, `pfs-core.md`, `status`, `check-foundation.mjs`) (Wave 2)
+- [x] 08-03-PLAN.md — `scripts/validate.mjs` CLI, CLI tests, and harness wiring (`package.json`, `pfs-core.md`, `status`, `check-foundation.mjs`) (Wave 2)
 - [ ] 08-04-PLAN.md — Full-lifecycle sample-series validation, multi-snapshot diff test, and live UAT sign-off (Wave 3, checkpoint)
 
 ## Progress
