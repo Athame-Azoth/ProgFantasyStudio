@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   CHECKS,
@@ -628,5 +628,150 @@ describe('validateVault and formatValidation', () => {
   it('runs every check over the real harness without throwing', () => {
     const report = validateVault(repoRoot, { only: ['schema', 'duplicates', 'purity', 'templates'] });
     assert.deepEqual(report.findings, []);
+  });
+});
+
+const CLI = path.join(repoRoot, 'scripts', 'validate.mjs');
+
+function run(root, ...args) {
+  return spawnSync(process.execPath, [CLI, '--root', root, ...args], { encoding: 'utf8' });
+}
+
+function note(fields, body) {
+  const lines = Object.entries(fields).map(([k, v]) => `${k}: ${v}`);
+  return `---\n${lines.join('\n')}\n---\n# ${body}\n`;
+}
+
+/** A schema-valid series built on the shipped _studio folder, with its history committed. */
+function addSeries(root, slug, name) {
+  const dir = `series/${slug}`;
+  const id = name.toLowerCase().replace(/ /g, '-');
+  const snaps = [
+    { stem: `${id}_y0001d000_b01c001_baseline`, track: 'baseline', year: 1 },
+    { stem: `${id}_y0001d000_b01c001_baseline_r2`, track: 'baseline', year: 1, revision: 2 },
+    { stem: `${id}_y0002d000_b01c009_actual`, track: 'actual', year: 2 },
+    { stem: `${id}_y0003d000_b02c001_planned`, track: 'planned', year: 3 },
+  ];
+  writeFile(root, `${dir}/STATE.md`, note({
+    type: 'state', status: 'canon', schema_version: 1, series: slug, display_name: `"${slug}"`,
+    logline: '"A pitch."', phase: 'premise', facets: '[]', tone: 'unset', heat: 'unset',
+    primary_axis: 'unset', gate_g1: 'not-started', gate_g2: 'not-started', gate_g3: 'not-started',
+    gate_g4: 'not-started', gate_g5: 'not-started', gate_g6: 'not-started', created: '2026-01-15',
+  }, `State\n\n- [[${name}]]\n- [[_studio/tones/cinematic|Cinematic]]`));
+  writeFile(root, `${dir}/queries/as-of.md`, note(
+    { type: 'query', status: 'draft', schema_version: 1, series: slug, query_year: 2 }, 'As-of'));
+  writeFile(root, `${dir}/cast/${name}/${name}.md`, note({
+    type: 'character', status: 'canon', schema_version: 1, series: slug, role: 'mc', sheet_detail: 'full',
+    display_name: `"${name}"`, species: 'human', progression_model: 'cultivation-realms',
+    realm: '"Mortal"', realm_tier: 0, t_year: 2, t_day: 0, t_sort: 2000, t_label: '"Year 2"', as_of: `"[[${snaps[2].stem}]]"`,
+  }, `${name}\n\n## Snapshot history\n\n${snaps.map((s) => `- [[${s.stem}]]`).join('\n')}`));
+  for (const s of snaps) {
+    const extra = s.revision ? { revision: s.revision, supersedes: `"[[${snaps[0].stem}]]"` } : {};
+    writeFile(root, `${dir}/cast/${name}/snapshots/${s.stem}.md`, note({
+      type: 'snapshot', status: 'canon', schema_version: 1, series: slug, character: `"[[${name}]]"`,
+      track: s.track, t_year: s.year, t_day: 0, t_sort: s.year * 1000, t_label: `"Year ${s.year}"`,
+      book: 1, chapter: 1, story_sort: 1001, precision: 'chapter', realm: '"Mortal"', realm_tier: 0, ...extra,
+    }, s.stem));
+  }
+  return { dir, baseline: `${dir}/cast/${name}/snapshots/${snaps[0].stem}.md` };
+}
+
+function makeCliVault() {
+  const root = makeTempVault();
+  git(root, 'init', '-q');
+  fs.cpSync(path.join(repoRoot, '_studio'), path.join(root, '_studio'), { recursive: true });
+  fs.mkdirSync(path.join(root, '.obsidian'));
+  fs.copyFileSync(path.join(repoRoot, '.obsidian', 'types.json'), path.join(root, '.obsidian', 'types.json'));
+  writeFile(root, 'series/ACTIVE.md', '---\nactive: "alpha"\n---\n# Active\n');
+  const alpha = addSeries(root, 'alpha', 'Lin Wei');
+  const beta = addSeries(root, 'beta', 'Mo Chen');
+  commitAll(root);
+  return { root, alpha, beta };
+}
+
+/** Every file under root (without .git) with its contents, to show nothing was written. */
+function contents(root) {
+  return fs.readdirSync(root, { recursive: true, withFileTypes: true })
+    .map((e) => path.join(e.parentPath, e.name))
+    .filter((p) => !p.split(path.sep).includes('.git') && fs.statSync(p).isFile())
+    .sort()
+    .map((p) => [p, fs.readFileSync(p, 'base64')]);
+}
+
+describe('validate CLI', () => {
+  it('exits 0 on a clean vault, also under --strict, and writes nothing', () => {
+    const { root } = makeCliVault();
+    const before = contents(root);
+    for (const args of [[], ['--strict']]) {
+      const res = run(root, ...args);
+      assert.equal(res.stdout, 'OK 0 findings, 0 warnings\n', res.stderr);
+      assert.equal(res.status, 0);
+    }
+    assert.deepEqual(contents(root), before);
+  });
+
+  it('exits 1 on planted violations and prints JSON with --json', () => {
+    const { root, alpha } = makeCliVault();
+    writeFile(root, 'series/alpha/world/Stray.md', '# Stray [[Nowhere]]\n');
+    fs.appendFileSync(path.join(root, ...alpha.baseline.split('/')), 'edited\n');
+
+    const text = run(root);
+    assert.equal(text.status, 1);
+    assert.match(text.stdout, /^BROKEN_LINK series\/alpha\/world\/Stray\.md: /m);
+    assert.match(text.stdout, /^FAIL \d+ findings, 0 warnings$/m);
+
+    const json = run(root, '--json');
+    assert.equal(json.status, 1);
+    const report = JSON.parse(json.stdout);
+    assert.deepEqual(Object.keys(report), ['ok', 'series', 'findings', 'warnings', 'counts']);
+    assert.equal(report.ok, false);
+    assert.equal(report.series, null);
+    for (const code of ['SCHEMA', 'BROKEN_LINK', 'ORPHAN', 'IMMUTABLE_SNAPSHOT']) {
+      assert.ok(report.counts[code] >= 1, `no ${code}`);
+    }
+  });
+
+  it('runs only the checks named by --only', () => {
+    const { root } = makeCliVault();
+    writeFile(root, 'series/alpha/world/Stray.md', '# Stray [[Nowhere]]\n');
+    const report = JSON.parse(run(root, '--only', 'links,duplicates', '--json').stdout);
+    assert.deepEqual(Object.keys(report.counts), ['BROKEN_LINK']);
+    assert.equal(run(root, '--only', 'duplicates').status, 0);
+  });
+
+  it('limits series checks with --series', () => {
+    const { root } = makeCliVault();
+    writeFile(root, 'series/alpha/world/Stray.md', '# Stray [[Nowhere]]\n');
+    assert.equal(run(root, '--series', 'alpha').status, 1);
+    const beta = run(root, '--series', 'beta', '--json');
+    assert.equal(beta.status, 0, beta.stdout);
+    assert.equal(JSON.parse(beta.stdout).series, 'beta');
+  });
+
+  it('fails on warnings only under --strict', () => {
+    const { root } = makeCliVault();
+    assert.equal(run(root, '--skip-git').status, 0);
+    const strict = run(root, '--skip-git', '--strict');
+    assert.equal(strict.status, 1);
+    assert.match(strict.stdout, /^WARN series: /m);
+  });
+
+  it('exits 2 on usage errors', () => {
+    const { root } = makeCliVault();
+    const cases = [
+      ['--bogus'],
+      ['stray-argument'],
+      ['--only', 'nope'],
+      ['--only', ''],
+      ['--series', 'Bad Slug!'],
+      ['--series', 'missing'],
+      ['--root', path.join(root, 'no-such-folder')],
+    ];
+    for (const args of cases) {
+      const res = run(root, ...args);
+      assert.equal(res.status, 2, `${args.join(' ')}: ${res.stdout}`);
+      assert.match(res.stderr, /^validate: /);
+      assert.equal(res.stdout, '');
+    }
   });
 });
