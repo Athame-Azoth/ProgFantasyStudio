@@ -18,7 +18,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [ ] **Phase 4: World and System Workflows with Readiness Gates** - `/pfs:worldbuild` (world and system stages), calendar, world note types, G1-G3 gates in the `/pfs:status` report and `readiness.mjs`, playtest, playability reviewer, devil's advocate, naming conventions
 - [ ] **Phase 5: Characters, Snapshot Archive, and Interviews** - Statted sheets, immutable snapshots, relationships, Bases dashboard, DataviewJS as-of queries, snapshot-grounded `/pfs:interview`, templates, G4
 - [ ] **Phase 6: Protagonist Derivation and Heroine Workflow** - `/pfs:protagonist` from world fault lines, heroine capture (router) and audition (`/pfs:interview`) from concept to statted sheet, roster checks, heat/pacing settings, G5 and gate-warning behavior
-- [ ] **Phase 7: Progression Planning and Outline Workshop** - Power-curve planner, `/pfs:outline`, planned snapshots from milestones, conflict-mix check, continuity auditor, G6, `pacing.mjs`
+- [x] **Phase 7: Progression Planning and Outline Workshop** - Power-curve planner, `/pfs:outline`, planned snapshots from milestones, conflict-mix check, continuity auditor, G6, `pacing.mjs` (completed 2026-12-16)
 - [ ] **Phase 8: Vault Integrity Tooling** - Full `validate.mjs` and `snapshot-diff.mjs` built against the settled schemas
 
 ## Phase Details
@@ -218,5 +218,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 | 4. World and System Workflows with Readiness Gates | 0/TBD | Not started | - |
 | 5. Characters, Snapshot Archive, and Interviews | 0/TBD | Not started | - |
 | 6. Protagonist Derivation and Heroine Workflow | 5/9 | In Progress|  |
-| 7. Progression Planning and Outline Workshop | 6/7 | In Progress |  |
+| 7. Progression Planning and Outline Workshop | 7/7 | Complete | 2026-12-16 |
 | 8. Vault Integrity Tooling | 0/4 | Planned | - |
