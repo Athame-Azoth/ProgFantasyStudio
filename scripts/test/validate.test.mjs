@@ -632,6 +632,50 @@ describe('validateSnapshotImmutability', () => {
     assert.deepEqual(immutability(root), [['IMMUTABLE_SNAPSHOT', BASE]]);
   });
 
+  const ACTIVE = 'series/ACTIVE.md';
+
+  it('ignores a folder emptied only on a merged side branch', () => {
+    const root = makeTempVault();
+    git(root, 'init', '-q');
+    writeFile(root, ACTIVE, '# Active\n');
+    commitAll(root);
+    git(root, 'branch', 'side');
+    writeFile(root, BASE, snapshot('baseline', 1000));
+    commitAll(root);
+    writeFile(root, BASE, snapshot('baseline', 1000, 'level: 9\n'));
+    commitAll(root);
+    git(root, 'checkout', '-q', 'side');
+    writeFile(root, 'series/alpha/tmp.md', '# Tmp\n');
+    commitAll(root);
+    rm(root, 'series/alpha/tmp.md');
+    // Without a second change the merge matches main under series/ and git log prunes the side branch.
+    writeFile(root, ACTIVE, '# Active, side\n');
+    commitAll(root);
+    git(root, 'checkout', '-q', '-');
+    git(root, 'merge', '-q', '--no-ff', '-m', 'm', 'side');
+    assert.deepEqual(immutability(root), [['IMMUTABLE_SNAPSHOT', BASE]]);
+  });
+
+  it('keeps history when a merged side branch removed the series but the merge kept it', () => {
+    const root = makeTempVault();
+    git(root, 'init', '-q');
+    writeFile(root, ACTIVE, '# Active\n');
+    writeFile(root, BASE, snapshot('baseline', 1000));
+    commitAll(root);
+    git(root, 'branch', 'side');
+    writeFile(root, BASE, snapshot('baseline', 1000, 'level: 9\n'));
+    commitAll(root);
+    git(root, 'checkout', '-q', 'side');
+    rm(root, 'series/alpha');
+    writeFile(root, ACTIVE, '# Active, side\n');
+    commitAll(root);
+    git(root, 'checkout', '-q', '-');
+    // Modify/delete conflict: resolve by keeping main's file.
+    assert.throws(() => git(root, 'merge', '-q', '--no-ff', '-m', 'm', 'side'));
+    commitAll(root);
+    assert.deepEqual(immutability(root), [['IMMUTABLE_SNAPSHOT', BASE]]);
+  });
+
   it('works when the vault is a subfolder of the git repository', () => {
     const repo = makeTempVault();
     const root = path.join(repo, 'vault');
