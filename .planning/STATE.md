@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-11)
 Phase: 08 (vault-integrity-tooling) — EXECUTING
 Plan: 5 of 5
 Status: Phase complete — ready for verification
-Last activity: 2026-12-16
+Last activity: 2026-12-16 - Completed quick task 261216-fgu
 
 Progress: [██████████] 100%
 
@@ -130,6 +130,7 @@ Recent decisions affecting current work:
 |---|-------------|------|--------|-----------|
 | 261211-rnt | Phase 1 follow-ups: refuse-or-warn wording, codeword removal, dev-editor scope | 2026-12-12 | a517881 | [261211-rnt-phase-1-follow-ups-refuse-or-warn-wordin](./quick/261211-rnt-phase-1-follow-ups-refuse-or-warn-wordin/) |
 | 261212-lya | gacha-roster combines with every relationship facet (none conflict removed, pairing note, GR-09, Rance touchstone) | 2026-12-12 | 9f789c3 | [261212-lya-gacha-roster-combines-with-all-relations](./quick/261212-lya-gacha-roster-combines-with-all-relations/) |
+| 261216-fgu | Phase 8 warnings: merged side branches cannot unlock snapshots; no purity hit on hyphenated series text | 2026-12-16 | 9cdbaa9 | [261216-fgu-fix-phase-8-history-ancestry-and-hyphena](./quick/261216-fgu-fix-phase-8-history-ancestry-and-hyphena/) |
 
 ## Session Continuity
 
