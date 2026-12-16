@@ -1,6 +1,9 @@
 // snapshot-diff.mjs - pure snapshot parsing, table row diffing, and formatting (TLS-02).
 // Read-only: nothing here writes files.
 
+import fs from 'node:fs';
+import path from 'node:path';
+import { readNote, walkMarkdown, readActive } from './canon.mjs';
 import { linkTarget } from './cast.mjs';
 
 export const PROGRESSION_KEYS = [
@@ -442,4 +445,42 @@ export function formatSnapshotDiff(diff) {
 
   lines.push(total === 0 ? 'DIFF no changes' : `DIFF ${total} change(s)`);
   return lines;
+}
+
+const isFile = (p) => {
+  try { return fs.statSync(p).isFile(); } catch { return false; }
+};
+
+/** Resolve a snapshot reference by file path (cwd or root) or basename inside series/<slug>/cast/<char>/snapshots/. */
+export function resolveSnapshot(ref, { root, cwd = process.cwd(), series = null } = {}) {
+  let abs = null;
+  let rel = null;
+
+  const cwdCandidate = path.resolve(cwd, ref);
+  const rootCandidate = path.resolve(root, ref);
+  if (isFile(cwdCandidate)) {
+    abs = cwdCandidate;
+  } else if (isFile(rootCandidate)) {
+    abs = rootCandidate;
+  } else if (!/[\\/]/.test(ref)) {
+    const slug = series ?? readActive(root).slug;
+    if (!slug) return { snapshot: null, error: `no active series to resolve snapshot basename: ${ref}` };
+    const target = stripMd(ref).toLowerCase();
+    const all = walkMarkdown(root, `series/${slug}/cast`).filter((r) => r.includes('/snapshots/'));
+    const matches = all.filter((r) => stripMd(r.split('/').pop()).toLowerCase() === target);
+    if (matches.length > 1) return { snapshot: null, error: `ambiguous snapshot basename "${ref}": ${matches.join(', ')}` };
+    if (matches.length === 1) {
+      rel = matches[0];
+      abs = path.join(root, ...rel.split('/'));
+    }
+  }
+
+  if (!abs) return { snapshot: null, error: `snapshot not found: ${ref}` };
+  if (!rel) {
+    const r = path.relative(root, abs).replace(/\\/g, '/');
+    rel = r.startsWith('..') ? ref.replace(/\\/g, '/') : r;
+  }
+  const { fm, body } = readNote(fs.readFileSync(abs, 'utf8'));
+  if (fm.type !== 'snapshot') return { snapshot: null, error: `not a snapshot note: ${ref} (type=${fm.type ?? 'none'})` };
+  return { snapshot: { rel, basename: stripMd(path.basename(abs)), fm, body }, error: null };
 }
