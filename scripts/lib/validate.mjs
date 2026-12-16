@@ -421,33 +421,49 @@ function git(root, args) {
   });
 }
 
-/**
- * Committed history of files under series/: the distinct versions of each path and
- * whether it was ever deleted or renamed away. A series/<slug> folder that a commit left
- * empty counts as removed, and its history up to that commit is ignored.
- */
-function seriesHistory(root) {
-  // Newest first. No rename or copy following: a new _rN file is its own history.
-  const log = git(root, ['log', '--topo-order', '--no-renames', '--relative', '--raw', '--no-abbrev', '--format=%x01%H', '-z', '--', 'series']);
-  const history = new Map();
-  const removed = new Set();
-  const slugOf = (rel) => rel.split('/')[1];
-  for (const chunk of log.split('\x01')) {
+/** Commits touching series/ with their raw file entries. */
+function seriesLog(root, extra = []) {
+  // No rename or copy following: a new _rN file is its own history.
+  const log = git(root, ['log', ...extra, '--no-renames', '--relative', '--raw', '--no-abbrev', '--format=%x01%H', '-z', '--', 'series']);
+  return log.split('\x01').filter(Boolean).map((chunk) => {
     const [hash, ...tokens] = chunk.split('\0').map((t) => t.replace(/^\n+/, '')).filter(Boolean);
     const entries = [];
     for (let i = 0; i + 1 < tokens.length; i += 2) {
       const [, , , blob, status] = tokens[i].split(' ');
       entries.push({ rel: tokens[i + 1], blob, status });
     }
+    return { hash: hash.trim(), entries };
+  });
+}
 
+/**
+ * Committed history of files under series/: the distinct versions of each path and
+ * whether it was ever deleted or renamed away. When a commit on the current branch's
+ * first-parent line leaves a series/<slug> folder empty, that commit and its ancestors
+ * are ignored for that slug.
+ */
+function seriesHistory(root) {
+  const slugOf = (rel) => rel.split('/')[1];
+
+  // First parent only: a folder emptied on a side branch is not a removal. One that
+  // arrives through a merge counts at the merge commit.
+  const removals = new Map();
+  for (const { hash, entries } of seriesLog(root, ['--first-parent', '--diff-merges=first-parent'])) {
     // Keyed on the whole folder, not STATE.md: deleting and restoring that unlocks nothing.
     const deletedFrom = new Set(entries.filter((e) => e.status === 'D').map((e) => slugOf(e.rel)));
     for (const slug of deletedFrom) {
-      if (!removed.has(slug) && !git(root, ['ls-tree', hash.trim(), '--', `series/${slug}`])) removed.add(slug);
+      if (git(root, ['ls-tree', hash, '--', `series/${slug}`])) continue;
+      removals.set(slug, [...(removals.get(slug) ?? []), hash]);
     }
+  }
+  const ignored = new Map(
+    [...removals].map(([slug, hashes]) => [slug, new Set(git(root, ['rev-list', ...hashes]).split('\n'))]),
+  );
 
+  const history = new Map();
+  for (const { hash, entries } of seriesLog(root)) {
     for (const { rel, blob, status } of entries) {
-      if (removed.has(slugOf(rel))) continue;
+      if (ignored.get(slugOf(rel))?.has(hash)) continue;
       const h = history.get(rel) ?? { blobs: new Set(), deleted: false };
       if (status === 'D') h.deleted = true;
       else h.blobs.add(blob);
