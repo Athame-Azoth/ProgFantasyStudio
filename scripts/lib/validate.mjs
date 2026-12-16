@@ -421,7 +421,43 @@ function git(root, args) {
   });
 }
 
-/** Commit counts and uncommitted status by vault-relative path under series/; null without a git repo. */
+/**
+ * Committed history of files under series/: the distinct versions of each path and
+ * whether it was ever deleted or renamed away. A series/<slug> folder that a commit left
+ * empty counts as removed, and its history up to that commit is ignored.
+ */
+function seriesHistory(root) {
+  // Newest first. No rename or copy following: a new _rN file is its own history.
+  const log = git(root, ['log', '--topo-order', '--no-renames', '--relative', '--raw', '--no-abbrev', '--format=%x01%H', '-z', '--', 'series']);
+  const history = new Map();
+  const removed = new Set();
+  const slugOf = (rel) => rel.split('/')[1];
+  for (const chunk of log.split('\x01')) {
+    const [hash, ...tokens] = chunk.split('\0').map((t) => t.replace(/^\n+/, '')).filter(Boolean);
+    const entries = [];
+    for (let i = 0; i + 1 < tokens.length; i += 2) {
+      const [, , , blob, status] = tokens[i].split(' ');
+      entries.push({ rel: tokens[i + 1], blob, status });
+    }
+
+    // Keyed on the whole folder, not STATE.md: deleting and restoring that unlocks nothing.
+    const deletedFrom = new Set(entries.filter((e) => e.status === 'D').map((e) => slugOf(e.rel)));
+    for (const slug of deletedFrom) {
+      if (!removed.has(slug) && !git(root, ['ls-tree', hash.trim(), '--', `series/${slug}`])) removed.add(slug);
+    }
+
+    for (const { rel, blob, status } of entries) {
+      if (removed.has(slugOf(rel))) continue;
+      const h = history.get(rel) ?? { blobs: new Set(), deleted: false };
+      if (status === 'D') h.deleted = true;
+      else h.blobs.add(blob);
+      history.set(rel, h);
+    }
+  }
+  return history;
+}
+
+/** Committed history and uncommitted status by vault-relative path under series/; null without a git repo. */
 function gitSeriesState(root) {
   let prefix;
   try {
@@ -430,21 +466,13 @@ function gitSeriesState(root) {
     return null;
   }
 
-  // One call each for all paths. No rename or copy following: a new _rN file is its own history.
-  const commits = new Map();
   let hasHead = true;
   try {
     git(root, ['rev-parse', '--verify', '-q', 'HEAD']);
   } catch {
     hasHead = false;
   }
-  if (hasHead) {
-    const log = git(root, ['log', '--no-renames', '--relative', '--name-only', '--format=', '-z', '--', 'series']);
-    for (const raw of log.split('\0')) {
-      const rel = raw.replace(/^\n+/, '');
-      if (rel) commits.set(rel, (commits.get(rel) ?? 0) + 1);
-    }
-  }
+  const history = hasHead ? seriesHistory(root) : new Map();
 
   // Porcelain paths are relative to the repository root, so strip the vault prefix.
   const dirty = new Map();
@@ -452,10 +480,13 @@ function gitSeriesState(root) {
   for (const entry of status.split('\0')) {
     if (entry) dirty.set(entry.slice(3 + prefix.length), entry.slice(0, 2));
   }
-  return { commits, dirty };
+  return { history, dirty };
 }
 
-/** Committed baseline and actual snapshots are write-once: one commit, no working-tree change. */
+/**
+ * Committed baseline and actual snapshots are write-once: one committed version,
+ * never deleted or renamed, no working-tree change.
+ */
 export function validateSnapshotImmutability(root, { series, skipGit = false } = {}) {
   const findings = [];
   const skipped = (why) => ({ findings, warnings: [warning('series', why)] });
@@ -464,21 +495,26 @@ export function validateSnapshotImmutability(root, { series, skipGit = false } =
   if (state === null) return skipped('snapshot immutability not checked: not a git repository');
 
   const scope = series ? `series/${series}/` : 'series/';
-  const candidates = new Set(walkMarkdown(root, 'series'));
-  for (const rel of state.dirty.keys()) candidates.add(rel); // includes deleted files
+  const present = new Set(walkMarkdown(root, 'series'));
+  const candidates = new Set(present);
+  for (const rel of state.dirty.keys()) candidates.add(rel);
+  for (const [rel, h] of state.history) if (h.deleted) candidates.add(rel);
 
   for (const rel of [...candidates].sort()) {
     if (!rel.startsWith(scope) || !SNAPSHOT_PATH_RE.test(rel)) continue;
-    const count = state.commits.get(rel) ?? 0;
-    if (count === 0) continue; // never committed
+    if (!fs.existsSync(absOf(root, rel.split('/').slice(0, 2).join('/')))) continue; // series removed
+    const h = state.history.get(rel);
+    if (!h) continue; // never committed
     // The filename carries the track, so editing the frontmatter cannot unlock a snapshot.
     let track = parseSnapshotName(path.posix.basename(rel))?.track;
-    if (!track && fs.existsSync(absOf(root, rel))) track = readNote(readUtf8(root, rel)).fm.track;
+    if (!track && present.has(rel)) track = readNote(readUtf8(root, rel)).fm.track;
     if (!WRITE_ONCE.has(track)) continue;
 
     const reasons = [];
-    if (count > 1) reasons.push(`changed in ${count} commits`);
+    if (h.blobs.size > 1) reasons.push(`has ${h.blobs.size} different committed versions`);
     if (state.dirty.has(rel)) reasons.push('has uncommitted changes');
+    // present, not existsSync: a case-insensitive disk would hide a case-only rename.
+    else if (!present.has(rel)) reasons.push('was deleted or renamed in a commit (restore it at this path)');
     if (reasons.length) {
       findings.push(finding('IMMUTABLE_SNAPSHOT', rel, `write-once ${track} snapshot ${reasons.join(' and ')}`));
     }
