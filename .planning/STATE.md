@@ -4,8 +4,8 @@ milestone: v1.0
 milestone_name: milestone
 status: executing
 stopped_at: "07-07 checkpoint: awaiting live UAT on throwaway series uat-outline (ACTIVE.md was empty, pre-UAT HEAD 5a5699e)"
-last_updated: "2026-12-16T17:09:12.709Z"
-last_activity: 2026-12-16
+last_updated: "2026-12-16T17:10:20.018Z"
+last_activity: 2026-12-16 -- Phase 08 execution started
 progress:
   total_phases: 8
   completed_phases: 7
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-11)
 
 **Core value:** The author can build a complete, progression-first world and system with Claude through back-and-forth dialogue, then derive statted characters and a story plan from that world.
-**Current focus:** Phase 07 — progression-planning-and-outline-workshop
+**Current focus:** Phase 08 — vault-integrity-tooling
 
 ## Current Position
 
-Phase: 08
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-12-16
+Phase: 08 (vault-integrity-tooling) — EXECUTING
+Plan: 1 of 4
+Status: Executing Phase 08
+Last activity: 2026-12-16 -- Phase 08 execution started
 
 Progress: [█████████░] 91%
 
