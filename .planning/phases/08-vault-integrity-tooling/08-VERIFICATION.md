@@ -1,7 +1,12 @@
 ---
 phase: 08-vault-integrity-tooling
 verified: 2026-12-16T18:30:00Z
-status: human_needed
+status: passed
+overrides:
+  - must_have: "validateHarnessPurity flags any content series slug or series/<slug>/ reference leaked into .claude/, _studio/, or scripts/"
+    reason: "Bare slugs in prose are not matched: a slug can be an ordinary word"
+    accepted_by: "Azoth-Athame"
+    accepted_at: "2026-12-16T18:08:27Z"
 score: 23/24 must-haves verified (1 awaits an author decision)
 re_verification:
   previous_status: gaps_found
@@ -22,7 +27,7 @@ human_verification:
 
 **Phase Goal:** The author can check the whole vault's integrity and see exactly how a character changed between any two snapshots
 **Verified:** 2026-12-16
-**Status:** human_needed
+**Status:** passed (the author accepted the bare-slug limit after this report; see `overrides`)
 **Re-verification:** Yes, after gap closure plan 08-05
 
 ## Goal Achievement

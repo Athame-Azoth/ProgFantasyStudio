@@ -74,7 +74,7 @@ Baseline before Phase 8: `npm test` passes (`node --test "scripts/test/*.test.mj
 
 ## Accepted Limits
 
-- Purity does not flag a bare series slug in prose. Default chosen by the orchestrator during gap planning to avoid false positives (ROADMAP criterion 4); the author may override. Not yet approved by the author.
+- Purity does not flag a bare series slug in prose. Default chosen by the orchestrator during gap planning to avoid false positives (ROADMAP criterion 4); the author may override. Accepted by the author on 2026-12-16.
 - Immutability treats a series as removed only when a commit that deletes files leaves nothing under its folder, and then ignores its history up to that commit. Deleting STATE.md alone does not reset anything.
 - A series folder rename, and whole-series removal followed by recreation, are not checked for edits.
 - A change made only inside a merge commit's conflict resolution is not seen in history.
