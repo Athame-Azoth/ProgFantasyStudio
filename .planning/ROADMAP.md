@@ -197,13 +197,14 @@ Plans:
   2. `validate.mjs` flags any edit to a baseline or actual snapshot after it was first committed, and any content reference that leaked into the harness.
   3. Running `snapshot-diff.mjs` on two snapshots of a character shows what changed (tier, stats, abilities, relationships).
   4. A clean vault passes validation with no false positives on the sample series built during Phases 2-7.
-**Plans**: 4 plans
+**Plans**: 5 plans
 
 Plans:
 - [x] 08-01-PLAN.md — `scripts/lib/validate.mjs` and unit/git-repo tests for all 7 integrity checks (Wave 1)
 - [x] 08-02-PLAN.md — `scripts/lib/snapshot-diff.mjs`, `scripts/snapshot-diff.mjs`, and unit/CLI tests (Wave 1)
 - [x] 08-03-PLAN.md — `scripts/validate.mjs` CLI, CLI tests, and harness wiring (`package.json`, `pfs-core.md`, `status`, `check-foundation.mjs`) (Wave 2)
 - [x] 08-04-PLAN.md — Full-lifecycle sample-series validation, multi-snapshot diff test, and live UAT sign-off (Wave 3, checkpoint)
+- [ ] 08-05-PLAN.md — Gap closure: committed snapshot renames and deletions, wider harness purity rule (Wave 1)
 
 ## Progress
 
