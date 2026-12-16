@@ -480,6 +480,45 @@ describe('diffSnapshots section completeness', () => {
   });
 });
 
+describe('diffSnapshots placeholder sections', () => {
+  const gear = (name, text) => makeSnap(name, {}, `## Equipment / Treasures\n\n${text}`);
+  const table = '| Item | Grade |\n|---|---|\n| Porter frame | Common |';
+  const placeholders = [
+    'None recorded.', 'None yet.', 'None.', '(none)', '- None recorded.',
+    '(none: stat-line character; a baseline only on request, D-07)',
+  ];
+
+  it('diffs a placeholder against a table as rows, both ways', () => {
+    for (const text of placeholders) {
+      const gained = diffSnapshots(gear('s1', text), gear('s2', table));
+      assert.equal(gained.equipment.mode, 'table', text);
+      assert.deepEqual(gained.equipment.added.map((r) => r.key), ['Porter frame'], text);
+      assert.equal(formatSnapshotDiff(gained).at(-1), 'DIFF 1 change(s)', text);
+
+      const lost = diffSnapshots(gear('s1', table), gear('s2', text));
+      assert.deepEqual(lost.equipment.removed.map((r) => r.key), ['Porter frame'], text);
+      assert.equal(formatSnapshotDiff(lost).at(-1), 'DIFF 1 change(s)', text);
+    }
+  });
+
+  it('treats a placeholder as an empty section everywhere', () => {
+    const body = (rel, goals) => `## Relationships\n${rel}\n## Condition and goals (as of this point)\n${goals}`;
+    const same = diffSnapshots(makeSnap('s1', {}, body('None recorded.', 'None yet.')), makeSnap('s2', {}, body('', '(none)')));
+    assert.equal(formatSnapshotDiff(same).at(-1), 'DIFF no changes');
+
+    const filled = diffSnapshots(makeSnap('s1', {}, body('None recorded.', 'None yet.')), makeSnap('s2', {}, body('Knows Mo.', 'Survive.')));
+    assert.deepEqual(filled.relationships.body.added, ['Knows Mo.']);
+    assert.deepEqual(filled.relationships.body.removed, []);
+    assert.deepEqual(filled.sections[0].removed, []);
+  });
+
+  it('keeps prose that only starts with "None"', () => {
+    const diff = diffSnapshots(gear('s1', 'None with a class. Host work has taught him.'), gear('s2', table));
+    assert.equal(diff.equipment.mode, 'lines');
+    assert.ok(diff.equipment.removed.includes('None with a class. Host work has taught him.'));
+  });
+});
+
 const CLI = fileURLToPath(new URL('../snapshot-diff.mjs', import.meta.url));
 
 describe('snapshot-diff CLI', () => {
