@@ -741,6 +741,21 @@ describe('validateHarnessPurity', () => {
     assert.deepEqual(validateHarnessPurity(root).findings, []);
   });
 
+  it('does not match "series" after a hyphen', () => {
+    const root = makeTempVault();
+    writeFile(root, 'series/my-real-book/STATE.md', '# State\n');
+    writeFile(root, '_studio/a.md', 'time-series/decay/ time-series/my-real-book time-series: my-real-book\n');
+    assert.deepEqual(validateHarnessPurity(root).findings, []);
+  });
+
+  it('still flags nested and linked series paths', () => {
+    const root = makeTempVault();
+    writeFile(root, 'series/my-real-book/STATE.md', '# State\n');
+    writeFile(root, '_studio/a.md', 'vault/series/my-real-book/\n');
+    writeFile(root, '_studio/b.md', '[[series/my-real-book/STATE]]\n');
+    assert.deepEqual(validateHarnessPurity(root).findings.map((f) => f.file).sort(), ['_studio/a.md', '_studio/b.md']);
+  });
+
   it('allows demo, placeholders, fixed files and unknown slugs in the new forms', () => {
     const root = makeTempVault();
     writeFile(root, 'series/demo/STATE.md', '# State\n');
