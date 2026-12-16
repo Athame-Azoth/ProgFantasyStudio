@@ -3,11 +3,19 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import {
   CHECKS,
   validateSchemas,
   validateDuplicateNames,
   validateLinksAndOrphans,
+  validateAsOf,
+  validateSnapshotImmutability,
+  validateHarnessPurity,
+  validateTemplates,
+  validateVault,
+  formatValidation,
 } from '../lib/validate.mjs';
 
 const tempDirs = [];
@@ -397,5 +405,228 @@ describe('validateLinksAndOrphans', () => {
     const orphans = res.findings.filter((f) => f.code === 'ORPHAN');
     assert.equal(orphans.length, 1);
     assert.equal(orphans[0].file, 'series/alpha/world/Orphan World Note.md');
+  });
+});
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const codes = (res) => res.findings.map((f) => f.code);
+
+const SNAP_DIR = 'series/alpha/cast/Lin Wei/snapshots';
+const BASE = `${SNAP_DIR}/lin-wei_y0001d000_b01c001_baseline.md`;
+const ACTUAL = `${SNAP_DIR}/lin-wei_y0002d000_b01c009_actual.md`;
+const PLANNED = `${SNAP_DIR}/lin-wei_y0003d000_b02c001_planned.md`;
+
+function snapshot(track, tSort, extra = '') {
+  return `---\ntype: snapshot\nstatus: canon\nschema_version: 1\ncharacter: "[[Lin Wei]]"\ntrack: ${track}\nt_sort: ${tSort}\nrealm: Mortal\nrealm_tier: 0\n${extra}---\n# Snapshot\n`;
+}
+
+function head(asOf, extra = 'realm: Mortal\nrealm_tier: 0\nt_sort: 1000\n') {
+  return `---\ntype: character\nstatus: canon\nschema_version: 1\nsheet_detail: full\nas_of: "[[${asOf}]]"\n${extra}---\n# Lin Wei\n`;
+}
+
+const HEAD = 'series/alpha/cast/Lin Wei/Lin Wei.md';
+const stem = (rel) => path.posix.basename(rel, '.md');
+
+describe('validateAsOf', () => {
+  it('passes a head sheet in sync with its newest snapshot', () => {
+    const root = makeTempVault();
+    writeFile(root, HEAD, head(stem(BASE)));
+    writeFile(root, BASE, snapshot('baseline', 1000));
+    assert.deepEqual(validateAsOf(root).findings, []);
+  });
+
+  it('flags a stale as_of link and drifted snapshot-owned keys', () => {
+    const root = makeTempVault();
+    writeFile(root, HEAD, head(stem(BASE)));
+    writeFile(root, BASE, snapshot('baseline', 1000));
+    writeFile(root, ACTUAL, snapshot('actual', 2000));
+    const stale = validateAsOf(root);
+    assert.deepEqual(codes(stale), ['STALE_AS_OF']);
+    assert.equal(stale.findings[0].file, HEAD);
+
+    writeFile(root, HEAD, head(stem(ACTUAL), 'realm: Golden Core\nrealm_tier: 0\nt_sort: 2000\n'));
+    const drift = validateAsOf(root, { series: 'alpha' });
+    assert.deepEqual(codes(drift), ['STALE_AS_OF']);
+    assert.ok(drift.findings[0].detail.includes('realm'));
+  });
+
+  it('flags a canon full sheet with no baseline', () => {
+    const root = makeTempVault();
+    writeFile(root, HEAD, head('none'));
+    assert.deepEqual(codes(validateAsOf(root)), ['MISSING_BASELINE']);
+  });
+});
+
+function git(root, ...args) {
+  execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'core.autocrlf=false', ...args], { cwd: root, stdio: 'pipe' });
+}
+
+function commitAll(root) {
+  git(root, 'add', '-A');
+  git(root, 'commit', '-q', '-m', 'c');
+}
+
+function makeSnapshotRepo() {
+  const root = makeTempVault();
+  git(root, 'init', '-q');
+  writeFile(root, BASE, snapshot('baseline', 1000));
+  writeFile(root, ACTUAL, snapshot('actual', 2000));
+  writeFile(root, PLANNED, snapshot('planned', 3000));
+  commitAll(root);
+  return root;
+}
+
+const flagged = (res) => res.findings.map((f) => [f.code, f.file]);
+
+describe('validateSnapshotImmutability', () => {
+  it('passes single-commit snapshots, planned edits, new _r2 files and uncommitted new files', () => {
+    const root = makeSnapshotRepo();
+    writeFile(root, PLANNED, snapshot('planned', 3000, 'level: 2\n'));
+    commitAll(root);
+    writeFile(root, PLANNED, snapshot('planned', 3000, 'level: 3\n'));
+    // Near-identical correction file: must not be read as a second commit of the original.
+    writeFile(root, BASE.replace('.md', '_r2.md'), snapshot('baseline', 1000, 'revision: 2\n'));
+    commitAll(root);
+    writeFile(root, `${SNAP_DIR}/lin-wei_y0004d000_b02c005_actual.md`, snapshot('actual', 4000));
+
+    const res = validateSnapshotImmutability(root);
+    assert.deepEqual(res.findings, []);
+    assert.deepEqual(res.warnings, []);
+  });
+
+  it('flags a baseline changed by a second commit', () => {
+    const root = makeSnapshotRepo();
+    writeFile(root, BASE, snapshot('baseline', 1000, 'level: 9\n'));
+    commitAll(root);
+    assert.deepEqual(flagged(validateSnapshotImmutability(root)), [['IMMUTABLE_SNAPSHOT', BASE]]);
+  });
+
+  it('flags uncommitted edits, even when the edit changes the track to planned', () => {
+    const root = makeSnapshotRepo();
+    writeFile(root, ACTUAL, snapshot('planned', 2000));
+    assert.deepEqual(flagged(validateSnapshotImmutability(root)), [['IMMUTABLE_SNAPSHOT', ACTUAL]]);
+  });
+
+  it('flags an uncommitted deletion but not a committed series removal', () => {
+    const root = makeSnapshotRepo();
+    fs.rmSync(path.join(root, ...BASE.split('/')));
+    assert.deepEqual(flagged(validateSnapshotImmutability(root)), [['IMMUTABLE_SNAPSHOT', BASE]]);
+    commitAll(root);
+    assert.deepEqual(validateSnapshotImmutability(root).findings, []);
+  });
+
+  it('works when the vault is a subfolder of the git repository', () => {
+    const repo = makeTempVault();
+    const root = path.join(repo, 'vault');
+    git(repo, 'init', '-q');
+    writeFile(root, BASE, snapshot('baseline', 1000));
+    commitAll(repo);
+    writeFile(root, BASE, snapshot('baseline', 1000, 'level: 2\n'));
+    assert.deepEqual(flagged(validateSnapshotImmutability(root)), [['IMMUTABLE_SNAPSHOT', BASE]]);
+  });
+
+  it('warns once when skipped or when there is no git repository', () => {
+    const root = makeTempVault();
+    writeFile(root, BASE, snapshot('baseline', 1000));
+    for (const res of [validateSnapshotImmutability(root), validateSnapshotImmutability(root, { skipGit: true })]) {
+      assert.deepEqual(res.findings, []);
+      assert.equal(res.warnings.length, 1);
+      assert.equal(res.warnings[0].code, 'WARN');
+    }
+  });
+});
+
+describe('validateHarnessPurity', () => {
+  it('allows placeholders, demo and test fixtures', () => {
+    const root = makeTempVault();
+    writeFile(root, '_studio/a.md', 'series/demo/x series/_probe/x series/<slug>/x series/{{slug}}/x series: demo\n');
+    writeFile(root, 'scripts/test/a.mjs', '// series/my-real-book/\n');
+    writeFile(root, '.claude/worktrees/w/a.md', 'series/my-real-book/\n');
+    writeFile(root, 'series/my-real-book/STATE.md', '# State\n');
+    assert.deepEqual(validateHarnessPurity(root).findings, []);
+  });
+
+  it('flags series paths and real series slugs in the harness', () => {
+    const root = makeTempVault();
+    writeFile(root, 'series/my-real-book/STATE.md', '# State\n');
+    writeFile(root, '_studio/foo.md', 'See series/my-real-book/world.\n');
+    writeFile(root, '.claude/skills/bar.md', '---\nseries: my-real-book\n---\n');
+    writeFile(root, 'scripts/baz.mjs', '// series/other-book/cast\n');
+    const res = validateHarnessPurity(root);
+    assert.deepEqual(res.findings.map((f) => f.file).sort(), ['.claude/skills/bar.md', '_studio/foo.md', 'scripts/baz.mjs']);
+    assert.ok(res.findings.every((f) => f.code === 'HARNESS_PURITY'));
+  });
+});
+
+function makeTemplateVault(edit = (name, text) => text) {
+  const root = makeTempVault();
+  fs.cpSync(path.join(repoRoot, '_studio', 'schemas'), path.join(root, '_studio', 'schemas'), { recursive: true });
+  for (const name of ['character-full.md', 'character-line.md']) {
+    const text = fs.readFileSync(path.join(repoRoot, '_studio', 'templates', name), 'utf8').replace(/\r\n/g, '\n');
+    writeFile(root, `_studio/templates/${name}`, edit(name, text));
+  }
+  return root;
+}
+
+const editFull = (from, to) => makeTemplateVault((name, text) => (name === 'character-full.md' ? text.replace(from, to) : text));
+const details = (res) => res.findings.map((f) => f.detail).join('\n');
+
+describe('validateTemplates', () => {
+  it('passes the shipped templates', () => {
+    assert.deepEqual(validateTemplates(makeTemplateVault()).findings, []);
+  });
+
+  it('flags an undeclared key', () => {
+    const res = validateTemplates(editFull('sheet_detail: full\n', 'sheet_detail: full\nmana: 3\n'));
+    assert.ok(codes(res).every((c) => c === 'TEMPLATE_SCHEMA'));
+    assert.match(details(res), /mana/);
+  });
+
+  it('flags a dropped required key, including the conditional faction line', () => {
+    assert.match(details(validateTemplates(editFull(/^species:.*\n/m, ''))), /species/);
+    assert.match(details(validateTemplates(editFull('<% factionLine %>\n', ''))), /faction/);
+  });
+
+  it('flags a dropped or unknown body heading', () => {
+    assert.match(details(validateTemplates(editFull('## Relationships\n', ''))), /## Relationships/);
+    assert.match(details(validateTemplates(editFull('## Relationships\n', '## Friends\n'))), /## Friends/);
+  });
+
+  it('flags a rendered sample that fails lint', () => {
+    const res = validateTemplates(editFull('status: draft\n', 'status: bogus\n'));
+    assert.match(details(res), /bogus/);
+  });
+
+  it('flags a vault with a character schema but no templates', () => {
+    const root = makeTemplateVault();
+    fs.rmSync(path.join(root, '_studio', 'templates'), { recursive: true });
+    assert.deepEqual(codes(validateTemplates(root)), ['TEMPLATE_SCHEMA']);
+  });
+});
+
+describe('validateVault and formatValidation', () => {
+  it('aggregates selected checks and ends with a summary line', () => {
+    const root = makeTempVault();
+    writeFile(root, 'series/alpha/world/Orphan.md', '# Orphan [[Nope]]\n');
+    const report = validateVault(root, { only: ['orphans', 'immutability'], skipGit: true });
+    assert.equal(report.ok, false);
+    assert.deepEqual(codes(report), ['ORPHAN']);
+    assert.equal(report.warnings.length, 1);
+    assert.deepEqual(report.counts, { ORPHAN: 1, WARN: 1 });
+    const lines = formatValidation(report);
+    assert.ok(lines[0].startsWith('ORPHAN series/alpha/world/Orphan.md'));
+    assert.equal(lines.at(-1), 'FAIL 1 finding, 1 warning');
+  });
+
+  it('accepts a comma string for only and rejects unknown check names', () => {
+    const root = makeTempVault();
+    assert.deepEqual(validateVault(root, { only: 'links,duplicates' }).findings, []);
+    assert.equal(formatValidation(validateVault(root, { only: 'links' })).at(-1), 'OK 0 findings, 0 warnings');
+    assert.throws(() => validateVault(root, { only: ['nope'] }), /unknown check/);
+  });
+
+  it('runs every check over the real harness without throwing', () => {
+    const report = validateVault(repoRoot, { only: ['schema', 'duplicates', 'purity', 'templates'] });
+    assert.deepEqual(report.findings, []);
   });
 });
